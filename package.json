@@ -1,0 +1,12 @@
+{
+  "name": "additive-record-tool",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test checks/additive-mobile-date.test.cjs",
+    "test:webkit": "node checks/additive-mobile-date-browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}
