@@ -44,11 +44,16 @@ async function captureFullContext({page,dir,step,device,locator,extras=[],requir
   const result=[];for(let i=0;i<els.length;i++){const e=els[i];if(!e||!e.isConnected)continue;const r=e.getBoundingClientRect(),style=getComputedStyle(e);
    const visible=r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none'&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
    if(!visible)continue;
-   if(requireAll){const testPoints=[[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3],[r.left+r.width/2,r.top+r.height/2]];
-    if(!testPoints.every(([x,y])=>{const hit=document.elementFromPoint(x,y);return hit===e||e.contains(hit);}))continue;}
+   let roundedCornerHit=null;if(requireAll){const mx=r.left+r.width/2,my=r.top+r.height/2,dx=Math.min(13,r.width/4),dy=Math.min(13,r.height/4);
+    // Interior corners avoid the control's real rounded transparent corners.
+    // Near-edge midpoints still detect an overlapping sticky toolbar.
+    const testPoints=[[r.left+dx,r.top+dy],[r.right-dx,r.top+dy],[r.left+dx,r.bottom-dy],[r.right-dx,r.bottom-dy],[mx,r.top+3],[mx,r.bottom-3],[r.left+3,my],[r.right-3,my],[mx,my]];
+    const own=([x,y])=>{const hit=document.elementFromPoint(x,y);return hit===e||e.contains(hit);};
+    roundedCornerHit=[[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]].every(own);
+    if(!testPoints.every(own))continue;}
    const marker=document.createElement('div');marker.className='synthetic-guide-context-marker';Object.assign(marker.style,{position:'fixed',left:Math.max(0,r.left-2)+'px',top:Math.max(0,r.top-2)+'px',width:Math.min(innerWidth-r.left+2,r.width+4)+'px',height:Math.min(innerHeight-r.top+2,r.height+4)+'px',boxSizing:'border-box',border:'3px solid #dc0000',borderRadius:'5px',zIndex:'2147483647',pointerEvents:'none'});
    const badge=document.createElement('span');badge.textContent=String(i+1);Object.assign(badge.style,{position:'absolute',top:'-3px',left:'-3px',background:'#dc0000',color:'#fff',padding:'2px 5px',font:'bold 13px system-ui',borderRadius:'50%',lineHeight:'16px'});marker.appendChild(badge);document.body.appendChild(marker);
-   result.push({number:i+1,width:r.width,height:r.height});
+   result.push({number:i+1,width:r.width,height:r.height,roundedCornerHit});
   }return result;
  },{els:elements,requireAll});if(requireAll&&markers.length!==elements.length){await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));assert.fail('required red marker target not fully visible/unobscured: '+step+' '+device+' '+markers.map(m=>m.number).join(','));}assert.ok(markers.some(m=>m.number===1),'primary not completely visible');
  fs.mkdirSync(dir,{recursive:true});try{await page.screenshot({path:path.join(dir,'context-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});}finally{await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));}

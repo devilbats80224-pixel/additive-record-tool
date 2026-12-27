@@ -26,6 +26,7 @@ jobs:
       - name: Direct full-context synthetic guide proof
         env:
           ADDITIVE_CONTEXT_ONLY: '1'
+          ADDITIVE_CONTEXT_CORRECTION_ONLY: '1'
           ADDITIVE_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/additive-synthetic-sop
         run: node checks/additive-mobile-date-browser.cjs
       - name: Publish actual full-context candidate first
