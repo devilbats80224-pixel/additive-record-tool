@@ -23,6 +23,16 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
+      - name: Actual public HUECL2 template and optional control capture (no records)
+        env:
+          ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
+        run: node checks/additive-public-template-capture.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: additive-public-template
+          path: ${{ runner.temp }}/additive-public-template
+          if-no-files-found: error
+          retention-days: 2
       - name: Direct full-context synthetic guide proof
         env:
           ADDITIVE_CONTEXT_ONLY: '1'

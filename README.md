@@ -8,4 +8,4 @@ Deployment target: GitHub Pages on the existing owner origin, independent reposi
 
 ## 操作說明
 
-[手機圖解 SOP](https://devilbats80224-pixel.github.io/additive-record-tool/sop/)（使用虛構資料實際截圖）。
+[電腦與手機圖解 SOP](https://devilbats80224-pixel.github.io/additive-record-tool/sop/)（現行公開 HUECL2 內建範本與實際空白表單，沒有虛構巡檢及批次紀錄）。
