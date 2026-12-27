@@ -26,3 +26,9 @@ test('complete original workflow preserves setup, integrated entry, lookup, hand
  assert.deepEqual(ids,['workflow','setup','input','dashboard','step-01','step-02','step-03','step-04','step-05','step-06','step-07','step-08','handoff','exports','step-09','step-10']);
  for(const text of ['範本照片框選辨識','逐項核對辨識結果','貼上交接字串匯入','master_state.json','incoming JSON','Excel／CSV','完整 JSON（含圖片）'])assert.ok(guide.includes(text),text);
 });
+
+test('guide distinguishes full Excel/CSV data export from Dashboard filters',()=>{
+ const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');assert.match(guide,/篩選只影響畫面查詢，不限制這兩種匯出/u);
+ const xlsx=html.slice(html.indexOf('  function exportToXlsx(mode)'),html.indexOf('  function exportToCsv()'));const csv=html.slice(html.indexOf('  function exportToCsv()'),html.indexOf('  function toLocalDateRange(days)'));
+ assert.match(xlsx,/buildDosingSiteReportRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapDosingRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapInspectionRows\(appState\.inspections\)/u);
+});
