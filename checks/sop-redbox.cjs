@@ -39,7 +39,7 @@ module.exports={captureRedBox};
 async function captureFullContext({page,dir,step,device,locator,extras=[]}){
  assert.ok(dir&&/^\d{2}$/u.test(step)&&['desktop','mobile'].includes(device));
  await locator.waitFor({state:'visible'});await locator.scrollIntoViewIfNeeded();
- const targetList=[locator,...extras],elements=await Promise.all(targetList.map(l=>l.elementHandle()));
+ const targetList=[locator,...extras],elements=await Promise.all(targetList.map(async(l,i)=>i===0||await l.count()===1?await l.elementHandle():null));
  assert.ok(elements[0],'missing primary control');const markers=await page.evaluate(els=>{
   const result=[];for(let i=0;i<els.length;i++){const e=els[i];if(!e||!e.isConnected)continue;const r=e.getBoundingClientRect(),style=getComputedStyle(e);
    const visible=r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none'&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;

@@ -75,7 +75,7 @@ async function responsiveMatrix(existing,base,mark){
     const dose=await openDosing(p),work=dose.locator('input[data-field="work-date"]'),expiry=dose.locator('input[data-field="batch-expiration-date"]').first();
     green(await geometry(work),'datetime-local');green(await geometry(expiry),'date');await fillDate(work,'2026-12-27T12:34');await fillDate(expiry,'2027-12-31');await closeSheet(p);
     assert.equal((await state(p)).dosingRecords.length,0);assert.equal(outward,0);
-    await verifyGuide(p,width,24);
+    await verifyGuide(p,width,17);
     console.log(JSON.stringify({stage:'responsive-current-app',engine,width,water:true,dosing:true,expiry:true,guide:true,externalRequests:0}));
    }finally{await c.close();}
   }}finally{if(launcher)await br.close();}
@@ -83,7 +83,7 @@ async function responsiveMatrix(existing,base,mark){
 }
 async function verifyGuide(page,width,count){
  const host='https://guide.test/';
- await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^step-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+ await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
  await page.goto(host);assert.equal(await page.locator('.pair').count(),count);
  await page.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
  await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
@@ -93,7 +93,17 @@ async function verifyGuide(page,width,count){
 function green(g,type){assert.equal(g.type,type);assert.ok(g.width>0&&g.inside&&g.scrollOK,'date control or modal horizontally overflows');assert.equal(g.appearance,'none');assert.equal(g.min,'0px');assert.equal(g.labelMin,'0px');assert.equal(g.fontSize,'16px');}
 async function fillDate(input,value){await input.fill(value);assert.equal(await input.inputValue(),value);assert.equal(await input.evaluate(e=>e.validity.valid),true);}
 (async()=>{let browser,stage='launch',deviceName=null;const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:deviceName}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
- if(process.env.ADDITIVE_CONTEXT_ONLY==='1'){await capturePairedSop(browser,base,mark);return;}
+ if(process.env.ADDITIVE_CONTEXT_ONLY==='1'){
+  await capturePairedSop(browser,base,mark);
+  for(const [device,opt,width] of [['desktop',{viewport:{width:1280,height:900},deviceScaleFactor:1},1280],['mobile',devices['iPhone 13'],390]]){
+   mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,17);
+    const scene=page.locator('figure.'+device).first();await scene.scrollIntoViewIfNeeded();
+    const proof=await scene.evaluate(e=>{const img=e.querySelector('img'),r=img.getBoundingClientRect(),pair=e.closest('.pair');return {width:r.width,height:r.height,ratio:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),noLink:!img.closest('a'),order:Number(getComputedStyle(e).order),pairWidth:pair.getBoundingClientRect().width};});
+    assert.ok(proof.noLink&&proof.ratio<0.01&&proof.width>=Math.min(width-40,900)&&proof.width<=proof.pairWidth+1,JSON.stringify(proof));if(device==='mobile')assert.equal(proof.order,-1);
+    await page.screenshot({path:path.join(sopDir,'guide-preview-'+device+'.png'),scale:'css'});console.log(JSON.stringify({stage:'actual-final-guide-visible',device,proof}));
+   }finally{await c.close();}
+  }return;
+ }
  // A clean independent device has no embedded operational records.
  mark('fresh-empty-context');const empty=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});try{await empty.route(/^https?:/u,r=>r.request().url()===base+newRoute?r.continue():r.abort());const page=await empty.newPage();mark('fresh-empty-open');await page.goto(base+newRoute);mark('fresh-empty-bootstrap');await page.waitForFunction(()=>localStorage.getItem('additive-record-offline-single.v2')!==null);mark('fresh-empty-durable-readback');const s=await state(page);assert.deepEqual(stable(s),{machines:[],additives:[],inspections:[],dosing:[]});}finally{await empty.close();}
  for(const device of ['iPhone SE','iPhone 13']){deviceName=device;mark('legacy-synthetic-context');const context=await browser.newContext({...devices[device],timezoneId:'Asia/Taipei',serviceWorkers:'block'});let outward=0;try{
