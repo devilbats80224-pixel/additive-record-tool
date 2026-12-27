@@ -34,7 +34,7 @@ async function capturePairedSop(browser,base,mark){
   try{
    await context.route(/^https?:/u,r=>r.request().url()===base+newRoute&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
    await context.addInitScript(seed=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
-   const page=await context.newPage();await page.goto(base+newRoute);const shot=(step,locator)=>captureRedBox({page,locator,dir:sopDir,step,device});
+   const page=await context.newPage();await page.goto(base+newRoute);const shot=(step,locator)=>{mark('paired-sop-'+device+'-step-'+step);return captureRedBox({page,locator,dir:sopDir,step,device});};
    const today=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
    let edit;
    if(mobile){const row=page.locator('tr[data-mobile-action="water-row"]').first();await row.waitFor({state:'visible'});await row.locator('td').first().click();edit=page.locator('#mobile-sheet-body button[data-action="edit"]');}
@@ -52,7 +52,7 @@ async function capturePairedSop(browser,base,mark){
    const record=page.locator('#history-dosing-report-sections tr').filter({hasText:'TEST-LOT'}).first();await shot('08',record.locator('td').first());assert.equal((await state(page)).dosingRecords.length,1);
    await shot('09',page.locator('#export-json-btn'));await shot('10',page.locator('label[for="import-json-file"]'));
    await shot('11',page.locator('[data-tab="settings"]'));await page.locator('[data-tab="settings"]').click();
-   await shot('12',page.locator('#machine-name'));await shot('13',page.locator('#additive-name'));await shot('14',page.locator('label').filter({has:page.locator('#roi-template-photo')}));
+   await shot('12',page.locator('#machine-name'));await shot('13',page.locator('#additive-name'));await shot('14',page.locator('#roi-template-photo'));
    await page.locator('[data-tab="dashboard"]').click();await shot('15',page.locator('#dashboard-filter-toggle-btn'));await page.locator('#dashboard-filter-toggle-btn').click();await shot('16',page.locator('#history-keyword'));await page.locator('#history-keyword').fill('TEST-LOT');assert(await page.locator('#history-dosing-report-sections tr').filter({hasText:'TEST-LOT'}).count()>0);await page.locator('#history-keyword').fill('');
    await shot('17',page.locator('#copy-today-handoff-btn'));await shot('18',page.locator('#switch-to-write-mode-btn'));await page.locator('#switch-to-write-mode-btn').click();await shot('19',page.locator('#open-handoff-import-modal-btn'));await page.locator('#open-handoff-import-modal-btn').click();await shot('20',page.locator('#handoff-import-text'));await page.locator('#close-handoff-import-modal-btn').click();
    await shot('21',page.locator('#connect-shared-folder-btn'));await shot('22',page.locator('#export-xlsx-btn'));await shot('23',page.locator('#export-csv-btn'));await shot('24',page.locator('#export-json-today-btn'));assert.equal(outward,0);
