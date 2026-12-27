@@ -5,8 +5,12 @@ const {captureRedBox,captureFullContext}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const block=/\n  \/\* Shared mobile date containment: the native date picker remains editable\. \*\/[\s\S]*?\/\* End shared mobile date containment\. \*\/\n/u;
 const baseline=candidate.replace(block,'');assert.notEqual(baseline,candidate);
-const oldRoute='/LYWU/additive-record-tool/index.single.html',newRoute='/additive-record-tool/';
-const server=http.createServer((q,r)=>{const value=q.url===oldRoute?baseline:q.url===newRoute?candidate:null;if(q.method!=='GET'||value===null)return r.writeHead(404).end();r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(value);});
+const oldRoute='/LYWU/additive-record-tool/index.single.html',newRoute='/additive-record-tool/',machineBaselineRoute='/machine-layout-baseline/';
+const machineFixedCSS='  #machine-form.inline-form {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    align-items: end;\n  }\n  #machine-form.inline-form > button {\n    white-space: nowrap;\n  }';
+const machinePriorCSS='  #machine-form.inline-form {\n    grid-template-columns: minmax(210px, 1fr) minmax(260px, 1fr) auto auto;\n    align-items: end;\n  }';
+assert.equal(candidate.split(machineFixedCSS).length,2,'exact machine layout CSS');
+const machineBaseline=candidate.replace(machineFixedCSS,machinePriorCSS);
+const server=http.createServer((q,r)=>{const value=q.url===oldRoute?baseline:q.url===newRoute?candidate:q.url===machineBaselineRoute?machineBaseline:null;if(q.method!=='GET'||value===null)return r.writeHead(404).end();r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(value);});
 const data=()=>{const now=new Date().toISOString(),machine='test-machine',additive='test-additive',column='test-water';return {machines:[{id:machine,name:'TEST-TOOL',created_at:now,updated_at:now}],additives:[{id:additive,name:'測試用液體',machineIds:[machine],partNumbers:['12345678'],created_at:now,updated_at:now}],dosingRecords:[],inspections:[{inspection_id:'test-inspection',machine_id:machine,machine_name:'TEST-TOOL',additive_id:additive,additive_name:'測試用液體',inspection_date:now,created_at:now,updated_at:now,operator_name:'測試人員',shift:'早班',template_column_key:column,inspection_cell_key:column,remaining_unit:'%',remaining_percent:40}],reportTemplates:{[machine]:{inspection_columns:[{key:column,label:'測試水位',additive_id:additive,unit:'%',visible:true}]}},preferences:{lastOperatorName:'測試人員',lastShift:'早班',dashboardMainView:'water-level',dashboardDataMode:'read'}};};
 async function state(page){return page.evaluate(async()=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('additive-record-state-db-v1',1);r.onupgradeneeded=()=>{r.transaction.abort();no(Error('unexpected state creation'));};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(Error('state open'));});try{return await new Promise((ok,no)=>{const tx=db.transaction('app_state','readonly'),q=tx.objectStore('app_state').get('state_v1');tx.oncomplete=()=>ok(q.result?.payload??null);tx.onerror=tx.onabort=()=>no(Error('state read'));});}finally{db.close();}});}
 function stable(s){assert.ok(s);return {machines:s.machines.map(x=>x.id),additives:s.additives.map(x=>x.id),inspections:s.inspections.map(x=>[x.inspection_id,x.machine_id,x.additive_id,x.remaining_percent]),dosing:s.dosingRecords.map(x=>[x.record_id,x.machine_id,x.additive_id,x.lot_number,x.expiration_date])};}
@@ -27,6 +31,30 @@ async function transferIsolatedBackup(browser,base,persisted,mark){
  async function exportBackup(page){const result=page.waitForEvent('download',{timeout:15000});await page.locator('#export-json-btn').click();const d=await result;const stream=await d.createReadStream();const chunks=[];for await(const chunk of stream)chunks.push(chunk);const out=Buffer.concat(chunks);await d.delete();const parsed=JSON.parse(out);assert.deepEqual(stable(parsed.state),stable(payload.state));assert.equal(parsed.state.dosingRecords[0].image_id,'test-transfer-image');assert.deepEqual(parsed.images.map(x=>[x.id,x.dataURL]),[['test-transfer-image',pixel]]);return out;}
  let old,newer;try{mark('isolated-legacy-synthetic-backup-import');old=await open(oldRoute);await importBackup(old.page,JSON.stringify(payload));mark('isolated-legacy-synthetic-backup-export');const exported=await exportBackup(old.page);old.check();await old.context.close();old=null;mark('isolated-new-synthetic-backup-import');newer=await open(newRoute);await importBackup(newer.page,exported);mark('isolated-new-synthetic-backup-reopen');await newer.page.reload();await newer.page.waitForFunction(()=>localStorage.getItem('additive-record-offline-single.v2')!==null);mark('isolated-new-synthetic-picture-export');await exportBackup(newer.page);newer.check();console.log(JSON.stringify({stage:'isolated-synthetic-full-backup-verified',record:true,picture:true,reopen:true,externalRequests:0}));}finally{await old?.context.close();await newer?.context.close();}
 }
+// Exact prior CSS in the actual bundled app; no imitation form or private state.
+async function machineSettingsRegression(browser,base,mark){
+ for(const width of [390,768,1024,1280,1500]){
+  mark('machine-settings-layout-'+width);
+  const c=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});let outward=0;
+  try{
+   await c.route(/^https?:/u,r=>[base+newRoute,base+machineBaselineRoute].includes(r.request().url())&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
+   await c.addInitScript(seed=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
+   const p=await c.newPage();
+   async function check(route){
+    await p.goto(base+route);await p.locator('[data-tab="settings"]').click();
+    return p.locator('#machine-form').evaluate(form=>{
+     const fr=form.getBoundingClientRect(),table=form.parentElement.getBoundingClientRect();
+     return [...form.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const bounds=range.getBoundingClientRect(),parts=[...range.getClientRects()].filter(b=>b.width>0&&b.height>0);return {width:r.width,height:r.height,lines:parts.length,inside:r.left>=fr.left-1&&r.right<=fr.right+1&&r.right<=table.right+1&&bounds.left>=r.left&&bounds.right<=r.right,fullPage:document.documentElement.scrollWidth<=innerWidth+1};});
+    });
+   }
+   const old=await check(machineBaselineRoute),fresh=await check(newRoute);
+   if(width===1280)assert(old.some(b=>b.lines>1),'old desktop screenshot root must demonstrate wrapped buttons');
+   assert.equal(fresh.length,2);assert(fresh.every(b=>b.lines===1&&b.inside&&b.fullPage),'machine settings buttons are wrapped, clipped, or create page overflow');
+   if(width===390)assert.deepEqual(fresh,old,'mobile machine form layout must remain unchanged');
+   assert.equal(outward,0);console.log(JSON.stringify({stage:'machine-settings-layout-evidence',width,old,fresh,externalRequests:outward}));
+  }finally{await c.close();}
+ }
+}
 async function capturePairedSop(browser,base,mark){
  if(!sopDir)return;
  for(const device of (process.env.ADDITIVE_CONTEXT_DESKTOP_ONLY?['desktop']:['desktop','mobile'])){
@@ -34,7 +62,7 @@ async function capturePairedSop(browser,base,mark){
   try{
    await context.route(/^https?:/u,r=>r.request().url()===base+newRoute&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
    await context.addInitScript(seed=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
-   const page=await context.newPage();await page.goto(base+newRoute);const sceneSteps=new Set(['01','02','04','05','06','07','08','09','10','11','12','13','14','16','17','19','20']);const shot=async(step,locator,extras=[])=>{mark('paired-sop-'+device+'-step-'+step);if(!sceneSteps.has(step))return;const proof=await captureFullContext({page,locator,extras,dir:sopDir,step,device});console.log(JSON.stringify({scene:step,device,visibleNumberedMarkers:proof.map(x=>x.number)}));};
+   const page=await context.newPage();await page.goto(base+newRoute);const sceneSteps=new Set(['01','02','04','05','06','07','08','09','10','11','12','13','14','16','17','19','20']);const shot=async(step,locator,extras=[])=>{mark('paired-sop-'+device+'-step-'+step);if(!sceneSteps.has(step))return;const strict=['10','12','13'].includes(step);if(strict&&mobile&&extras.length){const last=extras.at(-1);await last.evaluate(e=>e.scrollIntoView({block:'end'}));await last.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+96));});}const proof=await captureFullContext({page,locator,extras,dir:sopDir,step,device,requireAll:strict});console.log(JSON.stringify({scene:step,device,visibleNumberedMarkers:proof.map(x=>x.number)}));};
    const today=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
    let edit;
    if(mobile){const row=page.locator('tr[data-mobile-action="water-row"]').first();await row.waitFor({state:'visible'});await row.locator('td').first().click();edit=page.locator('#mobile-sheet-body button[data-action="edit"]');}
@@ -94,6 +122,7 @@ function green(g,type){assert.equal(g.type,type);assert.ok(g.width>0&&g.inside&&
 async function fillDate(input,value){await input.fill(value);assert.equal(await input.inputValue(),value);assert.equal(await input.evaluate(e=>e.validity.valid),true);}
 (async()=>{let browser,stage='launch',deviceName=null;const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:deviceName}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
  if(process.env.ADDITIVE_CONTEXT_ONLY==='1'){
+  await machineSettingsRegression(browser,base,mark);
   await capturePairedSop(browser,base,mark);
   for(const [device,opt,width] of [['desktop',{viewport:{width:1280,height:900},deviceScaleFactor:1},1280],['mobile',devices['iPhone 13'],390]]){
    mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,17);

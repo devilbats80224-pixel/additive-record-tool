@@ -4,7 +4,9 @@ const fixed=/\n  \/\* Shared mobile date containment: the native date picker rem
 const H=x=>crypto.createHash('sha256').update(x).digest('hex');
 function contract(text){const block=text.match(fixed)?.[0]??'';return /\.dashboard-inline-grid[\s\S]*?min-inline-size:\s*0/u.test(block)&&/grid-template-columns:\s*minmax\(0, 1fr\)/u.test(block)&&/input\[type="date"\], input\[type="datetime-local"\][\s\S]*?appearance:\s*none[\s\S]*?max-inline-size:\s*100%/u.test(block);}
 test('same clean original old CSS fails the shared date containment contract, new CSS passes',()=>{
- const old=html.replace(fixed,'');assert.equal(H(old),'c38e71474a2cec5a7338b3b854a7c7d5ca8fc4f804531cd3db9026227bc50eea');
+ const machineFixedCSS='  #machine-form.inline-form {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    align-items: end;\n  }\n  #machine-form.inline-form > button {\n    white-space: nowrap;\n  }';
+ const machinePriorCSS='  #machine-form.inline-form {\n    grid-template-columns: minmax(210px, 1fr) minmax(260px, 1fr) auto auto;\n    align-items: end;\n  }';
+ assert.equal(html.split(machineFixedCSS).length,2);const old=html.replace(machineFixedCSS,machinePriorCSS).replace(fixed,'');assert.equal(H(old),'c38e71474a2cec5a7338b3b854a7c7d5ca8fc4f804531cd3db9026227bc50eea');
  assert.equal(contract(old),false);assert.equal(contract(html),true);
  assert.match(html,/id="embedded-initial-backup" type="application\/json">null<\/script>/u);
  assert.match(html,/function openMobileWaterEditSheet\(/u);assert.match(html,/function openMobileQuickDosingSheet\(/u);
