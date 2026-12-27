@@ -1,0 +1,31 @@
+name: Actual public additive template capture
+on:
+  push:
+    branches: [docs/public-template-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Actual clean public built-in template in both views
+        env:
+          ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/public-template
+        run: node checks/additive-public-template-capture.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: additive-public-template
+          path: ${{ runner.temp }}/public-template
+          if-no-files-found: error
+          retention-days: 2
+      - if: failure()
+        run: echo 'Expected actual clean HUECL2 template commit with four source-declared Bath labels, empty material part number, zero records, actual controls; first failed assertion above.' >> "$GITHUB_STEP_SUMMARY"
