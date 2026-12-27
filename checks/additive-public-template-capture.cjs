@@ -63,6 +63,12 @@ const receipts=[];
     await shot('11',page.locator('[data-tab="settings"]'));
     await page.locator('#dashboard-filter-toggle-btn').click();await shot('16',page.locator('#history-keyword'));
     await shot('17',page.locator('#copy-today-handoff-btn'));
+    // Real handoff import requires the actual application's explicit write-mode selection.
+    // This is a disposable local browser context, with zero real records.
+    let confirmed=false;page.once('dialog',async d=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/寫入模式/);confirmed=true;await d.accept();});
+    await page.locator('#switch-to-write-mode-btn').click();assert.equal(confirmed,true);
+    assert.match(await page.locator('#dashboard-data-mode-badge').innerText(),/寫入模式/);
+    await page.locator('#global-flash.is-show').waitFor({state:'hidden'});
     await shot('19',page.locator('#open-handoff-import-modal-btn'));await page.locator('#open-handoff-import-modal-btn').click();
     await shot('20',page.locator('#handoff-import-text'));await page.locator('#close-handoff-import-modal-btn').click();
     const terminal=await state(page);assert.equal(terminal.additives.length,0);assert.equal(terminal.inspections.length,0);assert.equal(terminal.dosingRecords.length,0);assert.equal(outward,0);assert.deepEqual(errors,[]);
