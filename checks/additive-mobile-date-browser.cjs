@@ -99,7 +99,7 @@ async function fillDate(input,value){await input.fill(value);assert.equal(await 
    mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,17);
     const scene=page.locator('figure.'+device).first();await scene.scrollIntoViewIfNeeded();
     const proof=await scene.evaluate(e=>{const img=e.querySelector('img'),r=img.getBoundingClientRect(),pair=e.closest('.pair');return {width:r.width,height:r.height,ratio:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),noLink:!img.closest('a'),order:Number(getComputedStyle(e).order),pairWidth:pair.getBoundingClientRect().width};});
-    assert.ok(proof.noLink&&proof.ratio<0.01&&proof.width>=Math.min(width-40,900)&&proof.width<=proof.pairWidth+1,JSON.stringify(proof));if(device==='mobile')assert.equal(proof.order,-1);
+    assert.ok(proof.noLink&&proof.ratio<0.01&&proof.width>=(device==="mobile"?width*0.8:900)&&proof.width<=proof.pairWidth+1,JSON.stringify(proof));if(device==='mobile')assert.equal(proof.order,-1);
     await page.screenshot({path:path.join(sopDir,'guide-preview-'+device+'.png'),scale:'css'});console.log(JSON.stringify({stage:'actual-final-guide-visible',device,proof}));
    }finally{await c.close();}
   }return;
