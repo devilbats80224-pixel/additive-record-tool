@@ -31,7 +31,8 @@ const receipts=[];
     const name=page.locator('#additive-name'),parts=page.locator('#additive-part-numbers');
     await name.fill(material);await page.locator('#additive-machine-mapping').getByRole('checkbox',{name:machine,exact:true}).check();assert.equal(await parts.inputValue(),'');
     await page.locator('#global-flash.is-show').waitFor({state:'hidden'});
-    const shot=(step,locator,extras=[])=>captureFullContext({page,locator,extras,dir:out,step,device,requireAll:true});
+    const wanted=new Set(['01','02','03','04','05','06','14','16','20']);
+    const shot=(step,locator,extras=[])=>wanted.has(step)?captureFullContext({page,locator,extras,dir:out,step,device,requireAll:true,omitSingleBadge:true}):Promise.resolve([]);
     let s13=[];
     if(mobile){const saveMaterial=page.locator('#additive-form button[type="submit"]');await saveMaterial.evaluate(e=>e.scrollIntoView({block:'end'}));await saveMaterial.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+24));});s13=await shot('13',name,[parts]);const b=await saveMaterial.boundingBox();assert.ok(b.y>=0&&b.y+b.height<=await page.evaluate(()=>innerHeight),'future material save control fully readable');}
 
@@ -46,6 +47,9 @@ const receipts=[];
     assert.equal(await waterForm.locator('input[data-column-key]').count(),4);
     assert.ok(await waterForm.locator('input[data-column-key]').evaluateAll(es=>es.every(e=>e.value==='')));
     await shot('02',date);
+    const saveWater=mobile?waterForm.getByRole('button',{name:'儲存本機台水位',exact:true}):waterForm.locator('button[data-action="save-inline-add-water"]');
+    await saveWater.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));
+    await shot('03',saveWater);
     if(mobile)await page.locator('#close-mobile-sheet-btn').click();else await waterForm.locator('button[data-action="cancel-inline-add-water"]').click();
     await page.locator('[data-dashboard-view="dosing-log"]').click();
     const dosingAdd=page.locator('#history-dosing-report-sections button[data-action="toggle-inline-add-dosing"]');await shot('04',dosingAdd);await dosingAdd.click();
@@ -55,7 +59,9 @@ const receipts=[];
     await shot('05',work);
     const expiry=dose.locator('input[data-field="batch-expiration-date"]').first(),lot=dose.locator('input[data-field="batch-lot-number"]').first();
     assert.equal(await lot.inputValue(),'');assert.equal(await expiry.inputValue(),'');
+    if(mobile)await expiry.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));
     await shot('06',lot);
+    if(mobile){const b=await expiry.boundingBox();assert.ok(b&&b.y>=0&&b.y+b.height<=await page.evaluate(()=>innerHeight),'actual expiration field also in view');}
     await shot('07',dose.locator('button[type="submit"]'));
     if(mobile)await page.locator('#close-mobile-sheet-btn').click();else await dosingAdd.click();
     await shot('09',page.locator('#export-json-btn'));
@@ -75,7 +81,7 @@ const receipts=[];
     receipts.push({device,machine,preset,labels,materialNameDraft:material,partNumberBlank:true,zeroRecords:true,actualMachineCommitted:true,outward,controls:{reframedMobile13:s13.length}, actualBlankWaterAndDosing:true});
    }finally{await context.close();await browser.close();}
   }
-  const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return {name,sha256:sha(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,29);
+  const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return {name,sha256:sha(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,18);
   fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify({schema:'additive-public-template-guide-v1',commit:process.env.GITHUB_SHA,sourceSHA:sha(candidate),actualPublicTemplate:true,noActualRecords:true,receipts,captures},null,2)+'\n',{flag:'wx'});
   console.log(JSON.stringify({actualPublicTemplate:true,devices:receipts.length,zeroRecords:true,outward:0,captures:captures.length}));
  }finally{await new Promise(ok=>server.close(ok));}
