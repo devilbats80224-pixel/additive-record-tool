@@ -22,7 +22,7 @@ const receipts=[];
     const input=page.locator('#machine-name'),choose=page.locator('#machine-template-source'),submit=page.locator('#machine-form button[type="submit"]');
     await input.fill(machine);await choose.selectOption(preset);assert.equal(await choose.locator('option:checked').innerText(),'套用內建：HUECL2 Bath ml 表');
     if(mobile){await submit.evaluate(e=>e.scrollIntoView({block:'end'}));await submit.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+96));});}
-    const s12=await captureFullContext({page,locator:input,extras:[submit],dir:out,step:'12',device,requireAll:true});
+    // First accepted setup captures are retained from the preceding exact run.
     await submit.click();await page.locator('#machine-list').getByText(machine,{exact:true}).waitFor();
     const deadline=Date.now()+10000;let saved=null;while(Date.now()<deadline){saved=await state(page).catch(()=>null);if(saved?.machines?.length===1&&saved.reportTemplates?.[saved.machines[0].id]?.inspection_title==='HUECL2 Bath ml 表')break;await page.waitForTimeout(100);}
     assert.equal(saved?.machines?.length,1);assert.equal(saved.machines[0].name,machine);const template=saved.reportTemplates[saved.machines[0].id];
@@ -30,19 +30,46 @@ const receipts=[];
     assert.equal(saved.additives.length,0);assert.equal(saved.inspections.length,0);assert.equal(saved.dosingRecords.length,0);
     const name=page.locator('#additive-name'),parts=page.locator('#additive-part-numbers');
     await name.fill(material);await page.locator('#additive-machine-mapping').getByRole('checkbox',{name:machine,exact:true}).check();assert.equal(await parts.inputValue(),'');
-    if(mobile){await parts.evaluate(e=>e.scrollIntoView({block:'end'}));await parts.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+96));});}
-    const s13=await captureFullContext({page,locator:name,extras:[parts],dir:out,step:'13',device,requireAll:true});
-    // Do not click save: the real application requires a genuine material part number.
-    await page.locator('#additive-cancel-edit').click();await page.locator('[data-tab="dashboard"]').click();
-    // Genuine public template visible on a clean actual Dashboard (no fabricated history).
+    await page.locator('#global-flash.is-show').waitFor({state:'hidden'});
+    const shot=(step,locator,extras=[])=>captureFullContext({page,locator,extras,dir:out,step,device,requireAll:true});
+    let s13=[];
+    if(mobile){const saveMaterial=page.locator('#additive-form button[type="submit"]');await saveMaterial.evaluate(e=>e.scrollIntoView({block:'end'}));await saveMaterial.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+24));});s13=await shot('13',name,[parts]);const b=await saveMaterial.boundingBox();assert.ok(b.y>=0&&b.y+b.height<=await page.evaluate(()=>innerHeight),'future material save control fully readable');}
+
+    // No real part number: never save a material record or populate quantity fields.
+    await page.locator('#additive-cancel-edit').click();
+    await shot('14',page.locator('#roi-template-photo'));
+    await page.locator('[data-tab="dashboard"]').click();
     const dash=page.locator('#history-inspection-report-sections');await dash.waitFor({state:'visible'});
-    const title=dash.getByText(machine,{exact:false}).first();await title.waitFor({state:'visible'});await title.scrollIntoViewIfNeeded();
-    const result=await page.screenshot({path:path.join(out,'public-template-result-'+device+'.png'),animations:'disabled',scale:'css'});assert.ok(result.length>9000);
+    const waterAdd=dash.locator('button[data-action="toggle-inline-add-water"]');await shot('01',waterAdd);await waterAdd.click();
+    const waterForm=mobile?page.locator('#mobile-sheet-body'):dash.locator('tr.inline-add-row');
+    const date=waterForm.locator('input[type="date"]');await date.waitFor({state:'visible'});
+    assert.equal(await waterForm.locator('input[data-column-key]').count(),4);
+    assert.ok(await waterForm.locator('input[data-column-key]').evaluateAll(es=>es.every(e=>e.value==='')));
+    await shot('02',date);
+    if(mobile)await page.locator('#close-mobile-sheet-btn').click();else await waterForm.locator('button[data-action="cancel-inline-add-water"]').click();
+    await page.locator('[data-dashboard-view="dosing-log"]').click();
+    const dosingAdd=page.locator('#history-dosing-report-sections button[data-action="toggle-inline-add-dosing"]');await shot('04',dosingAdd);await dosingAdd.click();
+    const dose=mobile?page.locator('#mobile-sheet-body'):page.locator('#history-dosing-report-sections .dashboard-inline-form').first();
+    const work=dose.locator('input[data-field="work-date"]');await work.waitFor({state:'visible'});
+    assert.equal(await dose.locator('input[data-field="operator"]').inputValue(),'');
+    await shot('05',work);
+    const expiry=dose.locator('input[data-field="batch-expiration-date"]').first(),lot=dose.locator('input[data-field="batch-lot-number"]').first();
+    assert.equal(await lot.inputValue(),'');
+    await shot('06',lot);
+    await shot('07',dose.locator('button[type="submit"]'));
+    if(mobile)await page.locator('#close-mobile-sheet-btn').click();else await dosingAdd.click();
+    await shot('09',page.locator('#export-json-btn'));
+    await shot('10',page.locator('label[for="import-json-file"]'));
+    await shot('11',page.locator('[data-tab="settings"]'));
+    await page.locator('#dashboard-filter-toggle-btn').click();await shot('16',page.locator('#history-keyword'));
+    await shot('17',page.locator('#copy-today-handoff-btn'));
+    await shot('19',page.locator('#open-handoff-import-modal-btn'));await page.locator('#open-handoff-import-modal-btn').click();
+    await shot('20',page.locator('#handoff-import-text'));await page.locator('#close-handoff-import-modal-btn').click();
     const terminal=await state(page);assert.equal(terminal.additives.length,0);assert.equal(terminal.inspections.length,0);assert.equal(terminal.dosingRecords.length,0);assert.equal(outward,0);assert.deepEqual(errors,[]);
-    receipts.push({device,machine,preset,labels,materialNameDraft:material,partNumberBlank:true,zeroRecords:true,actualMachineCommitted:true,outward,controls:{step12:s12.length,step13:s13.length}});
+    receipts.push({device,machine,preset,labels,materialNameDraft:material,partNumberBlank:true,zeroRecords:true,actualMachineCommitted:true,outward,controls:{reframedMobile13:s13.length}, actualBlankWaterAndDosing:true});
    }finally{await context.close();await browser.close();}
   }
-  const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return {name,sha256:sha(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,6);
+  const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return {name,sha256:sha(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,27);
   fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify({schema:'additive-public-template-guide-v1',commit:process.env.GITHUB_SHA,sourceSHA:sha(candidate),actualPublicTemplate:true,noActualRecords:true,receipts,captures},null,2)+'\n',{flag:'wx'});
   console.log(JSON.stringify({actualPublicTemplate:true,devices:receipts.length,zeroRecords:true,outward:0,captures:captures.length}));
  }finally{await new Promise(ok=>server.close(ok));}
