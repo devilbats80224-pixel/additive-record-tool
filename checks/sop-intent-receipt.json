@@ -1,0 +1,217 @@
+{
+  "captureRun": 52151479147,
+  "artifactId": 17992534103,
+  "artifactDigest": "sha256:47342e601c53304eb3ced517e9bc4f3d49c924f865ffc614ad428170d126175a",
+  "pullHead": "6f5682c4e178091dffb59e2f05301c80edd51200",
+  "schema": "additive-public-template-guide-v1",
+  "commit": "7c86815eecea3776ab16ad23eac554e2c1ce5efb",
+  "sourceSHA": "c272a16be256dc52a795f82f6473ccabb00cf5f47da19e94ea2c5435e8f09a9f",
+  "actualPublicTemplate": true,
+  "noActualRecords": true,
+  "receipts": [
+    {
+      "device": "desktop",
+      "machine": "HUECL2",
+      "preset": "inspection-preset:huecl2-bath",
+      "labels": [
+        "Bath1 btl1",
+        "Bath1 btl2",
+        "Bath5 btl1",
+        "Bath5 btl2"
+      ],
+      "materialNameDraft": "HSL-A",
+      "partNumberBlank": true,
+      "zeroRecords": true,
+      "actualMachineCommitted": true,
+      "outward": 0,
+      "controls": {
+        "reframedMobile13": 0
+      },
+      "actualBlankWaterAndDosing": true
+    },
+    {
+      "device": "mobile",
+      "machine": "HUECL2",
+      "preset": "inspection-preset:huecl2-bath",
+      "labels": [
+        "Bath1 btl1",
+        "Bath1 btl2",
+        "Bath5 btl1",
+        "Bath5 btl2"
+      ],
+      "materialNameDraft": "HSL-A",
+      "partNumberBlank": true,
+      "zeroRecords": true,
+      "actualMachineCommitted": true,
+      "outward": 0,
+      "controls": {
+        "reframedMobile13": 0
+      },
+      "actualBlankWaterAndDosing": true
+    }
+  ],
+  "captures": [
+    {
+      "name": "context-08-desktop.png",
+      "sha256": "2ca12a319bc7ad304d9435efb10f354eace693bf23a070f65dd1dbb06f237943",
+      "bytes": 175997,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-08-mobile.png",
+      "sha256": "ae75e371415b7cb0dfb3ef9164d402624e4c49e43e962d8f5764e8793d23ea2d",
+      "bytes": 94577,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-20-desktop.png",
+      "sha256": "7c127a42cdabe07a4783b511219c0c74af496fd06bcbd937b3d878650999b00c",
+      "bytes": 165801,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-20-mobile.png",
+      "sha256": "934e9a0386ede4ef27fd1007cac6e33ec75d8c306dbe69b6d9223427363a0cb4",
+      "bytes": 73035,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-21-desktop.png",
+      "sha256": "1af3fa6ca301d96417e8a7a6fe5349e07c634d79434ef887625f316b95dd72cf",
+      "bytes": 178201,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-21-mobile.png",
+      "sha256": "69939a89379bf6a270cf57861268531e04204137625ed9cacb00bd0b2d7bd678",
+      "bytes": 94811,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-22-desktop.png",
+      "sha256": "a207cf1ed46c68f91f8fdded631e824a68ec7202cca245dd765c28baa0dd2d92",
+      "bytes": 160508,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-22-mobile.png",
+      "sha256": "d492e7a02d15faa80eb443f16960d425eebbf452d634a80ef8c5e289a838c9be",
+      "bytes": 46139,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-23-desktop.png",
+      "sha256": "e389c3742d0e39b8da2c5ae6e0c95c72a1bdc15e8e0bf5acb980a431f002ddb8",
+      "bytes": 169981,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-23-mobile.png",
+      "sha256": "d35f8d2a9112b1805c24ff0e255b87bb43f2f80e5d1da34f25fc10d215a453b3",
+      "bytes": 42588,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-24-desktop.png",
+      "sha256": "bd026daf397b7da6baf4fd4b65ba554b1c7459fc1df616925aa85651dece90a9",
+      "bytes": 105415,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-24-mobile.png",
+      "sha256": "33e90ed54bb67b332d35a01e957deccaefcb3eafc8f7a723b1f84652eef11c25",
+      "bytes": 68966,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-25-desktop.png",
+      "sha256": "12210a56d2195365c801c035819263991a5fd04777349444a0ed6898618a8dd4",
+      "bytes": 187284,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-25-mobile.png",
+      "sha256": "efb10ba06063e96395c30bb4e53b041760fccaf7bd8d4b70e8c7922bcd1c88ce",
+      "bytes": 78529,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-26-desktop.png",
+      "sha256": "bad9b03cf3a9859fb167e17b26d9551be0405c042f18b16be798e65eff0977a2",
+      "bytes": 174010,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-26-mobile.png",
+      "sha256": "80575c0fea67c36e50a5e430b7d40321a9fbda73cd887dc9780cb681fd8b856b",
+      "bytes": 88824,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-27-desktop.png",
+      "sha256": "f60b498eaefbda6177a8842d739cdf61f5c5b0ac2760ab8134d1dc0f99cf7ee5",
+      "bytes": 173944,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-27-mobile.png",
+      "sha256": "3021a1f556212c8e9f3cbbe47b08209f2f683a88e3c0b8731937c74e0f2be57f",
+      "bytes": 73041,
+      "dimensions": [
+        390,
+        664
+      ]
+    }
+  ]
+}
