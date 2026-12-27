@@ -50,10 +50,15 @@ async function capturePairedSop(browser,base,mark){
    const saveDose=form.locator('button[type="submit"]');await shot('07',saveDose);await saveDose.click();if(mobile)await page.locator('#mobile-sheet-modal').waitFor({state:'hidden'});
    const until=Date.now()+15000;let saved;while(Date.now()<until){saved=await state(page);if(saved?.dosingRecords?.length===1)break;await new Promise(r=>setTimeout(r,100));}assert.equal(saved?.dosingRecords?.length,1);assert.equal(saved.dosingRecords[0].lot_number,'TEST-LOT');await page.reload();await page.locator('[data-dashboard-view="dosing-log"]').click();
    const record=page.locator('#history-dosing-report-sections tr').filter({hasText:'TEST-LOT'}).first();await shot('08',record.locator('td').first());assert.equal((await state(page)).dosingRecords.length,1);
-   await shot('09',page.locator('#export-json-btn'));await shot('10',page.locator('label[for="import-json-file"]'));assert.equal(outward,0);
+   await shot('09',page.locator('#export-json-btn'));await shot('10',page.locator('label[for="import-json-file"]'));
+   await shot('11',page.locator('[data-tab="settings"]'));await page.locator('[data-tab="settings"]').click();
+   await shot('12',page.locator('#machine-name'));await shot('13',page.locator('#additive-name'));await shot('14',page.locator('label').filter({has:page.locator('#roi-template-photo')}));
+   await page.locator('[data-tab="dashboard"]').click();await shot('15',page.locator('#dashboard-filter-toggle-btn'));await page.locator('#dashboard-filter-toggle-btn').click();await shot('16',page.locator('#history-keyword'));await page.locator('#history-keyword').fill('TEST-LOT');assert(await page.locator('#history-dosing-report-sections tr').filter({hasText:'TEST-LOT'}).count()>0);await page.locator('#history-keyword').fill('');
+   await shot('17',page.locator('#copy-today-handoff-btn'));await shot('18',page.locator('#switch-to-write-mode-btn'));await page.locator('#switch-to-write-mode-btn').click();await shot('19',page.locator('#open-handoff-import-modal-btn'));await page.locator('#open-handoff-import-modal-btn').click();await shot('20',page.locator('#handoff-import-text'));await page.locator('#close-handoff-import-modal-btn').click();
+   await shot('21',page.locator('#connect-shared-folder-btn'));await shot('22',page.locator('#export-xlsx-btn'));await shot('23',page.locator('#export-csv-btn'));await shot('24',page.locator('#export-json-today-btn'));assert.equal(outward,0);
   }finally{await context.close();}
  }
- console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:10,devices:2,synthetic:true}));
+ console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:24,devices:2,synthetic:true}));
 }
 async function responsiveMatrix(existing,base,mark){
  for(const [engine,launcher,device] of [['webkit',null,'iPhone 13'],['chromium',chromium,'Pixel 7']]){
