@@ -20,3 +20,10 @@ test('chronological paired SOP uses exact hosted red-box screenshots and no old 
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)]);
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(H(b),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);assert(w>=320&&w<=440&&h>=200&&h<=300,'actual control-context crop required');}
 });
+
+test('complete original workflow preserves setup, integrated entry, lookup, handoff and backup rationale',()=>{
+ const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
+ const ids=[...guide.matchAll(/<section id="([^"]+)">/gu)].map(m=>m[1]);
+ assert.deepEqual(ids,['workflow','setup','input','dashboard','step-01','step-02','step-03','step-04','step-05','step-06','step-07','step-08','handoff','exports','step-09','step-10']);
+ for(const text of ['範本照片框選辨識','逐項核對辨識結果','貼上交接字串匯入','master_state.json','incoming JSON','Excel／CSV','完整 JSON（含圖片）'])assert.ok(guide.includes(text),text);
+});
