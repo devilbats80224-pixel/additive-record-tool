@@ -103,7 +103,7 @@ async function responsiveMatrix(existing,base,mark){
     const dose=await openDosing(p),work=dose.locator('input[data-field="work-date"]'),expiry=dose.locator('input[data-field="batch-expiration-date"]').first();
     green(await geometry(work),'datetime-local');green(await geometry(expiry),'date');await fillDate(work,'2026-12-27T12:34');await fillDate(expiry,'2027-12-31');await closeSheet(p);
     assert.equal((await state(p)).dosingRecords.length,0);assert.equal(outward,0);
-    await verifyGuide(p,width,17);
+    await verifyGuide(p,width,18);
     console.log(JSON.stringify({stage:'responsive-current-app',engine,width,water:true,dosing:true,expiry:true,guide:true,externalRequests:0}));
    }finally{await c.close();}
   }}finally{if(launcher)await br.close();}
@@ -125,7 +125,7 @@ async function fillDate(input,value){await input.fill(value);assert.equal(await 
   await machineSettingsRegression(browser,base,mark);
   await capturePairedSop(browser,base,mark);
   for(const [device,opt,width] of [['desktop',{viewport:{width:1280,height:900},deviceScaleFactor:1},1280],['mobile',devices['iPhone 13'],390]]){
-   mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,17);
+   mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,18);
     const scene=page.locator('figure.'+device).first();await scene.scrollIntoViewIfNeeded();
     const proof=await scene.evaluate(e=>{const img=e.querySelector('img'),r=img.getBoundingClientRect(),pair=e.closest('.pair');return {width:r.width,height:r.height,ratio:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),noLink:!img.closest('a'),order:Number(getComputedStyle(e).order),pairWidth:pair.getBoundingClientRect().width};});
     assert.ok(proof.noLink&&proof.ratio<0.01&&proof.width>=(device==="mobile"?width*0.8:900)&&proof.width<=proof.pairWidth+1,JSON.stringify(proof));if(device==='mobile')assert.equal(proof.order,-1);
