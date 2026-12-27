@@ -36,11 +36,11 @@ module.exports={captureRedBox};
 // Entire actual viewport; show meaningful context with numbered markers on
 // currently visible controls. Auxiliary controls outside this viewport never
 // acquire a marker; each primary control must be fully visible.
-async function captureFullContext({page,dir,step,device,locator,extras=[],requireAll=false}){
+async function captureFullContext({page,dir,step,device,locator,extras=[],requireAll=false,omitSingleBadge=false}){
  assert.ok(dir&&/^\d{2}$/u.test(step)&&['desktop','mobile'].includes(device));
  await locator.waitFor({state:'visible'});await locator.scrollIntoViewIfNeeded();
  const targetList=[locator,...extras],elements=await Promise.all(targetList.map(async(l,i)=>i===0||await l.count()===1?await l.elementHandle():null));
- assert.ok(elements[0],'missing primary control');const markers=await page.evaluate(({els,requireAll,useRightBadge})=>{
+ assert.ok(elements[0],'missing primary control');const markers=await page.evaluate(({els,requireAll,useRightBadge,omitSingleBadge})=>{
   const result=[];for(let i=0;i<els.length;i++){const e=els[i];if(!e||!e.isConnected)continue;const r=e.getBoundingClientRect(),style=getComputedStyle(e);
    const visible=r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none'&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
    if(!visible)continue;
@@ -52,10 +52,10 @@ async function captureFullContext({page,dir,step,device,locator,extras=[],requir
     roundedCornerHit=[[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]].every(own);
     if(!testPoints.every(own))continue;}
    const marker=document.createElement('div');marker.className='synthetic-guide-context-marker';Object.assign(marker.style,{position:'fixed',left:Math.max(0,r.left-2)+'px',top:Math.max(0,r.top-2)+'px',width:Math.min(innerWidth-r.left+2,r.width+4)+'px',height:Math.min(innerHeight-r.top+2,r.height+4)+'px',boxSizing:'border-box',border:'3px solid #dc0000',borderRadius:'5px',zIndex:'2147483647',pointerEvents:'none'});
-   const badge=document.createElement('span');badge.textContent=String(i+1);Object.assign(badge.style,{position:'absolute',top:'-3px',...(useRightBadge?{right:'-3px'}:{left:'-3px'}),background:'#dc0000',color:'#fff',padding:'2px 5px',font:'bold 13px system-ui',borderRadius:'50%',lineHeight:'16px'});marker.appendChild(badge);document.body.appendChild(marker);
+   const badge=document.createElement('span');badge.textContent=String(i+1);Object.assign(badge.style,{position:'absolute',top:'-3px',...(useRightBadge?{right:'-3px'}:{left:'-3px'}),background:'#dc0000',color:'#fff',padding:'2px 5px',font:'bold 13px system-ui',borderRadius:'50%',lineHeight:'16px'});if(!omitSingleBadge||els.length!==1)marker.appendChild(badge);document.body.appendChild(marker);
    result.push({number:i+1,width:r.width,height:r.height,roundedCornerHit});
   }return result;
- },{els:elements,requireAll,useRightBadge:['12','13'].includes(step)});if(requireAll&&markers.length!==elements.length){await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));assert.fail('required red marker target not fully visible/unobscured: '+step+' '+device+' '+markers.map(m=>m.number).join(','));}assert.ok(markers.some(m=>m.number===1),'primary not completely visible');
+ },{els:elements,requireAll,useRightBadge:['12','13'].includes(step),omitSingleBadge});if(requireAll&&markers.length!==elements.length){await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));assert.fail('required red marker target not fully visible/unobscured: '+step+' '+device+' '+markers.map(m=>m.number).join(','));}assert.ok(markers.some(m=>m.number===1),'primary not completely visible');
  fs.mkdirSync(dir,{recursive:true});try{await page.screenshot({path:path.join(dir,'context-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});}finally{await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));}
  assert.equal(await page.locator('.synthetic-guide-context-marker').count(),0);return markers;
 }
