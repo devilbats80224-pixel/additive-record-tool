@@ -1,6 +1,6 @@
 // Real bundled app in isolated WebKit contexts, with synthetic browser data only.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const {webkit,devices}=require('playwright');
+const {webkit,chromium,devices}=require('playwright');
 const {captureRedBox}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const block=/\n  \/\* Shared mobile date containment: the native date picker remains editable\. \*\/[\s\S]*?\/\* End shared mobile date containment\. \*\/\n/u;
@@ -55,6 +55,36 @@ async function capturePairedSop(browser,base,mark){
  }
  console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:10,devices:2,synthetic:true}));
 }
+async function responsiveMatrix(existing,base,mark){
+ for(const [engine,launcher,device] of [['webkit',null,'iPhone 13'],['chromium',chromium,'Pixel 7']]){
+  const br=launcher?await launcher.launch():existing;
+  try{for(const width of [320,375,390,430]){
+   mark('responsive-'+engine+'-'+width);const c=await br.newContext({...devices[device],viewport:{width,height:720},serviceWorkers:'block',timezoneId:'Asia/Taipei'});
+   let outward=0;
+   try{
+    await c.route(/^https?:/u,r=>r.request().url()===base+newRoute&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
+    await c.addInitScript(seed=>{localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
+    const p=await c.newPage();await p.goto(base+newRoute);
+    assert.equal(await p.evaluate(()=>innerWidth),width);
+    const water=await openWater(p);green(await geometry(water),'date');await fillDate(water,'2026-12-27');await closeSheet(p);
+    const dose=await openDosing(p),work=dose.locator('input[data-field="work-date"]'),expiry=dose.locator('input[data-field="batch-expiration-date"]').first();
+    green(await geometry(work),'datetime-local');green(await geometry(expiry),'date');await fillDate(work,'2026-12-27T12:34');await fillDate(expiry,'2027-12-31');await closeSheet(p);
+    assert.equal((await state(p)).dosingRecords.length,0);assert.equal(outward,0);
+    await verifyGuide(p,width,10);
+    console.log(JSON.stringify({stage:'responsive-current-app',engine,width,water:true,dosing:true,expiry:true,guide:true,externalRequests:0}));
+   }finally{await c.close();}
+  }}finally{if(launcher)await br.close();}
+ }
+}
+async function verifyGuide(page,width,count){
+ const host='https://guide.test/';
+ await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^step-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+ await page.goto(host);assert.equal(await page.locator('.pair').count(),count);
+ await page.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
+ await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
+ assert.equal(await page.getByText('電腦操作',{exact:true}).count(),count);assert.equal(await page.getByText('手機操作',{exact:true}).count(),count);
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.images].every(i=>i.getBoundingClientRect().width>0&&i.getBoundingClientRect().width<=innerWidth)));
+}
 function green(g,type){assert.equal(g.type,type);assert.ok(g.width>0&&g.inside&&g.scrollOK,'date control or modal horizontally overflows');assert.equal(g.appearance,'none');assert.equal(g.min,'0px');assert.equal(g.labelMin,'0px');assert.equal(g.fontSize,'16px');}
 async function fillDate(input,value){await input.fill(value);assert.equal(await input.inputValue(),value);assert.equal(await input.evaluate(e=>e.validity.valid),true);}
 (async()=>{let browser,stage='launch',deviceName=null;const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:deviceName}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
@@ -79,4 +109,5 @@ async function fillDate(input,value){await input.fill(value);assert.equal(await 
   console.log(JSON.stringify({device,baselineWater:oldGeometry,baselineDosing:oldDosingGeometry,candidateWater:newWater,candidateDosing:newDosing,candidateExpiration:newExpiration,oldGeometryOverflow:!oldGeometry.inside||!oldGeometry.scrollOK,oldMissingConstraint:oldGeometry.appearance!=='none'||oldGeometry.labelMin!=='0px',sameOriginSyntheticStoragePreserved:true,syntheticNewBatchPersisted:true,syntheticReopenVerified:true,outOfRangeExpiryRejected:true,externalRequests:outward}));
  }finally{await context.close();}}
  await capturePairedSop(browser,base,mark);
+ await responsiveMatrix(browser,base,mark);
 }catch(e){const detail=String(e.message??'').split('\n')[0].replace(/[\x00-\x1f\x7f]/gu,' ').slice(0,180);console.error(JSON.stringify({stage:'additive-mobile-date-webkit-held',firstFailure:stage,device:deviceName,error:e.name,detail}));process.exitCode=1;}finally{await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}})();
