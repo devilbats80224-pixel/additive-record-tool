@@ -54,7 +54,7 @@ const receipts=[];
     assert.equal(await dose.locator('input[data-field="operator"]').inputValue(),'');
     await shot('05',work);
     const expiry=dose.locator('input[data-field="batch-expiration-date"]').first(),lot=dose.locator('input[data-field="batch-lot-number"]').first();
-    assert.equal(await lot.inputValue(),'');
+    assert.equal(await lot.inputValue(),'');assert.equal(await expiry.inputValue(),'');
     await shot('06',lot);
     await shot('07',dose.locator('button[type="submit"]'));
     if(mobile)await page.locator('#close-mobile-sheet-btn').click();else await dosingAdd.click();
@@ -69,7 +69,7 @@ const receipts=[];
     receipts.push({device,machine,preset,labels,materialNameDraft:material,partNumberBlank:true,zeroRecords:true,actualMachineCommitted:true,outward,controls:{reframedMobile13:s13.length}, actualBlankWaterAndDosing:true});
    }finally{await context.close();await browser.close();}
   }
-  const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return {name,sha256:sha(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,27);
+  const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return {name,sha256:sha(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,29);
   fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify({schema:'additive-public-template-guide-v1',commit:process.env.GITHUB_SHA,sourceSHA:sha(candidate),actualPublicTemplate:true,noActualRecords:true,receipts,captures},null,2)+'\n',{flag:'wx'});
   console.log(JSON.stringify({actualPublicTemplate:true,devices:receipts.length,zeroRecords:true,outward:0,captures:captures.length}));
  }finally{await new Promise(ok=>server.close(ok));}
