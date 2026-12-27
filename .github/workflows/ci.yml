@@ -25,9 +25,19 @@ jobs:
         run: npx playwright install --with-deps webkit
       - name: Actual iPhone WebKit emulator regression
         shell: bash
+        env:
+          ADDITIVE_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/additive-synthetic-sop
         run: |
           set -o pipefail
           npm run test:webkit 2>&1 | tee "$RUNNER_TEMP/additive-mobile.log" || {
             printf '### Failed: Actual iPhone WebKit emulator regression\nExpected: both native date controls fit, synthetic same-origin records preserved and new synthetic batch writes.\nActual first failure: see the closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
+
+      - name: Publish synthetic SOP illustrations only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: additive-synthetic-sop
+          path: ${{ runner.temp }}/additive-synthetic-sop/*.png
+          if-no-files-found: error
+          retention-days: 7
