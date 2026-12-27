@@ -1,7 +1,7 @@
 // Real bundled app in isolated WebKit contexts, with synthetic browser data only.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {webkit,chromium,devices}=require('playwright');
-const {captureRedBox}=require('./sop-redbox.cjs');
+const {captureRedBox,captureFullContext}=require('./sop-redbox.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const block=/\n  \/\* Shared mobile date containment: the native date picker remains editable\. \*\/[\s\S]*?\/\* End shared mobile date containment\. \*\/\n/u;
 const baseline=candidate.replace(block,'');assert.notEqual(baseline,candidate);
@@ -29,31 +29,36 @@ async function transferIsolatedBackup(browser,base,persisted,mark){
 }
 async function capturePairedSop(browser,base,mark){
  if(!sopDir)return;
- for(const device of ['desktop','mobile']){
+ for(const device of (process.env.ADDITIVE_CONTEXT_DESKTOP_ONLY?['desktop']:['desktop','mobile'])){
   mark('paired-sop-'+device);const mobile=device==='mobile',context=await browser.newContext({...mobile?devices['iPhone 13']:{viewport:{width:1280,height:900},deviceScaleFactor:1},timezoneId:'Asia/Taipei',serviceWorkers:'block'});let outward=0;
   try{
    await context.route(/^https?:/u,r=>r.request().url()===base+newRoute&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
    await context.addInitScript(seed=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
-   const page=await context.newPage();await page.goto(base+newRoute);const shot=(step,locator)=>captureRedBox({page,locator,dir:sopDir,step,device});
+   const page=await context.newPage();await page.goto(base+newRoute);const sceneSteps=new Set(['01','02','04','05','06','07','08','09','10','11','12','13','14','16','17','19','20']);const shot=async(step,locator,extras=[])=>{mark('paired-sop-'+device+'-step-'+step);if(!sceneSteps.has(step))return;const proof=await captureFullContext({page,locator,extras,dir:sopDir,step,device});console.log(JSON.stringify({scene:step,device,visibleNumberedMarkers:proof.map(x=>x.number)}));};
    const today=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
    let edit;
    if(mobile){const row=page.locator('tr[data-mobile-action="water-row"]').first();await row.waitFor({state:'visible'});await row.locator('td').first().click();edit=page.locator('#mobile-sheet-body button[data-action="edit"]');}
    else edit=page.locator('#history-inspection-report-sections button[data-action="edit-water-row"]').first();
    await shot('01',edit);await edit.click();
-   const water=mobile?page.locator('#mobile-sheet-body input[data-field="inline-date"]'):page.locator('#history-inspection-report-sections input[data-field="inline-date"]').first();await water.waitFor({state:'visible'});await fillDate(water,today);await shot('02',water);
-   const saveWater=mobile?page.locator('#mobile-sheet-body button[type="submit"]'):page.locator('#history-inspection-report-sections button[data-action="save-inline-edit-water"]').first();await shot('03',saveWater);await saveWater.click();if(mobile)await page.locator('#mobile-sheet-modal').waitFor({state:'hidden'});else await water.waitFor({state:'hidden'});
+   const water=mobile?page.locator('#mobile-sheet-body input[data-field="inline-date"]'):page.locator('#history-inspection-report-sections input[data-field="inline-date"]').first();await water.waitFor({state:'visible'});await fillDate(water,today);
+   const saveWater=mobile?page.locator('#mobile-sheet-body button[type="submit"]'):page.locator('#history-inspection-report-sections button[data-action="save-inline-edit-water"]').first();await shot('02',water,[saveWater]);await saveWater.click();if(mobile)await page.locator('#mobile-sheet-modal').waitFor({state:'hidden'});else await water.waitFor({state:'hidden'});
    await page.locator('[data-dashboard-view="dosing-log"]').click();const add=page.locator('#history-dosing-report-sections button[data-action="toggle-inline-add-dosing"][data-machine-id="test-machine"]');await shot('04',add);await add.click();
    const form=mobile?page.locator('#mobile-sheet-body'):page.locator('#history-dosing-report-sections .dashboard-inline-form').first();
    const work=form.locator('input[data-field="work-date"]'),expiration=form.locator('input[data-field="batch-expiration-date"]').first();
-   await work.waitFor({state:'visible'});await fillDate(work,today+'T12:34');await shot('05',work);
-   await form.locator('input[data-field="operator"]').fill('測試人員');const chosen=form.locator('select[data-field="batch-additive"]').first();if(await chosen.inputValue()!=='test-additive')await chosen.selectOption('test-additive');await form.locator('input[data-field="batch-lot-number"]').first().fill('TEST-LOT');await fillDate(expiration,(Number(today.slice(0,4))+1)+'-12-31');await shot('06',expiration);
+   await work.waitFor({state:'visible'});await fillDate(work,today+'T12:34');await shot('05',work,[form.locator('input[data-field="operator"]')]);
+   await form.locator('input[data-field="operator"]').fill('測試人員');const chosen=form.locator('select[data-field="batch-additive"]').first();if(await chosen.inputValue()!=='test-additive')await chosen.selectOption('test-additive');await form.locator('input[data-field="batch-lot-number"]').first().fill('TEST-LOT');await fillDate(expiration,(Number(today.slice(0,4))+1)+'-12-31');await shot('06',expiration,[form.locator('input[data-field="batch-lot-number"]').first()]);
    const saveDose=form.locator('button[type="submit"]');await shot('07',saveDose);await saveDose.click();if(mobile)await page.locator('#mobile-sheet-modal').waitFor({state:'hidden'});
    const until=Date.now()+15000;let saved;while(Date.now()<until){saved=await state(page);if(saved?.dosingRecords?.length===1)break;await new Promise(r=>setTimeout(r,100));}assert.equal(saved?.dosingRecords?.length,1);assert.equal(saved.dosingRecords[0].lot_number,'TEST-LOT');await page.reload();await page.locator('[data-dashboard-view="dosing-log"]').click();
    const record=page.locator('#history-dosing-report-sections tr').filter({hasText:'TEST-LOT'}).first();await shot('08',record.locator('td').first());assert.equal((await state(page)).dosingRecords.length,1);
-   await shot('09',page.locator('#export-json-btn'));await shot('10',page.locator('label[for="import-json-file"]'));assert.equal(outward,0);
+   await shot('09',page.locator('#export-json-btn'),[page.locator('#export-xlsx-btn'),page.locator('#export-csv-btn'),page.locator('#export-json-today-btn')]);await shot('10',page.locator('label[for="import-json-file"]'),[page.locator('#import-mode')]);
+   await shot('11',page.locator('[data-tab="settings"]'));await page.locator('[data-tab="settings"]').click();
+   await shot('12',page.locator('#machine-name'),[page.locator('#machine-form button[type="submit"]')]);await shot('13',page.locator('#additive-name'),[page.locator('#additive-part-numbers'),page.locator('#additive-form button[type="submit"]')]);await shot('14',page.locator('#roi-template-photo'),[page.locator('#roi-additive-select')]);
+   await page.locator('[data-tab="dashboard"]').click();await shot('15',page.locator('#dashboard-filter-toggle-btn'));await page.locator('#dashboard-filter-toggle-btn').click();await shot('16',page.locator('#history-keyword'),[page.locator('#dashboard-range-chips button[data-range-key="today"]')]);await page.locator('#history-keyword').fill('TEST-LOT');assert(await page.locator('#history-dosing-report-sections tr').filter({hasText:'TEST-LOT'}).count()>0);await page.locator('#history-keyword').fill('');
+   await shot('17',page.locator('#copy-today-handoff-btn'),[page.locator('#switch-to-write-mode-btn')]);await shot('18',page.locator('#switch-to-write-mode-btn'));let acceptedWrite=false;page.once('dialog',async d=>{assert.equal(d.type(),'confirm');assert.match(d.message(),/寫入模式/);acceptedWrite=true;await d.accept();});await page.locator('#switch-to-write-mode-btn').click();assert.equal(acceptedWrite,true);assert.match(await page.locator('#dashboard-data-mode-badge').innerText(),/寫入模式/);await shot('19',page.locator('#open-handoff-import-modal-btn'),[page.locator('#connect-shared-folder-btn')]);await page.locator('#open-handoff-import-modal-btn').click();await shot('20',page.locator('#handoff-import-text'),[page.locator('#parse-handoff-string-btn')]);await page.locator('#close-handoff-import-modal-btn').click();
+   await shot('21',page.locator('#connect-shared-folder-btn'));await shot('22',page.locator('#export-xlsx-btn'));await shot('23',page.locator('#export-csv-btn'));await shot('24',page.locator('#export-json-today-btn'));assert.equal(outward,0);
   }finally{await context.close();}
  }
- console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:10,devices:2,synthetic:true}));
+ console.log(JSON.stringify({stage:'paired-redbox-sop-captured',steps:17,devices:2,synthetic:true}));
 }
 async function responsiveMatrix(existing,base,mark){
  for(const [engine,launcher,device] of [['webkit',null,'iPhone 13'],['chromium',chromium,'Pixel 7']]){
@@ -70,7 +75,7 @@ async function responsiveMatrix(existing,base,mark){
     const dose=await openDosing(p),work=dose.locator('input[data-field="work-date"]'),expiry=dose.locator('input[data-field="batch-expiration-date"]').first();
     green(await geometry(work),'datetime-local');green(await geometry(expiry),'date');await fillDate(work,'2026-12-27T12:34');await fillDate(expiry,'2027-12-31');await closeSheet(p);
     assert.equal((await state(p)).dosingRecords.length,0);assert.equal(outward,0);
-    await verifyGuide(p,width,10);
+    await verifyGuide(p,width,17);
     console.log(JSON.stringify({stage:'responsive-current-app',engine,width,water:true,dosing:true,expiry:true,guide:true,externalRequests:0}));
    }finally{await c.close();}
   }}finally{if(launcher)await br.close();}
@@ -78,7 +83,7 @@ async function responsiveMatrix(existing,base,mark){
 }
 async function verifyGuide(page,width,count){
  const host='https://guide.test/';
- await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^step-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+ await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
  await page.goto(host);assert.equal(await page.locator('.pair').count(),count);
  await page.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
  await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
@@ -88,6 +93,17 @@ async function verifyGuide(page,width,count){
 function green(g,type){assert.equal(g.type,type);assert.ok(g.width>0&&g.inside&&g.scrollOK,'date control or modal horizontally overflows');assert.equal(g.appearance,'none');assert.equal(g.min,'0px');assert.equal(g.labelMin,'0px');assert.equal(g.fontSize,'16px');}
 async function fillDate(input,value){await input.fill(value);assert.equal(await input.inputValue(),value);assert.equal(await input.evaluate(e=>e.validity.valid),true);}
 (async()=>{let browser,stage='launch',deviceName=null;const mark=x=>{stage=x;console.log(JSON.stringify({stage,device:deviceName}));};try{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;browser=await webkit.launch();
+ if(process.env.ADDITIVE_CONTEXT_ONLY==='1'){
+  await capturePairedSop(browser,base,mark);
+  for(const [device,opt,width] of [['desktop',{viewport:{width:1280,height:900},deviceScaleFactor:1},1280],['mobile',devices['iPhone 13'],390]]){
+   mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,17);
+    const scene=page.locator('figure.'+device).first();await scene.scrollIntoViewIfNeeded();
+    const proof=await scene.evaluate(e=>{const img=e.querySelector('img'),r=img.getBoundingClientRect(),pair=e.closest('.pair');return {width:r.width,height:r.height,ratio:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),noLink:!img.closest('a'),order:Number(getComputedStyle(e).order),pairWidth:pair.getBoundingClientRect().width};});
+    assert.ok(proof.noLink&&proof.ratio<0.01&&proof.width>=(device==="mobile"?width*0.8:900)&&proof.width<=proof.pairWidth+1,JSON.stringify(proof));if(device==='mobile')assert.equal(proof.order,-1);
+    await page.screenshot({path:path.join(sopDir,'guide-preview-'+device+'.png'),scale:'css'});console.log(JSON.stringify({stage:'actual-final-guide-visible',device,proof}));
+   }finally{await c.close();}
+  }return;
+ }
  // A clean independent device has no embedded operational records.
  mark('fresh-empty-context');const empty=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'block'});try{await empty.route(/^https?:/u,r=>r.request().url()===base+newRoute?r.continue():r.abort());const page=await empty.newPage();mark('fresh-empty-open');await page.goto(base+newRoute);mark('fresh-empty-bootstrap');await page.waitForFunction(()=>localStorage.getItem('additive-record-offline-single.v2')!==null);mark('fresh-empty-durable-readback');const s=await state(page);assert.deepEqual(stable(s),{machines:[],additives:[],inspections:[],dosing:[]});}finally{await empty.close();}
  for(const device of ['iPhone SE','iPhone 13']){deviceName=device;mark('legacy-synthetic-context');const context=await browser.newContext({...devices[device],timezoneId:'Asia/Taipei',serviceWorkers:'block'});let outward=0;try{

@@ -6,13 +6,18 @@ async function captureRedBox({page,locator,dir,step,device}){
   let r=e.getBoundingClientRect();
   const vw=innerWidth,vh=innerHeight;
   // For wide controls highlight their exact printable label, not a long empty toolbar.
-  if(r.width>400){
+  if(r.width>400||r.height>120){
    if(e.tagName==='BUTTON'||e.tagName==='A'){
     const range=document.createRange();range.selectNodeContents(e);const text=range.getBoundingClientRect();
     if(text.width>0&&text.width<400&&text.height>0)r=text;
    }else if(e.labels?.length===1){
-    const label=e.labels[0].getBoundingClientRect();
-    if(label.width>0&&label.width<400&&label.height>0)r=label;
+    const label=e.labels[0],node=[...label.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim().length>0);
+    if(node){
+     const raw=node.textContent,start=raw.search(/\S/u),end=raw.indexOf('（',start),last=end>start?end:raw.trimEnd().length;
+     const range=document.createRange();range.setStart(node,start);range.setEnd(node,last);
+     const text=range.getBoundingClientRect();
+     if(text.width>0&&text.width<400&&text.height>0)r=text;
+    }
    }
   }
   const left=Math.max(3,r.left-3),top=Math.max(3,r.top-3),right=Math.min(vw-3,r.right+3),bottom=Math.min(vh-3,r.bottom+3);
@@ -28,3 +33,23 @@ async function captureRedBox({page,locator,dir,step,device}){
  assert.equal(await page.locator('#synthetic-sop-redbox').count(),0);
 }
 module.exports={captureRedBox};
+// Entire actual viewport; show meaningful context with numbered markers on
+// currently visible controls. Auxiliary controls outside this viewport never
+// acquire a marker; each primary control must be fully visible.
+async function captureFullContext({page,dir,step,device,locator,extras=[]}){
+ assert.ok(dir&&/^\d{2}$/u.test(step)&&['desktop','mobile'].includes(device));
+ await locator.waitFor({state:'visible'});await locator.scrollIntoViewIfNeeded();
+ const targetList=[locator,...extras],elements=await Promise.all(targetList.map(async(l,i)=>i===0||await l.count()===1?await l.elementHandle():null));
+ assert.ok(elements[0],'missing primary control');const markers=await page.evaluate(els=>{
+  const result=[];for(let i=0;i<els.length;i++){const e=els[i];if(!e||!e.isConnected)continue;const r=e.getBoundingClientRect(),style=getComputedStyle(e);
+   const visible=r.width>0&&r.height>0&&style.visibility!=='hidden'&&style.display!=='none'&&r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;
+   if(!visible)continue;
+   const marker=document.createElement('div');marker.className='synthetic-guide-context-marker';Object.assign(marker.style,{position:'fixed',left:Math.max(0,r.left-2)+'px',top:Math.max(0,r.top-2)+'px',width:Math.min(innerWidth-r.left+2,r.width+4)+'px',height:Math.min(innerHeight-r.top+2,r.height+4)+'px',boxSizing:'border-box',border:'3px solid #dc0000',borderRadius:'5px',zIndex:'2147483647',pointerEvents:'none'});
+   const badge=document.createElement('span');badge.textContent=String(i+1);Object.assign(badge.style,{position:'absolute',top:'-3px',left:'-3px',background:'#dc0000',color:'#fff',padding:'2px 5px',font:'bold 13px system-ui',borderRadius:'50%',lineHeight:'16px'});marker.appendChild(badge);document.body.appendChild(marker);
+   result.push({number:i+1,width:r.width,height:r.height});
+  }return result;
+ },elements);assert.ok(markers.some(m=>m.number===1),'primary not completely visible');
+ fs.mkdirSync(dir,{recursive:true});try{await page.screenshot({path:path.join(dir,'context-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});}finally{await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));}
+ assert.equal(await page.locator('.synthetic-guide-context-marker').count(),0);return markers;
+}
+module.exports.captureFullContext=captureFullContext;
