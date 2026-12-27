@@ -1,0 +1,33 @@
+name: Additive record CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  mobile-webkit:
+    name: Additive mobile date and isolated storage regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Exact locked browser dependencies
+        run: npm ci --ignore-scripts
+      - name: Static clean-source regression
+        run: npm test
+      - name: Install pinned WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Actual iPhone WebKit emulator regression
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:webkit 2>&1 | tee "$RUNNER_TEMP/additive-mobile.log" || {
+            printf '### Failed: Actual iPhone WebKit emulator regression\nExpected: both native date controls fit, synthetic same-origin records preserved and new synthetic batch writes.\nActual first failure: see the closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }

@@ -1,0 +1,12 @@
+node_modules/
+playwright-report/
+test-results/
+.DS_Store
+*.backup.json
+*backup*.json
+*.owner.json
+.env
+.env.*
+*.pem
+*.key
+*.p12
