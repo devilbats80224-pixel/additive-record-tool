@@ -48,10 +48,11 @@ jobs:
             printf '### Failed: compact export and backup workflow\nExpected: actual XLSX/CSV/JSON file content, scope/images, merge/replace confirmation and mobile geometry.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
-      - name: Historical independently reviewed SOP template capture (no records)
+      - name: Current public guide modal marker regression (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
-        run: node checks/additive-public-template-capture.cjs
+          ADDITIVE_GUIDE_STEPS: "12,13,14,27"
+        run: node checks/additive-current-guide-capture.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: additive-public-template

@@ -1,0 +1,549 @@
+{
+  "schema": "additive-current-one-page-guide-v1",
+  "sourceSHA": "fcc4a77519feec7fa58bd72eac3ab3b96172b27aa52662714c46a3f7bc7222d2",
+  "actualPublicTemplate": true,
+  "noActualRecords": true,
+  "receipts": [
+    {
+      "device": "desktop",
+      "preset": "inspection-preset:huecl2-bath",
+      "actualPublicTemplate": true,
+      "partNumberBlank": true,
+      "zeroRecords": true,
+      "outward": 0,
+      "markerCount": {
+        "10": 2,
+        "11": 1,
+        "12": 2,
+        "13": 2,
+        "14": 1,
+        "16": 1,
+        "17": 1,
+        "19": 1,
+        "20": 2,
+        "21": 1,
+        "22": 1,
+        "23": 1,
+        "24": 1,
+        "25": 1,
+        "26": 2,
+        "27": 1,
+        "08": 1,
+        "01": 1,
+        "02": 1,
+        "03": 1,
+        "04": 1,
+        "05": 1,
+        "06": 1,
+        "07": 1,
+        "09": 2
+      }
+    },
+    {
+      "device": "mobile",
+      "preset": "inspection-preset:huecl2-bath",
+      "actualPublicTemplate": true,
+      "partNumberBlank": true,
+      "zeroRecords": true,
+      "outward": 0,
+      "markerCount": {
+        "10": 2,
+        "11": 1,
+        "12": 2,
+        "13": 2,
+        "14": 1,
+        "16": 1,
+        "17": 1,
+        "19": 1,
+        "20": 2,
+        "21": 1,
+        "22": 1,
+        "23": 1,
+        "24": 1,
+        "25": 1,
+        "26": 2,
+        "27": 1,
+        "08": 1,
+        "01": 1,
+        "02": 1,
+        "03": 1,
+        "04": 1,
+        "05": 1,
+        "06": 1,
+        "07": 1,
+        "09": 2
+      }
+    }
+  ],
+  "captures": [
+    {
+      "name": "context-01-desktop.png",
+      "sha256": "b27b78470161fdab476ec538fcf8ec2d3cadd7e2e9657d4dcb4767de2d8e3fa1",
+      "bytes": 142723,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-01-mobile.png",
+      "sha256": "9cffcec19f5f5433c841395a14dc2daa4df3e7c43164b016271999909b4b2b49",
+      "bytes": 74268,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-02-desktop.png",
+      "sha256": "3bfac1934f01d5fbc64697a9dae09577edd01ad590e37ba9cbb557faf02d7d03",
+      "bytes": 135477,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-02-mobile.png",
+      "sha256": "8a3d8d2737d42eb176846537b3734528645d54a9b459ab4b3670e8a0ae6cc0dd",
+      "bytes": 66619,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-03-desktop.png",
+      "sha256": "d56713fa5dccd402d7b7edee1ac29ba71bca46feba27a0e4dd1aa27767a9e051",
+      "bytes": 135231,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-03-mobile.png",
+      "sha256": "d98902777d64c35161bb029e093a561d7ee6b3f93baf61671245ab29ec92f2d9",
+      "bytes": 67524,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-04-desktop.png",
+      "sha256": "d21cd8c57c0eeb88aa11318a944277e3b0bdf80cc89e71f862c89a572b63acf2",
+      "bytes": 145281,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-04-mobile.png",
+      "sha256": "e44416dde74ba82df6107a332b59be30f11b4d2e1a6a80d2894d516ea1fded10",
+      "bytes": 74440,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-05-desktop.png",
+      "sha256": "c23ac94bbd398cb26218caf57513f89d301555d499243de9f01fd8f4966117ac",
+      "bytes": 126763,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-05-mobile.png",
+      "sha256": "3e3d7aac96a4eaaa532e7a9a5780106e58ba2da649bd66eb55fdf6c7a69775e6",
+      "bytes": 60681,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-06-desktop.png",
+      "sha256": "2468670794d63485f74dff01bb77d3e635e143b95060c66a28c3ecccd461ffff",
+      "bytes": 131070,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-06-mobile.png",
+      "sha256": "8fe175469e726e8632f5cc5382c4825bde0fe02b03ba47be99c812a9d7d9aba8",
+      "bytes": 60687,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-07-desktop.png",
+      "sha256": "60448515525807dcb868f4dd7a058adf86a8d69cf8e0725f09e4b5f5e70a80f9",
+      "bytes": 135038,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-07-mobile.png",
+      "sha256": "ae5b93aea12f025817bf95e9c98912e9c5fc4b712778db855e75280f630388ae",
+      "bytes": 50852,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-08-desktop.png",
+      "sha256": "575e3331efd3d2a53af1f9db96bfd8a9e4b44debf22c67fedcb26a60a0335ed0",
+      "bytes": 152130,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-08-mobile.png",
+      "sha256": "a10a8a76bd48ec391013970d75d7b0d4c2082870eb9ff81dd543789bb17479bc",
+      "bytes": 69607,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-09-desktop.png",
+      "sha256": "208305172cb7984f7db8ff1b6330c70da2e192e32364e7ad6ca3e5bcdbb6e167",
+      "bytes": 126858,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-09-mobile.png",
+      "sha256": "0e0e342277f95bd281ada935b193a466adc2e3615420a97e1d623a1fce84e0ba",
+      "bytes": 86684,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-10-desktop.png",
+      "sha256": "72ea5af6801bd162c732d98f217607e7dd50a285a386f2c32b816e9e146b648e",
+      "bytes": 119857,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-10-mobile.png",
+      "sha256": "c76d0064e1aaf3d97c7fc3eecd7ed15d543d41c86667de95317ce9135474a2f3",
+      "bytes": 85812,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-11-desktop.png",
+      "sha256": "2429f8a81c0440662e96f05cb28dfb23fddc1f5ed41ca216c8b3ada6e0ffbc70",
+      "bytes": 137419,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-11-mobile.png",
+      "sha256": "168af95c7e1e09aadba4a6778e3c8f870fef5c71204635ec22afd97a7dd75d74",
+      "bytes": 86197,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-12-desktop.png",
+      "sha256": "093b5c6744dbaf5bfb966f9a9c2c981562f0590ca617437f92739b5996e9cabc",
+      "bytes": 178273,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-12-mobile.png",
+      "sha256": "2e64aff9402fb1f842f35bb75efd4603e93508a756b2dd23d4abe09a492b9a50",
+      "bytes": 83755,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-13-desktop.png",
+      "sha256": "2a2cceddf6fd0eccb8534c9d6fdf4417cf8a3fca97d47c073f8171be3e4de73f",
+      "bytes": 141215,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-13-mobile.png",
+      "sha256": "998c48317f8557e26788d2375b5aae37101e59b03542413ea0199b7f23f62b5c",
+      "bytes": 55962,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-14-desktop.png",
+      "sha256": "22069121df1d4a23c7f902e7c484ca804e440150f29c75cf3eb70ffaeda22781",
+      "bytes": 200944,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-14-mobile.png",
+      "sha256": "ef8721939ebf6fa297e22ad6b31f8a4789f5646ac556e8155ec0a529cceeb0fc",
+      "bytes": 93616,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-16-desktop.png",
+      "sha256": "2366871cf6852dda0374e5ecc9c8b46848425c88cce9e189c5a8b4782eec8aba",
+      "bytes": 167830,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-16-mobile.png",
+      "sha256": "1b584b839c29a1fb7f31a027c8e6c6f43b056bad29d4ef0a6e82647538387316",
+      "bytes": 89827,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-17-desktop.png",
+      "sha256": "245d38f2f56da196f333211e009d35d2d8af710309dfb368cf252143434edff5",
+      "bytes": 169924,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-17-mobile.png",
+      "sha256": "549ffbd2553441c022cd9cac1595aad72c98a3708b8411ee3ddf48029faa37c1",
+      "bytes": 95329,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-19-desktop.png",
+      "sha256": "5c076cd2abf7cf2e692f2c4603790fec3824a94e132a9b9e448e7a8b0475f0e5",
+      "bytes": 176644,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-19-mobile.png",
+      "sha256": "74d0ada4c1416a1d1bd4158fdb0a22dc14ee6583d0575249e0821a727809d8d2",
+      "bytes": 77634,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-20-desktop.png",
+      "sha256": "41beff38e15f8ab59da4dbad5b5da02d5f0a7c1d7c2df00bb685b40c4591001e",
+      "bytes": 156362,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-20-mobile.png",
+      "sha256": "9e1723a7703231900b620a923f07fbe420cc45eeaa445cd2dadb4b900f039ef5",
+      "bytes": 63147,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-21-desktop.png",
+      "sha256": "30a34af1ccc486faf2f7b98e760e21b1bdad4894c905dc6677310a2cdd5552ff",
+      "bytes": 154528,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-21-mobile.png",
+      "sha256": "45fe3b5b2e2d6ea60ca994eed087c92e09f18f85659c1155d9ff4e205c729f6f",
+      "bytes": 69771,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-22-desktop.png",
+      "sha256": "c36a8d81300626f091d0164ae8e987cf2f89737f66a46833da55069acc69c554",
+      "bytes": 123908,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-22-mobile.png",
+      "sha256": "20d24a9b40052f2dc38b17a00ddf7270291d04ad4be4ab5614b438ae928951c8",
+      "bytes": 59871,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-23-desktop.png",
+      "sha256": "b77bedd87a2fb55271d1acd0f44eab836712842375d5abd71a4c5d79f90e564b",
+      "bytes": 130774,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-23-mobile.png",
+      "sha256": "11e492f33c8430b595b2975e2ae5de8126eb9d77324154b225f30978b45c2967",
+      "bytes": 55913,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-24-desktop.png",
+      "sha256": "219c1f213e7a34f529bb0565bafff19bac9175d6db83621a66ce6e90ad7dcba3",
+      "bytes": 140781,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-24-mobile.png",
+      "sha256": "3c0a877ed47f18848a648e25eeed8fd9784b1953bd363ec5bf68506edaef0e7e",
+      "bytes": 87657,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-25-desktop.png",
+      "sha256": "2f48450a2689556bfa35e4c091c53daf1e27566e388b8715bf9b73adf0859f29",
+      "bytes": 176913,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-25-mobile.png",
+      "sha256": "a21535d0178bf3703eca54589f32d93f60471a4fd23bad1273a17edc469bc08b",
+      "bytes": 76790,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-26-desktop.png",
+      "sha256": "81498b312b1556f5b299a4ee2e8b08384b19682ecbf690c0d3cde1d68a13470e",
+      "bytes": 123102,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-26-mobile.png",
+      "sha256": "f830a6c39f7a9c5ca6c93ffec1d2e89fc3595c1c4dbab63502353633607639fc",
+      "bytes": 82035,
+      "dimensions": [
+        390,
+        664
+      ]
+    },
+    {
+      "name": "context-27-desktop.png",
+      "sha256": "0808fd1bf286701f3ae7c82619e98a5fca5d378a19a214794c4adef2214596b8",
+      "bytes": 166925,
+      "dimensions": [
+        1280,
+        900
+      ]
+    },
+    {
+      "name": "context-27-mobile.png",
+      "sha256": "7ab80a6504dfddf70afb7756d68b0bc07fc10f4ca96fe1b308f6f8789ba05757",
+      "bytes": 91655,
+      "dimensions": [
+        390,
+        664
+      ]
+    }
+  ],
+  "captureRun": 52386871509,
+  "artifactId": 18087462908,
+  "artifactDigest": "sha256:0b87686d70921bc9a27e7b147faccf4af391a9ea1767f07297c19d37823e34e7",
+  "correctedDialogCapture": {
+    "captureRun": 52387373252,
+    "artifactId": 18088657365,
+    "artifactDigest": "sha256:4eb04bf6f17726ca5146a1febcfd68f1688900abe862b2dfd268c0a0efe0eb2a",
+    "exactReplacedFiles": [
+      "context-12-desktop.png",
+      "context-12-mobile.png",
+      "context-13-desktop.png",
+      "context-13-mobile.png",
+      "context-14-desktop.png",
+      "context-14-mobile.png",
+      "context-27-desktop.png",
+      "context-27-mobile.png"
+    ],
+    "actualEveryMarkerFourEdgesRed": true
+  }
+}
