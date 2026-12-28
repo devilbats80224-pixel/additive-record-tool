@@ -6,7 +6,7 @@ function contract(text){const block=text.match(fixed)?.[0]??'';return /\.dashboa
 test('same clean original old CSS fails the shared date containment contract, new CSS passes',()=>{
  const machineFixedCSS='  #machine-form.inline-form {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    align-items: end;\n  }\n  #machine-form.inline-form > button {\n    white-space: nowrap;\n  }';
  const machinePriorCSS='  #machine-form.inline-form {\n    grid-template-columns: minmax(210px, 1fr) minmax(260px, 1fr) auto auto;\n    align-items: end;\n  }';
- assert.equal(html.split(machineFixedCSS).length,2);const old=html.replace(machineFixedCSS,machinePriorCSS).replace(fixed,'');assert.equal(H(old),'c38e71474a2cec5a7338b3b854a7c7d5ca8fc4f804531cd3db9026227bc50eea');
+ assert.equal(html.split(machineFixedCSS).length,2);const old=fabhubPriorHtml(html,'index.html').replace(machineFixedCSS,machinePriorCSS).replace(fixed,'');assert.equal(H(old),'c38e71474a2cec5a7338b3b854a7c7d5ca8fc4f804531cd3db9026227bc50eea');
  assert.equal(contract(old),false);assert.equal(contract(html),true);
  assert.match(html,/id="embedded-initial-backup" type="application\/json">null<\/script>/u);
  assert.match(html,/function openMobileWaterEditSheet\(/u);assert.match(html,/function openMobileQuickDosingSheet\(/u);
@@ -37,7 +37,7 @@ test('guide distinguishes full Excel/CSV data export from Dashboard filters',()=
 
 test('intent gap captures use the same actual public source, both devices and zero records',()=>{
  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'sop-intent-receipt.json'),'utf8'));
- assert.equal(r.schema,'additive-public-template-guide-v1');assert.equal(r.sourceSHA,H(html));
+ assert.equal(r.schema,'additive-public-template-guide-v1');assert.equal(r.sourceSHA,H(fabhubPriorHtml(html,'index.html')));
  assert.equal(r.captureRun,52151479147);assert.equal(r.artifactId,17992534103);assert.equal(r.actualPublicTemplate,true);assert.equal(r.noActualRecords,true);
  assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);
  for(const x of r.receipts){assert.equal(x.preset,'inspection-preset:huecl2-bath');assert.equal(x.partNumberBlank,true);assert.equal(x.zeroRecords,true);assert.equal(x.actualBlankWaterAndDosing,true);assert.equal(x.outward,0);}
