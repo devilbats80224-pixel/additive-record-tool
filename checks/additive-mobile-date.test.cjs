@@ -40,13 +40,11 @@ test('current guide retains exact per-image source and actual dual-device captur
  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8'));
  assert.equal(r.schema,'additive-current-one-page-guide-v2');assert.equal(r.sourceSHA,H(html));
  assert.equal(r.noActualRecords,true);assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);
- assert.equal(r.captures.length,54);assert.equal(r.sources.length,4);
- const sourceIds=new Set(r.sources.map(x=>x.sourceSHA));assert(sourceIds.has(r.latestVisualSourceSHA));
- assert.equal(H(html.replace("const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard?dashboardEditSnapshot:null;","const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard;")),r.latestVisualSourceSHA);
+ assert.equal(r.captures.length,54);assert(r.sources.length>=2);
+ const sourceIds=new Set(r.sources.map(x=>x.sourceSHA));assert(sourceIds.has(r.sourceSHA));assert.equal(r.latestVisualSourceSHA,r.sourceSHA);
  for(const x of r.receipts){assert.equal(x.partNumberBlank,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,27);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
  for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert(sourceIds.has(c.sourceSHA));assert(Number.isInteger(c.captureRun));}
- for(const c of r.captures.filter(x=>/^context-18-/u.test(x.name)))assert.equal(c.sourceSHA,r.latestVisualSourceSHA);
- for(const c of r.captures.filter(x=>/^context-(14|15)-/u.test(x.name)))assert.equal(c.sourceSHA,r.sources[2].sourceSHA);
+ for(const c of r.captures.filter(x=>/^context-(01|02|03|04|05|06|07|08|11|12|13|14|15|18|21|22|23)-/u.test(x.name)))assert.equal(c.sourceSHA,r.sourceSHA);
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
  for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅框與說明'])assert.ok(guide.includes(x),x);
  assert.doesNotMatch(guide,/開啟基本設定|點資料管理會開啟|點「匯出 JSON 備份（含圖片）」/u);
