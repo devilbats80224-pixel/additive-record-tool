@@ -11297,7 +11297,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
 
-    function writeState(state, summary) {
+    function writeState(state, summary, expectedPayload) {
       if (!enabled) {
         return Promise.reject(new Error('主資料 IndexedDB 不可用'));
       }
@@ -11305,12 +11305,24 @@ if (typeof module !== 'undefined' && module.exports) {
       return openDB().then(function (db) {
         return new Promise(function (resolve, reject) {
           const tx = db.transaction(STATE_STORE_NAME, 'readwrite');
-          tx.objectStore(STATE_STORE_NAME).put({
+          const store = tx.objectStore(STATE_STORE_NAME);
+          const put = () => store.put({
             id: STATE_STORE_KEY,
             payload: safe,
             updated_at: new Date().toISOString(),
             summary: summary || buildStateSummary(safe)
           });
+          let conflict = false;
+          if (expectedPayload !== undefined) {
+            const current = store.get(STATE_STORE_KEY);
+            current.onsuccess = () => {
+              if (JSON.stringify(current.result?.payload ?? null) !== expectedPayload) {
+                conflict = true;
+                tx.abort();
+              } else put();
+            };
+          } else put();
+          tx.onabort = () => reject(new Error(conflict ? '本機資料已由其他分頁變更，請重新整理並重新核對交接字串。' : '主資料寫入已取消'));
           tx.oncomplete = function () {
             resolve();
           };
@@ -22995,14 +23007,24 @@ if (typeof module !== 'undefined' && module.exports) {
     dom.handoffImportModal.classList.add('is-open');
   }
 
-  function parseAndPreviewHandoffText() {
+  function handoffDataStamp(state) {
+    return JSON.stringify([state.machines, state.additives, state.reportTemplates, state.dosingRecords, state.inspections, state.recognitionRules]);
+  }
+
+  async function parseAndPreviewHandoffText() {
     handoffPreviewContext = null;
     renderHandoffPreview(null);
     if (!dom.handoffImportText || dashboardEditMode) return;
     const raw = dom.handoffImportText.value;
     const parsed = parseHandoffString(raw);
+    await persistPromiseChain;
+    const stored = await stateStore.readState();
+    if (!dom.handoffImportModal.classList.contains('is-open') || dom.handoffImportText.value !== raw || dashboardEditMode) return;
+    if (!stored || handoffDataStamp(sanitizeState(stored)) !== handoffDataStamp(sanitizeState(appState))) {
+      throw new Error('本機資料已變更，請先重新整理，再核對交接字串。');
+    }
     const plan = buildHandoffMergePlan(parsed.payload, 'skip-suspected');
-    handoffPreviewContext = { raw, parsed, stateStamp: JSON.stringify(appState), plan };
+    handoffPreviewContext = { raw, parsed, stateStamp: JSON.stringify(appState), durableStamp: JSON.stringify(stored), plan };
     renderHandoffPreview(plan);
   }
 
@@ -23011,15 +23033,32 @@ if (typeof module !== 'undefined' && module.exports) {
     const preview = handoffPreviewContext;
     if (!preview || preview.raw !== dom.handoffImportText.value) throw new Error('請重新解析交接字串');
     if (preview.stateStamp !== JSON.stringify(appState)) {
-      parseAndPreviewHandoffText();
+      await parseAndPreviewHandoffText();
       showFlash('本機資料已變更，已重新預覽；請核對後再確認。', 'warn', 3200);
       return;
     }
-    const mode = 'skip-suspected';
+    await persistPromiseChain;
+    if (handoffPreviewContext !== preview || preview.stateStamp !== JSON.stringify(appState) || dashboardEditMode) throw new Error('資料已變更，請重新解析交接字串。');
     const plan = preview.plan;
+    const summary = buildStateSummary(plan.mergedState);
     handoffPreviewContext = null;
-    appState = plan.mergedState;
-    await persistState({ source: 'handoff-import-' + mode });
+    dom.applyHandoffImportBtn.disabled = true;
+    try {
+      await stateStore.writeState(plan.mergedState, summary, preview.durableStamp);
+      appState = plan.mergedState;
+      storageRuntime.indexedDbStateOk = true;
+      persistLastError = '';
+      const metaResult = writeStateMetaToLocalStorage(appState, { source: 'handoff-import-skip-suspected' });
+      storageRuntime.localStorageOk = Boolean(metaResult.ok);
+      storageRuntime.lastSavedAt = new Date().toISOString();
+      storageRuntime.lastRevision = summary.revision;
+      renderStorageStatus();
+    } catch (error) {
+      renderHandoffPreview(null);
+      throw error;
+    } finally {
+      dom.applyHandoffImportBtn.disabled = false;
+    }
     renderAll();
     closeHandoffImportModal();
     showFlash(
@@ -24431,9 +24470,9 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
     if (dom.parseHandoffStringBtn) {
-      dom.parseHandoffStringBtn.addEventListener('click', function () {
+      dom.parseHandoffStringBtn.addEventListener('click', async function () {
         try {
-          parseAndPreviewHandoffText();
+          await parseAndPreviewHandoffText();
         } catch (error) {
           showFlash(error && error.message ? error.message : '交接字串解析失敗', 'warn', 3200);
         }
