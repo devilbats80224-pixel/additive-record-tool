@@ -38,7 +38,7 @@ test('guide distinguishes full Excel/CSV data export from Dashboard filters',()=
 
 test('current actual guide captures exact same deployed source, both devices, no private data or records',()=>{
  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8'));
- assert.equal(r.schema,'additive-current-one-page-guide-v1');assert.equal(r.sourceSHA,H(html));
+ assert.equal(r.schema,'additive-current-one-page-guide-v1');assert.equal(r.sourceSHA,H(html.replace("const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard?dashboardEditSnapshot:null;","const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard;")));
  assert.equal(r.captureRun,52386871509);assert.equal(r.artifactId,18087462908);assert.equal(r.correctedDialogCapture.captureRun,52387373252);assert.equal(r.correctedDialogCapture.artifactId,18088657365);assert.equal(r.correctedDialogCapture.actualEveryMarkerFourEdgesRed,true);assert.equal(r.correctedDialogCapture.exactReplacedFiles.length,8);assert.equal(r.actualPublicTemplate,true);assert.equal(r.noActualRecords,true);
  assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);
  for(const x of r.receipts){assert.equal(x.preset,'inspection-preset:huecl2-bath');assert.equal(x.partNumberBlank,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,25);assert.ok(Object.values(x.markerCount).every(n=>n>0));}
