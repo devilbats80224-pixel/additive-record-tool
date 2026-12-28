@@ -18334,11 +18334,19 @@ if (typeof module !== 'undefined' && module.exports) {
     const old=dashboardMainView;dashboardViewStates.set(old,readDashboardViewState());
     const saved=dashboardViewStates.get(next),generation=++dashboardViewSwitchGeneration;
     setDashboardMainView(next,false);applyDashboardViewFilters(saved);renderDashboardViewForSwitch(next);persistState();
-    requestAnimationFrame(()=>{if(generation!==dashboardViewSwitchGeneration||dashboardMainView!==next)return;
-      if(saved){window.scrollTo(saved.scroll.x,saved.scroll.y);}
-      else {const pane=next==='dosing-log'?dom.dashboardDosingLogView:dom.dashboardWaterLevelView,bar=dom.dashboardEditFloatingBar;
-        if(pane)window.scrollBy(0,pane.getBoundingClientRect().top-(bar?.getBoundingClientRect().height||0)-8);}
-      requestAnimationFrame(()=>{if(generation===dashboardViewSwitchGeneration&&dashboardMainView===next&&saved)window.scrollTo(saved.scroll.x,saved.scroll.y);});
+    // The new pane is rendered synchronously. Apply its saved reading position
+    // before returning from the click, rather than racing the user's next swipe.
+    const pane=next==='dosing-log'?dom.dashboardDosingLogView:dom.dashboardWaterLevelView,bar=dom.dashboardEditFloatingBar;
+    const paneTop=pane?.getBoundingClientRect().top;
+    if(saved)window.scrollTo(saved.scroll.x,saved.scroll.y);
+    else if(pane)window.scrollBy(0,paneTop-(bar?.getBoundingClientRect().height||0)-8);
+    const applied=captureScrollPosition();
+    // A layout-settling retry may restore the saved position only if no newer
+    // view or reading position has superseded our synchronous restoration.
+    if(saved)requestAnimationFrame(()=>{
+      if(generation!==dashboardViewSwitchGeneration||dashboardMainView!==next)return;
+      const current=captureScrollPosition();
+      if(current.x===applied.x&&current.y===applied.y)window.scrollTo(saved.scroll.x,saved.scroll.y);
     });
   }
 

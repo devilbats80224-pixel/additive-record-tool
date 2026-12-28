@@ -61,7 +61,18 @@ dosingRecords.push({record_id:'synthetic-dosing-'+i+'-'+j,machine_id:machine,mac
    await sw(p,'dosing-log').click();assert.equal(await p.locator('#history-keyword').inputValue(),'');await p.locator('[data-range-key="3"]').click();await p.locator('#history-keyword').fill('TEST-LOT');await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight-innerHeight-100));await p.waitForFunction(()=>scrollY>1000);let dosing=await geometry(p);assert(dosing.top>=-1&&dosing.top<18);
    await sw(p,'water-level').click();await p.waitForFunction(y=>Math.abs(scrollY-y)<12,before.scrollY);assert.equal(await p.locator('#history-keyword').inputValue(),'SYNTHETIC');assert.equal(await p.locator('[data-range-key="all"]').getAttribute('data-active'),'1');
    await sw(p,'dosing-log').click();await p.waitForFunction(y=>Math.abs(scrollY-y)<12,dosing.scrollY);assert.equal(await p.locator('#history-keyword').inputValue(),'TEST-LOT');assert.equal(await p.locator('[data-range-key="3"]').getAttribute('data-active'),'1');
-   assert.equal((await read(p)).dosingRecords.length,72);c.check();console.log(JSON.stringify({stage:'actual-current-dashboard-green',device:name,records:144,masterAdd:true,formDraftPreserved:true,templateExplicit:true,undo:true,sticky:true,viewFilters:true,viewScroll:true,outward:0}));
+   mark('rapid-switch-new-scroll-wins');const rapid=await p.evaluate(async()=>{
+     const button=view=>document.querySelector('#dashboard-edit-floating-bar [data-dashboard-view="'+view+'"]');
+     button('water-level').click();
+     window.scrollTo(0,Math.max(0,document.documentElement.scrollHeight-innerHeight-150));
+     const intended=scrollY;
+     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+     const after=scrollY;
+     button('dosing-log').click();button('water-level').click();
+     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+     return {intended,after,restored:scrollY,bar:document.querySelector('#dashboard-edit-floating-bar').getBoundingClientRect().top};
+   });assert(rapid.intended>300&&Math.abs(rapid.after-rapid.intended)<2&&Math.abs(rapid.restored-rapid.intended)<2&&rapid.bar>=-1&&rapid.bar<18,'new reading position must survive a pending view restoration and rapid return');
+   assert.equal((await read(p)).dosingRecords.length,72);c.check();console.log(JSON.stringify({stage:'actual-current-dashboard-green',device:name,records:144,masterAdd:true,formDraftPreserved:true,templateExplicit:true,undo:true,sticky:true,viewFilters:true,viewScroll:true,rapidScroll:true,outward:0}));
   }finally{await context?.close();await browser.close();}
  }
 }catch(e){console.error(JSON.stringify({stage:'dashboard-current-held',firstFailure:stage,device,error:e.name,detail:String(e.message||'').split('\n')[0].slice(0,240)}));process.exitCode=1}finally{server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}})();
