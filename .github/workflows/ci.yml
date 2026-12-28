@@ -52,8 +52,10 @@ jobs:
           }
       - name: Actual record validation and preserved label detection
         run: node checks/record-validation-browser.cjs
-      - name: Actual current table copy stays in the chosen view
+      - name: Actual whole machine copy and mobile touch reorder
         run: node checks/copy-current-browser.cjs
+      - name: Actual machine model and linked water/dosing location
+        run: node checks/huecl2-location-browser.cjs
       - name: Current public guide modal marker regression (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template

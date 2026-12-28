@@ -941,8 +941,11 @@ body.dashboard-editing .report-section-list {
 .template-preview-table th {background:#eef5fb;}
 .template-preview-caption {font-weight:650;font-size:.86rem;margin:8px 0 2px;}
 #dashboard-template-status:not(:empty) {color:#aa2929;font-weight:650;}
+.machine-identity-field {display:grid;gap:3px;min-width:0;font-size:.85rem;}
+.machine-identity-field select {min-width:0;width:100%;}
 .machine-management-row {display:flex;align-items:center;gap:6px;min-width:0;width:100%;}
-.machine-management-row .item-actions {flex:0 0 auto;}
+.machine-management-row .item-actions {flex:0 0 auto;gap:4px;}
+.machine-management-row .item-actions button {padding:6px 7px;min-width:0;white-space:nowrap;}
 .machine-management-name {flex:1;min-width:0;overflow-wrap:anywhere;}
 .machine-reorder-handle {touch-action:none;user-select:none;cursor:grab;flex:0 0 36px;min-height:44px;padding:4px;color:#36546c;background:#f4f8fb;border:1px solid #c8d9e6;font-size:1.3rem;}
 .machine-reorder-handle:active {cursor:grabbing;}
@@ -2490,6 +2493,8 @@ textarea.is-field-error {
               <form id="machine-form" class="inline-form">
                 <input type="hidden" id="machine-edit-id" />
                 <input type="text" id="machine-name" placeholder="機台名稱" required />
+                <label class="machine-identity-field">機型<select id="machine-model-type"><option value="other">其他</option><option value="NEXT">NEXT</option><option value="3D">3D</option></select></label>
+                <label class="machine-identity-field">類型<select id="machine-role"><option value="main">主機台</option><option value="eci">ECI</option></select></label>
                 <button type="submit">新增/更新機台</button>
                 <button type="button" id="machine-cancel-edit" class="secondary">取消編輯</button>
               </form>
@@ -2601,6 +2606,7 @@ textarea.is-field-error {
       <div class="modal-head"><h3 id="dashboard-master-title">新增資料</h3><button type="button" class="secondary" id="dashboard-master-close">取消</button></div>
       <p class="hint">新增或更新主資料會直接儲存；不會改動既有紀錄。</p>
       <p id="dashboard-master-status" class="hint" role="status"></p>
+      <div id="dashboard-master-copy-preview" class="is-hidden"></div>
       <div id="dashboard-master-body"></div>
     </dialog>
     <div class="modal-overlay" id="image-preview-modal">
@@ -11898,7 +11904,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const parsedExpiration = parseDateToken(expirationRaw);
     const shiftText = String(source.shift || '').trim();
     const rawBath = String(source.bath || source.bth || source.Bth || '').trim();
-    const inferredBath = rawBath || ((shiftText && !STORED_SHIFT_OPTIONS.includes(shiftText)) ? shiftText : '');
+    const inferredBath=rawBath||(/^Bath(?:1|5)(?:\s+btl[12])?$/i.test(shiftText)?shiftText:'');
     const positionKey = String(source.dosing_position_key || source.dosingPositionKey || source.position_key || source.positionKey || '').trim();
     const positionLabel = String(source.dosing_position_label || source.dosingPositionLabel || source.position_label || source.positionLabel || '').trim();
     const lineIndexRaw = Number(source.operation_line_index || source.operationLineIndex || source.line_index || source.lineIndex || 1);
@@ -11984,6 +11990,46 @@ if (typeof module !== 'undefined' && module.exports) {
     return list;
   }
 
+  function confirmedHuecl2Role(name) {
+    const token=normalizeText(name||'').replace(/\s+/g,'');
+    return token==='HSL-A'?'ACC':token==='HSL-B'?'SUP':token==='AGNO3'?'AGNO3':'';
+  }
+  function classifyMachineIdentity(value) {
+    const m=value&&typeof value==='object'?value:{name:value};
+    const token=normalizeText(m.name||'').trim().replace(/\s+/g,' ');
+    const match=token.match(/^(HUECL1|KUECL1|HUECL2)(?: (ECI))?$/);
+    const inferredModel=match?(match[1]==='HUECL2'?'3D':'NEXT'):'other';
+    return {model_type:['NEXT','3D','other'].includes(m.model_type)?m.model_type:inferredModel,
+      machine_role:['main','eci'].includes(m.machine_role)?m.machine_role:(match?.[2]?'eci':'main')};
+  }
+  function isHuecl2EciMachineName(value) {
+    const kind=classifyMachineIdentity(value);return kind.model_type==='3D'&&kind.machine_role==='eci';
+  }
+  function confirmedHuecl2Additive(additives,role) {
+    const matches=additives.filter(a=>confirmedHuecl2Role(a.name)===normalizeText(role));
+    return matches.length===1?matches[0]:null;
+  }
+  function normalizeConfirmedHuecl2Columns(state) {
+    for(const machine of state.machines){
+      const eci=isHuecl2EciMachineName(machine);if(!eci&&!isHuecl2BathMachineName(machine))continue;
+      const template=state.reportTemplates[machine.id];if(!template)continue;
+      const applicable=state.additives.filter(a=>a.machineIds.includes(machine.id));let changed=false;
+      for(const c of template.inspection_columns){
+        const pos=getInspectionColumnPositionCode(c),slot=normalizeText(c.slot_key),cell=normalizeText(c.cell_key),label=normalizeText(c.label);
+        let role=eci?(['ACC','SUP','AGNO3'].includes(label)?label:confirmedHuecl2Role(c.label)):(['BATH1','BATH5'].includes(slot)?(cell==='BTL1'?'ACC':cell==='BTL2'?'SUP':''):'');
+        if(!role)continue;
+        const expected=confirmedHuecl2Additive(applicable,role);if(!expected||c.additive_id&&c.additive_id!==expected.id)continue;
+        const knownLabel=label===role||confirmedHuecl2Role(c.label)===role||(!eci&&Boolean(pos)&&label===normalizeText(pos));
+        if(!knownLabel)continue;
+        const conflict=state.inspections.some(r=>r.machine_id===machine.id&&(r.template_column_key||r.inspection_cell_key)===c.key&&r.additive_id&&r.additive_id!==expected.id);
+        if(conflict)continue;
+        if(!c.additive_id){c.additive_id=expected.id;changed=true;}
+        const displayRole=role==='AGNO3'?'AgNo3':role;if(c.label!==displayRole){c.label=displayRole;changed=true;}
+      }
+      if(changed)template.inspection_chemical_order=template.inspection_columns.map(c=>c.additive_id).filter(Boolean);
+    }
+  }
+
   function sanitizeState(state) {
     const initial = createInitialState();
     const source = state && typeof state === 'object' ? state : {};
@@ -11996,6 +12042,7 @@ if (typeof module !== 'undefined' && module.exports) {
           ...item,
           id: item && item.id ? item.id : generateId('machine'),
           name: item && item.name ? String(item.name) : '',
+          ...classifyMachineIdentity(item),
           created_at: item && item.created_at ? item.created_at : new Date().toISOString(),
           updated_at: item && item.updated_at ? item.updated_at : new Date().toISOString()
         };
@@ -12088,6 +12135,7 @@ if (typeof module !== 'undefined' && module.exports) {
       ? safe.recognitionRules.expirationRegexList
       : [...DEFAULT_RECOGNITION_RULES.expirationRegexList];
 
+    normalizeConfirmedHuecl2Columns(safe);
     return safe;
   }
 
@@ -14406,6 +14454,7 @@ if (typeof module !== 'undefined' && module.exports) {
     machineForm: document.getElementById('machine-form'),
     machineEditId: document.getElementById('machine-edit-id'),
     machineName: document.getElementById('machine-name'),
+    machineModelType:document.getElementById('machine-model-type'),machineRole:document.getElementById('machine-role'),
     machineCancelEdit: document.getElementById('machine-cancel-edit'),
     machineList: document.getElementById('machine-list'),
 
@@ -15260,7 +15309,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const cellData = row.values[column.key];
       const latestRecord = cellData ? getLatestInspectionRecord(cellData.records) : null;
       const label = document.createElement('label');
-      label.textContent = String(column.label || '欄位') + ' (' + unit + ')';
+      label.textContent=getInspectionColumnDisplayLabel(column,findMachine(context.machineId));
       const input = document.createElement('input');
       input.type = 'number';
       input.min = '0';
@@ -15338,7 +15387,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const positionContext = getDosingPositionContext(machine.id, machine.name || '', dosingColumns);
     const requiresPosition = positionContext.requiresPosition;
     const positions = requiresPosition ? positionContext.options : [];
-    const allowFreeTextPosition = requiresPosition && positions.length === 0;
+    const allowFreeTextPosition = positionContext.allowFreeText;
     const form = document.createElement('form');
     form.className = 'dashboard-inline-form mobile-dosing-sheet-form';
     form.noValidate = true;
@@ -15376,13 +15425,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     const positionSelect = form.querySelector('select[data-field="inline-position"]');
     if (positionSelect instanceof HTMLSelectElement) {
-      positions.forEach(function (item) {
-        const option = document.createElement('option');
-        option.value = item.key;
-        option.textContent = item.label;
-        positionSelect.appendChild(option);
-      });
-      positionSelect.value = String(record.dosing_position_key || '').trim();
+      populateDosingPositionSelect(positionSelect,dosingPositionsForAdditive(record.machine_id,positions,record.additive_id),record.dosing_position_key,record.bath||record.dosing_position_label?'原紀錄位置（不變）':'原紀錄未指定');
     }
 
     form.addEventListener('change', function (event) {
@@ -15401,6 +15444,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (!additive) {
           return;
         }
+        const loc=form.querySelector('select[data-field="inline-position"]');if(loc)populateDosingPositionSelect(loc,dosingPositionsForAdditive(record.machine_id,positions,additive.id),loc.value,additive.id===record.additive_id?'原紀錄位置（不變）':'請選擇 Loc');
         const partInput = form.querySelector('input[data-field="inline-part-number"]');
         if (!(partInput instanceof HTMLInputElement)) {
           return;
@@ -15717,13 +15761,13 @@ if (typeof module !== 'undefined' && module.exports) {
     return columns.filter(function (column) { return column.visible !== false; });
   }
 
-  function getInspectionColumnDisplayLabel(column) {
+  function getInspectionColumnDisplayLabel(column,machine) {
     if (!column || typeof column !== 'object') {
       return '欄位';
     }
     const label = String(column.label || '欄位').trim() || '欄位';
-    const positionCode = getInspectionColumnPositionCode(column);
-    const suffix = positionCode && normalizeText(positionCode)!==normalizeText(label) ? (' [' + positionCode + ']') : '';
+    const positionCode=isHuecl2EciMachineName(machine)?'':getInspectionColumnPositionCode(column);
+    const suffix=positionCode&&normalizeText(positionCode)!==normalizeText(label)?('｜'+positionCode):'';
     return label + suffix + ' (' + normalizeInspectionUnit(column.unit) + ')';
   }
 
@@ -15769,10 +15813,8 @@ if (typeof module !== 'undefined' && module.exports) {
       // 有 slot/cell 線索卻找不到精準欄位時，直接視為無對應欄位，避免誤套到同 additive 的其他欄。
       return null;
     }
-    const byAdditive = columns.find(function (column) {
-      return String(column.additive_id || '').trim() === additiveId;
-    });
-    return byAdditive || null;
+    const byAdditive=columns.filter(column=>String(column.additive_id||'').trim()===additiveId);
+    return isHuecl2BathMachineName(findMachine(machineId))&&byAdditive.length!==1?null:(byAdditive[0]||null);
   }
 
   function findAdditiveIdByNameHint(additives, hint) {
@@ -16026,21 +16068,24 @@ if (typeof module !== 'undefined' && module.exports) {
     const upperName = normalizeText(machineName);
     const columns = [];
 
-    if (upperName.includes('HUECL2') && !upperName.includes('ECI')) {
-      const hslA = findAdditiveIdByNameHint(additives, 'HSL-A') || (additives[0] && additives[0].id) || '';
-      const hslB = findAdditiveIdByNameHint(additives, 'HSL-B') || (additives[1] && additives[1].id) || hslA;
+    if (isHuecl2BathMachineName(machine)) {
+      const hslA = confirmedHuecl2Additive(additives,'ACC')?.id||'';
+      const hslB = confirmedHuecl2Additive(additives,'SUP')?.id||'';
       [
-        { key: 'bath1_btl1', label: 'Bath1 btl1', additive_id: hslA, slot_key: 'Bath1', cell_key: 'btl1', unit: 'ml' },
-        { key: 'bath1_btl2', label: 'Bath1 btl2', additive_id: hslB, slot_key: 'Bath1', cell_key: 'btl2', unit: 'ml' },
-        { key: 'bath5_btl1', label: 'Bath5 btl1', additive_id: hslA, slot_key: 'Bath5', cell_key: 'btl1', unit: 'ml' },
-        { key: 'bath5_btl2', label: 'Bath5 btl2', additive_id: hslB, slot_key: 'Bath5', cell_key: 'btl2', unit: 'ml' }
+        { key: 'bath1_btl1', label: 'ACC', additive_id: hslA, slot_key: 'Bath1', cell_key: 'btl1', unit: 'ml' },
+        { key: 'bath1_btl2', label: 'SUP', additive_id: hslB, slot_key: 'Bath1', cell_key: 'btl2', unit: 'ml' },
+        { key: 'bath5_btl1', label: 'ACC', additive_id: hslA, slot_key: 'Bath5', cell_key: 'btl1', unit: 'ml' },
+        { key: 'bath5_btl2', label: 'SUP', additive_id: hslB, slot_key: 'Bath5', cell_key: 'btl2', unit: 'ml' }
       ].forEach(function (column, index) {
         columns.push(sanitizeInspectionTemplateColumn({ ...column, visible: true }, index));
       });
       return columns;
     }
 
-    if (upperName.includes('ECI')) {
+    if (isHuecl2EciMachineName(machine)) {
+      return ['ACC','SUP','AgNo3'].map((role,index)=>sanitizeInspectionTemplateColumn({key:role.toLowerCase(),label:role,additive_id:confirmedHuecl2Additive(additives,role)?.id||'',unit:'%',visible:true},index));
+    }
+    if (classifyMachineIdentity(machine).machine_role==='eci') {
       const usedAdditives = new Set();
       [
         { key: 'acc', label: 'ACC', hint: 'ACC' },
@@ -16051,12 +16096,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (additiveId && usedAdditives.has(additiveId)) {
           additiveId = '';
         }
-        if (!additiveId) {
-          const fallback = additives.find(function (additive) {
-            return !usedAdditives.has(additive.id);
-          });
-          additiveId = fallback ? fallback.id : '';
-        }
+
         if (additiveId) {
           usedAdditives.add(additiveId);
         }
@@ -16074,6 +16114,9 @@ if (typeof module !== 'undefined' && module.exports) {
       return columns;
     }
 
+    if(classifyMachineIdentity(machine).model_type==='NEXT'){
+      return ['LEV','ACC','SUP'].map((role,index)=>sanitizeInspectionTemplateColumn({key:role.toLowerCase(),label:role,unit:'%',additive_id:findAdditiveIdByNameHint(additives,role)||'',visible:true},index));
+    }
     additives.forEach(function (additive, index) {
       columns.push(sanitizeInspectionTemplateColumn({
         key: 'chem_' + String(index + 1),
@@ -16141,8 +16184,8 @@ if (typeof module !== 'undefined' && module.exports) {
         }
       });
     }
-    const isHuecl2BathTable = upperMachineName.includes('HUECL2') && !upperMachineName.includes('ECI');
-    if (!explicitMapping && isHuecl2BathTable) {
+    const isHuecl2BathTable=isHuecl2BathMachineName(machine);
+    if (!explicitMapping && isHuecl2BathTable && !hasExplicitColumns && !legacyOrder.length) {
       const looksLikeBathTemplate = inspectionColumns.some(function (column) {
         const label = normalizeText(column.label || '');
         const slot = normalizeText(column.slot_key || '');
@@ -16152,26 +16195,7 @@ if (typeof module !== 'undefined' && module.exports) {
         inspectionColumns = defaults.inspection_columns.slice();
       }
     }
-    const isHuecl2EciTable = upperMachineName.includes('HUECL2') && upperMachineName.includes('ECI');
-    if (!explicitMapping && isHuecl2EciTable) {
-      const looksLikeBathTemplate = inspectionColumns.some(function (column) {
-        const label = normalizeText(column.label || '');
-        const position = normalizeText(getInspectionColumnPositionCode(column) || '');
-        return label.includes('BATH') || label.includes('BTL') || position.includes('BATH') || position.includes('BTL');
-      });
-      if (looksLikeBathTemplate) {
-        inspectionColumns = defaults.inspection_columns.slice();
-      }
-      inspectionColumns = inspectionColumns.map(function (column, index) {
-        return sanitizeInspectionTemplateColumn({
-          ...column,
-          unit: '%',
-          slot_key: '',
-          cell_key: '',
-          position_code: ''
-        }, index);
-      });
-    }
+    const isHuecl2EciTable=isHuecl2EciMachineName(machine);
     const chemicalOrder = sanitizeInspectionChemicalOrder(
       inspectionColumns.map(function (column) { return column.additive_id; }).filter(Boolean)
     );
@@ -16199,8 +16223,10 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function getDosingColumnOrderForMachine(machineId) {
     const template = getMachineReportTemplate(machineId);
-    const selected = sanitizeDosingReportColumns(template.dosing_columns);
-    return selected.length ? selected : DEFAULT_DOSING_REPORT_COLUMNS.slice();
+    const selected=sanitizeDosingReportColumns(template.dosing_columns),base=selected.length?selected:DEFAULT_DOSING_REPORT_COLUMNS.slice(),machine=findMachine(machineId);
+    if(isHuecl2EciMachineName(machine))return base.filter(k=>k!=='bath');
+    if(isHuecl2BathMachineName(machine)&&!base.includes('bath')){const at=base.indexOf('chemical_name');base.splice(at<0?base.length:at+1,0,'bath');}
+    return base;
   }
 
   function getDosingColumnLabel(machineId, columnId) {
@@ -17348,16 +17374,12 @@ if (typeof module !== 'undefined' && module.exports) {
     const key=String(name||'').trim().toLocaleLowerCase();
     return appState.machines.some(m=>m.id!==except&&String(m.name||'').trim().toLocaleLowerCase()===key)||Boolean(dashboardEditSnapshot?.pendingTableCopies.some(q=>q.name.toLocaleLowerCase()===key));
   }
-  function currentTableCopyPlan(machineId,scope) {
-    const machine=findMachine(machineId);if(!dashboardEditMode||!dashboardEditSnapshot||!machine||!['inspection','dosing'].includes(scope))return null;
+  function currentTableCopyPlan(machineId) {
+    const machine=findMachine(machineId);if(!machine)return null;
     const template=getMachineReportTemplate(machineId),additiveIds=getAdditivesByMachine(machineId).map(a=>a.id);
-    const chosen=scope==='inspection'?{
-      inspection_title:template.inspection_title,inspection_threshold:template.inspection_threshold,
-      inspection_columns:template.inspection_columns,inspection_chemical_order:template.inspection_chemical_order,
-      inspection_mapping_explicit:true,inspection_show_remark:template.inspection_show_remark,inspection_default_days:template.inspection_default_days
-    }:{dosing_title:template.dosing_title,dosing_columns:template.dosing_columns,dosing_column_labels:template.dosing_column_labels};
-    if(scope==='inspection'&&chosen.inspection_columns.some(c=>c.additive_id&&!additiveIds.includes(c.additive_id)))return null;
-    return {source:machine.id,scope,configuration:JSON.parse(JSON.stringify(chosen)),additiveIds};
+    if(template.inspection_columns.some(c=>c.additive_id&&!additiveIds.includes(c.additive_id)))return null;
+    const configuration={...template,dosing_columns:getDosingColumnOrderForMachine(machineId),inspection_mapping_explicit:true};
+    return {source:machine.id,identity:classifyMachineIdentity(machine),configuration:JSON.parse(JSON.stringify(configuration)),additiveIds};
   }
   function prepareDashboardCopyState(snapshot) {
     const copies=snapshot?.pendingTableCopies||[];if(!copies.length)return appState;
@@ -17365,7 +17387,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const order=getMachineDisplayOrderIds().slice();
     for(const q of copies){
       if(machines.some(m=>m.name.trim().toLocaleLowerCase()===q.name.toLocaleLowerCase())||!findMachine(q.source)||q.additiveIds.some(id=>!findAdditive(id)?.machineIds?.includes(q.source)))return null;
-      const now=new Date().toISOString();machines.push({id:q.id,name:q.name,created_at:now,updated_at:now});order.push(q.id);
+      const now=new Date().toISOString();machines.push({id:q.id,name:q.name,...q.identity,created_at:now,updated_at:now});order.push(q.id);
       templates[q.id]=sanitizeReportTemplateEntry({...getDefaultReportTemplate(''),inspection_columns:[],inspection_chemical_order:[],inspection_mapping_explicit:true,...q.configuration});
       for(const a of additives)if(q.additiveIds.includes(a.id))a.machineIds.push(q.id);
     }
@@ -17452,7 +17474,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     const additives = getAdditivesByMachine(machineId);
     const additiveId = '';
-    const isHuecl2Bath = isHuecl2BathMachineName(machine.name || '')
+    const isHuecl2Bath = isHuecl2BathMachineName(machine)
       || getInspectionTemplateColumnsForMachine(machineId, false).some(function (column) {
         return Boolean(getInspectionColumnPositionCode(column));
       });
@@ -17715,7 +17737,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     const editableColumnKeys = new Set(context.columns.map(function (column) { return column.key; }));
-    const editableRecordIds = new Set();
+    const editableRecordIds=new Set(),existingByKey=new Map();
     Object.keys(context.row.values || {}).forEach(function (columnKey) {
       if (!editableColumnKeys.has(columnKey)) {
         return;
@@ -17724,16 +17746,10 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!cell || !Array.isArray(cell.records)) {
         return;
       }
-      cell.records.forEach(function (record) {
-        if (record && record.inspection_id) {
-          editableRecordIds.add(record.inspection_id);
-        }
-      });
+      const previous=cell.records.reduce((best,r)=>!best||new Date(r.created_at||r.inspection_date||0)>=new Date(best.created_at||best.inspection_date||0)?r:best,null);
+      if(previous?.inspection_id)existingByKey.set(columnKey,previous);
     });
 
-    const untouchedRecords = appState.inspections.filter(function (record) {
-      return !editableRecordIds.has(record.inspection_id);
-    });
     const nextRecords = [];
     const now = new Date().toISOString();
     const machineAdditives = getAdditivesByMachine(context.machineId);
@@ -17761,16 +17777,19 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!additive) {
         throw new Error('欄位「' + String(column.label || column.key) + '」找不到對應添加劑');
       }
-      const unit = normalizeInspectionUnit(column.unit);
+      const previous=existingByKey.get(column.key),unit=normalizeInspectionUnit(column.unit);
+      if(previous&&(normalizeInspectionUnit(previous.remaining_unit)!==unit||previous.additive_id!==additive.id))throw new Error('既有紀錄的添加劑或單位與目前表格不同，請先確認欄位設定');
       const amountValue = unit === '%' ? null : Number(Number(numeric).toFixed(2));
       const percentValue = unit === '%'
         ? Number(clamp(numeric, 0, 100).toFixed(2))
         : Number(((amountValue / MAX_REMAINING_ML) * 100).toFixed(2));
+      if(previous?.inspection_id)editableRecordIds.add(previous.inspection_id);
       nextRecords.push({
-        inspection_id: generateId('inspection'),
-        created_at: now,
+        ...previous,
+        inspection_id:previous?.inspection_id||generateId('inspection'),
+        created_at:previous?.created_at||now,
         updated_at: now,
-        inspection_date: String(dateValue) + 'T' + new Date().toTimeString().slice(0, 5),
+        inspection_date:previous&&dateOnly(previous.inspection_date)===dateValue?previous.inspection_date:String(dateValue)+'T'+new Date().toTimeString().slice(0,5),
         machine_id: machine.id,
         machine_name: machine.name,
         additive_id: additive.id,
@@ -17781,15 +17800,15 @@ if (typeof module !== 'undefined' && module.exports) {
         remaining_percent: percentValue,
         remaining_amount: amountValue,
         remaining_unit: unit,
-        template_column_key: column.key,
-        inspection_cell_key: column.cell_key || column.key,
-        inspection_slot_key: String(column.slot_key || ''),
+        template_column_key:previous?previous.template_column_key:column.key,
+        inspection_cell_key:previous?previous.inspection_cell_key:(isHuecl2EciMachineName(machine)?column.key:column.cell_key||column.key),
+        inspection_slot_key:previous?previous.inspection_slot_key:(isHuecl2EciMachineName(machine)?'':String(column.slot_key||'')),
         inspection_display_name: String(column.label || additive.name),
         note: noteValue
       });
     });
 
-    appState.inspections = untouchedRecords.concat(nextRecords);
+    appState.inspections=appState.inspections.filter(r=>!editableRecordIds.has(r.inspection_id)).concat(nextRecords);
     persistState();
     dashboardInlineWaterEditSet.delete(key);
     renderAll();
@@ -17836,7 +17855,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const positionContext = getDosingPositionContext(machine.id, machine.name || '', dosingColumns);
     const requiresPosition = positionContext.requiresPosition;
     const positions = requiresPosition ? positionContext.options : [];
-    const allowFreeTextPosition = requiresPosition && positions.length === 0;
+    const allowFreeTextPosition = positionContext.allowFreeText;
     const positionMap = new Map(positions.map(function (item) { return [item.key, item]; }));
 
     const workDateInput = rowEl.querySelector('input[data-field="inline-work-date"]');
@@ -17878,11 +17897,12 @@ if (typeof module !== 'undefined' && module.exports) {
         : String(record.dosing_position_key || record.dosing_position_label || '').trim();
 
     const opts = options && typeof options === 'object' ? options : {};
+    const preserveHistoricalPosition=requiresPosition&&!positionKey&&additiveId===record.additive_id;
     const inlineErrors = [];
     if (!workDate) {
       inlineErrors.push({ selector: 'input[data-field="inline-work-date"]', message: '添加日期為必填' });
     }
-    const additive = findAdditive(additiveId);
+    const additive = getAdditivesByMachine(machine.id).find(a=>a.id===additiveId);
     if (!additive) {
       inlineErrors.push({ selector: 'select[data-field="inline-additive"]', message: 'Chemical 品名為必填' });
     }
@@ -17906,9 +17926,9 @@ if (typeof module !== 'undefined' && module.exports) {
       inlineErrors.push({ selector: 'input[data-field="inline-operator"]', message: '添加者為必填' });
     }
     if (requiresPosition) {
-      if (!positionKey) {
+      if (!positionKey&&!preserveHistoricalPosition) {
         inlineErrors.push({ selector: allowFreeTextPosition ? 'input[data-field="inline-position-text"]' : 'select[data-field="inline-position"]', message: '位置為必填' });
-      } else if (positionKey && !allowFreeTextPosition && !positionMap.has(positionKey)) {
+      } else if (positionKey && !allowFreeTextPosition && !dosingPositionsForAdditive(machine.id,positions,additiveId).some(p=>p.key===positionKey)) {
         inlineErrors.push({ selector: 'select[data-field="inline-position"]', message: '位置為必填' });
       }
     }
@@ -17945,9 +17965,9 @@ if (typeof module !== 'undefined' && module.exports) {
       expiration_date: expirationDate,
       operator_name: operatorName,
       note: noteValue,
-      dosing_position_key: positionKey,
-      dosing_position_label: positionLabel || (requiresPosition ? positionKey : ''),
-      bath: slotKey || (requiresPosition ? positionKey : '') || record.bath || '',
+      dosing_position_key: preserveHistoricalPosition||!requiresPosition?record.dosing_position_key:positionKey,
+      dosing_position_label: preserveHistoricalPosition||!requiresPosition?record.dosing_position_label:(positionLabel||positionKey),
+      bath: preserveHistoricalPosition||!requiresPosition?record.bath:(slotKey||positionKey),
       tool_id: machine.name || record.tool_id || '',
       image_id: imageId,
       image_reference: imageReference
@@ -18475,12 +18495,13 @@ if (typeof module !== 'undefined' && module.exports) {
       if (hasTemplateHints) {
         return null;
       }
-      const byAdditive = Array.from(columnMap.values()).find(function (column) {
-        return column.additive_id && column.additive_id === record.additive_id;
-      });
-      if (byAdditive) {
-        return byAdditive;
+      const matches=Array.from(columnMap.values()).filter(column=>column.additive_id&&column.additive_id===record.additive_id);
+      if(isHuecl2BathMachineName(findMachine(machineId))&&matches.length>1){
+        const key='legacy_unlocated_'+String(record.additive_id||'unknown')+'_'+normalizeInspectionUnit(record.remaining_unit);
+        if(!columnMap.has(key))columnMap.set(key,sanitizeInspectionTemplateColumn({key,label:(record.additive_name||'添加劑')+'（未指定 Loc）',additive_id:record.additive_id,unit:record.remaining_unit||'%',visible:true},columnMap.size));
+        return columnMap.get(key);
       }
+      if(matches.length)return matches[0];
       if (hasConfiguredColumns) {
         return null;
       }
@@ -18593,7 +18614,7 @@ if (typeof module !== 'undefined' && module.exports) {
       ? cols.map(function (column) {
         const unit = normalizeInspectionUnit(column.unit);
         const bound=getAdditivesByMachine(machineId).some(item=>item.id===column.additive_id);
-        const label = escapeHtml(String(column.label || '欄位').trim() + ' (' + unit + ')'+(bound?'':'｜未指定添加劑'));
+        const label=escapeHtml(getInspectionColumnDisplayLabel(column,findMachine(machineId))+(bound?'':'｜未指定添加劑'));
         const placeholder = !bound?'未指定添加劑':unit==='%'?'必填・0–100':'必填・0 以上';
         const maxAttr = unit === '%' ? ' max="100"' : '';
         const stepAttr = unit === '%' ? ' step="1"' : ' step="0.1"';
@@ -18620,9 +18641,8 @@ if (typeof module !== 'undefined' && module.exports) {
     return form;
   }
 
-  function isHuecl2BathMachineName(machineName) {
-    const normalized = normalizeText(machineName);
-    return normalized.includes('HUECL2') && !normalized.includes('ECI');
+  function isHuecl2BathMachineName(value) {
+    const kind=classifyMachineIdentity(value);return kind.model_type==='3D'&&kind.machine_role==='main';
   }
 
   function doesDosingTemplateShowPosition(machineId, dosingColumns) {
@@ -18633,14 +18653,15 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function getDosingPositionContext(machineId, machineName, dosingColumns) {
+    const machine=findMachine(machineId)||{name:machineName};if(isHuecl2EciMachineName(machine))return {requiresPosition:false,options:[],allowFreeText:false};
     const options = getDashboardQuickDosingPositionOptions(machineId);
     const requiresByTemplate = doesDosingTemplateShowPosition(machineId, dosingColumns);
-    const requiresByMachine = isHuecl2BathMachineName(machineName);
+    const requiresByMachine=isHuecl2BathMachineName(machine);
     const requiresPosition = Boolean(requiresByTemplate || requiresByMachine || options.length);
     return {
       requiresPosition: requiresPosition,
       options: options,
-      allowFreeText: requiresPosition && options.length === 0
+      allowFreeText: requiresPosition && options.length === 0 && !requiresByMachine
     };
   }
 
@@ -18662,20 +18683,35 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function getDashboardQuickDosingPositionOptions(machineId) {
     const columns = getInspectionTemplateColumnsForMachine(machineId, false);
+    const machine=findMachine(machineId),huecl2=isHuecl2BathMachineName(machine);
+    if(isHuecl2EciMachineName(machine))return [];
+    const explicit=getMachineReportTemplate(machineId).inspection_mapping_explicit===true,applicable=new Set(getAdditivesByMachine(machineId).map(a=>a.id));
     return columns.map(function (column) {
-      const positionCode = getInspectionColumnPositionCode(column);
+      const positionCode=getInspectionColumnPositionCode(column),known=confirmedHuecl2Role(findAdditive(column.additive_id)?.name),cell=normalizeText(column.cell_key),expected=cell==='BTL1'?'ACC':cell==='BTL2'?'SUP':'';
+      const confirmed=Boolean(expected&&['BATH1','BATH5'].includes(normalizeText(column.slot_key))&&applicable.has(column.additive_id)&&(known?known===expected:explicit));
       return {
         key: String(column.key || '').trim(),
         label: positionCode || String(column.label || column.key || '位置').trim(),
         slot_key: String(column.slot_key || '').trim(),
         cell_key: String(column.cell_key || '').trim(),
-        has_position_code: Boolean(positionCode)
+        has_position_code: Boolean(positionCode),additive_id:String(column.additive_id||''),
+        huecl2,confirmed_location:!huecl2||confirmed
       };
     }).filter(function (item) {
-      return Boolean(item.key && item.has_position_code);
+      return Boolean(item.key && item.has_position_code && item.confirmed_location);
     });
   }
 
+  function dosingPositionsForAdditive(machineId,positions,additiveId) {
+    if(!isHuecl2BathMachineName(findMachine(machineId)))return positions;
+    return positions.filter(p=>p.additive_id&&p.additive_id===additiveId);
+  }
+  function populateDosingPositionSelect(select,positions,value,legacyLabel='') {
+    if(!(select instanceof HTMLSelectElement))return;
+    select.replaceChildren();const blank=document.createElement('option');blank.value='';blank.textContent=legacyLabel||'請選擇 Loc';select.appendChild(blank);
+    for(const p of positions){const opt=document.createElement('option');opt.value=p.key;opt.textContent=p.huecl2?(p.slot_key||p.label):p.label;select.appendChild(opt);}
+    select.value=positions.some(p=>p.key===value)?value:'';
+  }
   function createDashboardDosingQuickForm(machineId, machineName, dosingColumns, options) {
     const opts = options && typeof options === 'object' ? options : {};
     const inlineMode = Boolean(opts.inlineMode);
@@ -18805,7 +18841,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const positionContext = getDosingPositionContext(machineId, machineName || '', columns);
       const requiresPosition = positionContext.requiresPosition;
       const positionOptions = requiresPosition ? positionContext.options : [];
-      const allowFreeTextPosition = requiresPosition && positionOptions.length === 0;
+      const allowFreeTextPosition = positionContext.allowFreeText;
 
       const block = document.createElement('div');
       block.className = 'excel-block';
@@ -18820,7 +18856,7 @@ if (typeof module !== 'undefined' && module.exports) {
         title.replaceChildren(input,document.createTextNode('｜'+machineName));
       }
       const titleRow=document.createElement('div');titleRow.className='excel-block-title-row';titleRow.appendChild(title);
-      if(dashboardEditMode&&isKnownMachine){const add=document.createElement('button');add.type='button';add.className='secondary mini-btn';add.dataset.action='add-inline-dosing-column';add.dataset.machineId=machineId;add.textContent='＋ 新增欄位';titleRow.appendChild(add);const copy=document.createElement('button');copy.type='button';copy.className='secondary mini-btn';copy.dataset.action='copy-current-table';copy.dataset.machineId=machineId;copy.dataset.copyScope='dosing';copy.textContent='複製此表格';titleRow.appendChild(copy);}
+      if(dashboardEditMode&&isKnownMachine){const add=document.createElement('button');add.type='button';add.className='secondary mini-btn';add.dataset.action='add-inline-dosing-column';add.dataset.machineId=machineId;add.textContent='＋ 新增欄位';titleRow.appendChild(add);}
       block.insertBefore(titleRow,block.firstChild);
       if (isKnownMachine && includeActions) block.appendChild(dashboardMachineActions(machineId));
 
@@ -18936,13 +18972,7 @@ if (typeof module !== 'undefined' && module.exports) {
                   const select = document.createElement('select');
                   select.className = 'inline-cell-select';
                   select.dataset.field = 'inline-position';
-                  positionOptions.forEach(function (pos) {
-                    const option = document.createElement('option');
-                    option.value = pos.key;
-                    option.textContent = pos.label;
-                    select.appendChild(option);
-                  });
-                  select.value = record.dosing_position_key || '';
+                  populateDosingPositionSelect(select,dosingPositionsForAdditive(machineId,positionOptions,record.additive_id),record.dosing_position_key,record.bath||record.dosing_position_label?'原紀錄位置（不變）':'原紀錄未指定');
                   td.appendChild(select);
                 }
               } else if (columnId === 'image_reference') {
@@ -19105,7 +19135,7 @@ if (typeof module !== 'undefined' && module.exports) {
         title.replaceChildren(input,document.createTextNode('｜'+machineName));
       }
       const titleRow=document.createElement('div');titleRow.className='excel-block-title-row';titleRow.appendChild(title);
-      if(dashboardEditMode&&isKnownMachine){const add=document.createElement('button');add.type='button';add.className='secondary mini-btn';add.dataset.action='add-inline-inspection-column';add.dataset.machineId=machineId;add.textContent='＋ 新增欄位';titleRow.appendChild(add);const copy=document.createElement('button');copy.type='button';copy.className='secondary mini-btn';copy.dataset.action='copy-current-table';copy.dataset.machineId=machineId;copy.dataset.copyScope='inspection';copy.textContent='複製此表格';titleRow.appendChild(copy);}
+      if(dashboardEditMode&&isKnownMachine){const add=document.createElement('button');add.type='button';add.className='secondary mini-btn';add.dataset.action='add-inline-inspection-column';add.dataset.machineId=machineId;add.textContent='＋ 新增欄位';titleRow.appendChild(add);}
       block.insertBefore(titleRow,block.firstChild);
       if (isKnownMachine && includeActions) block.appendChild(dashboardMachineActions(machineId));
 
@@ -19192,7 +19222,7 @@ if (typeof module !== 'undefined' && module.exports) {
           additiveSelect.value = column.additive_id || '';
           appendColumnField('添加劑品名',additiveSelect);
 
-          if (isHuecl2BathMachineName(machineName || '') || getInspectionColumnPositionCode(column)) {
+          if (!isHuecl2EciMachineName(machine)&&(isHuecl2BathMachineName(machine) || getInspectionColumnPositionCode(column))) {
             const posInput = document.createElement('input');
             posInput.type = 'text';
             posInput.placeholder = '例如 Bath1 btl1';
@@ -19212,7 +19242,7 @@ if (typeof module !== 'undefined' && module.exports) {
           editor.appendChild(actions);
           th.appendChild(editor);
         } else {
-          th.textContent = getInspectionColumnDisplayLabel(column);
+          th.textContent=getInspectionColumnDisplayLabel(column,machine);
           th.style.color = pickChemicalColor(column.additive_id || column.key);
         }
         headRow.appendChild(th);
@@ -19535,7 +19565,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const positionContext = getDosingPositionContext(machineId, machineName, dosingColumns);
     const requiresPosition = positionContext.requiresPosition;
     const positionOptions = requiresPosition ? positionContext.options : [];
-    const allowFreeTextPosition = requiresPosition && positionOptions.length === 0;
+    const allowFreeTextPosition = positionContext.allowFreeText;
     const positionMap = new Map(positionOptions.map(function (item) { return [item.key, item]; }));
     if (!(batchList instanceof HTMLElement)) {
       return;
@@ -19548,7 +19578,7 @@ if (typeof module !== 'undefined' && module.exports) {
       rows = [createDashboardQuickBatchDraft()];
     }
     const defaultAdditiveId = additives.length===1 ? additives[0].id : '';
-    const defaultPositionKey = positionOptions.length ? positionOptions[0].key : '';
+    const defaultPositionKey = '';
     rows = rows.map(function (row) {
       const normalized = createDashboardQuickBatchDraft(row);
       if (!additiveMap.has(normalized.additive_id)) {
@@ -19566,7 +19596,7 @@ if (typeof module !== 'undefined' && module.exports) {
         normalized.part_number = normalizedPartMap.get(normalizedValue(normalized.part_number)) || '';
       }
       if (requiresPosition) {
-        if (!allowFreeTextPosition && !positionMap.has(normalized.position_key)) {
+        if (!allowFreeTextPosition && !dosingPositionsForAdditive(machineId,positionOptions,normalized.additive_id).some(p=>p.key===normalized.position_key)) {
           normalized.position_key = defaultPositionKey;
         }
       } else {
@@ -19645,13 +19675,7 @@ if (typeof module !== 'undefined' && module.exports) {
             select.required = true;
             select.dataset.index = String(index);
             select.dataset.field = 'batch-position';
-            positionOptions.forEach(function (optionItem) {
-              const option = document.createElement('option');
-              option.value = optionItem.key;
-              option.textContent = optionItem.label;
-              select.appendChild(option);
-            });
-            select.value = row.position_key || '';
+            populateDosingPositionSelect(select,dosingPositionsForAdditive(machineId,positionOptions,row.additive_id),row.position_key);
             label.appendChild(select);
           }
           grid.appendChild(label);
@@ -19800,13 +19824,7 @@ if (typeof module !== 'undefined' && module.exports) {
           positionSelect.required = true;
           positionSelect.dataset.index = String(index);
           positionSelect.dataset.field = 'batch-position';
-          positionOptions.forEach(function (optionItem) {
-            const option = document.createElement('option');
-            option.value = optionItem.key;
-            option.textContent = optionItem.label;
-            positionSelect.appendChild(option);
-          });
-          positionSelect.value = row.position_key || '';
+          populateDosingPositionSelect(positionSelect,dosingPositionsForAdditive(machineId,positionOptions,row.additive_id),row.position_key);
           positionTd.appendChild(positionSelect);
         }
         tr.appendChild(positionTd);
@@ -20013,8 +20031,8 @@ if (typeof module !== 'undefined' && module.exports) {
       remaining_amount: amountValue,
       remaining_unit: unit,
       template_column_key: column.key,
-      inspection_cell_key: column.cell_key || column.key,
-      inspection_slot_key: String(column.slot_key || ''),
+      inspection_cell_key:isHuecl2EciMachineName(machine)?column.key:(column.cell_key||column.key),
+      inspection_slot_key:isHuecl2EciMachineName(machine)?'':String(column.slot_key||''),
       inspection_display_name: String(column.label || additive.name),
       note: noteValue
     };
@@ -20118,7 +20136,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const positionMap = new Map(positionOptions.map(function (item) {
       return [item.key, item];
     }));
-    const allowFreeTextPosition = requiresPosition && positionOptions.length === 0;
+    const allowFreeTextPosition = positionContext.allowFreeText;
 
     const operatorName = operatorInput instanceof HTMLInputElement ? String(operatorInput.value || '').trim() : '';
     const workDate = dateInput instanceof HTMLInputElement ? String(dateInput.value || '').trim() : '';
@@ -20181,7 +20199,7 @@ if (typeof module !== 'undefined' && module.exports) {
           });
 
         }
-        if (positionKey && !allowFreeTextPosition && !positionMap.has(positionKey)) {
+        if (positionKey && !allowFreeTextPosition && !dosingPositionsForAdditive(machine.id,positionOptions,additiveId).some(p=>p.key===positionKey)) {
           fieldErrors.push({
             selector: '[data-field="batch-position"][data-index="' + String(index) + '"]',
             message: '批次 ' + String(lineNo) + ' 的位置已不存在，請重新選擇'
@@ -20678,11 +20696,17 @@ if (typeof module !== 'undefined' && module.exports) {
   }
   function restoreDashboardMaster(){
     const lease=dashboardMasterLease;if(!lease)return;
-    dashboardMasterLease=null;
+    dashboardMasterLease=null;const preview=document.getElementById('dashboard-master-copy-preview');preview.replaceChildren();preview.classList.add('is-hidden');
     lease.anchor.replaceWith(lease.form);
     lease.cancel.classList.remove('is-hidden');
     if(lease.kind==='machine')resetMachineForm();else resetAdditiveForm();
     if(lease.returnFocus?.isConnected)lease.returnFocus.focus();
+  }
+  function renderMachineCopyPreview(plan) {
+    const box=document.getElementById('dashboard-master-copy-preview');box.replaceChildren();box.classList.remove('is-hidden');
+    const table=(title,columns)=>{const caption=document.createElement('p');caption.className='template-preview-caption';caption.textContent=title;const wrap=document.createElement('div');wrap.className='template-preview-scroll';const t=document.createElement('table');t.className='template-preview-table';const h=t.createTHead().insertRow(),r=t.createTBody().insertRow();for(const c of columns){const th=document.createElement('th');th.textContent=c.label;h.appendChild(th);r.insertCell().textContent=c.detail||'—';}wrap.appendChild(t);box.append(caption,wrap);};
+    table('水位表（欄位／適用添加劑）',plan.configuration.inspection_columns.map(c=>({label:getInspectionColumnDisplayLabel(c),detail:findAdditive(c.additive_id)?.name||'未指定'})));
+    table('加酸紀錄表（欄位）',plan.configuration.dosing_columns.map(k=>({label:getDosingColumnLabel(plan.source,k),detail:''})));
   }
   function openDashboardMaster(kind,{machineId='',editId='',quick=null,returnFocus=null,tableCopy=null}={}){
     const dialog=document.getElementById('dashboard-master-dialog');
@@ -20693,7 +20717,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if(kind==='machine'){
       resetMachineForm();
       if(editId){const machine=findMachine(editId);if(!machine)return false;
-        dom.machineEditId.value=machine.id;dom.machineName.value=machine.name;}
+        dom.machineEditId.value=machine.id;dom.machineName.value=machine.name;setMachineIdentityFields(machine);}
     }else{
       resetAdditiveForm();
       if(editId){const additive=findAdditive(editId);if(!additive)return false;
@@ -20706,8 +20730,9 @@ if (typeof module !== 'undefined' && module.exports) {
     cancel.classList.add('is-hidden');
     dashboardMasterLease={kind,form,cancel,anchor,quick,returnFocus,machineId,tableCopy};
     document.getElementById('dashboard-master-status').textContent='';
-    document.getElementById('dashboard-master-title').textContent=tableCopy?'複製此表格至新機台':(editId?'編輯':'新增')+(kind==='machine'?'機台':'添加劑');
-    if(tableCopy)document.getElementById('dashboard-master-status').textContent='只複製目前表格欄位與適用添加劑；不複製紀錄或照片。請輸入新機台名稱，並儲存表格變更。';
+    document.getElementById('dashboard-master-title').textContent=tableCopy?'複製機台':(editId?'編輯':'新增')+(kind==='machine'?'機台':'添加劑');
+    if(tableCopy){setMachineIdentityFields(findMachine(tableCopy.source));form.querySelectorAll('.machine-identity-field').forEach(e=>e.classList.add('is-hidden'));}
+    if(tableCopy){document.getElementById('dashboard-master-status').textContent='複製兩張表的欄位與適用添加劑，不複製紀錄或照片。';renderMachineCopyPreview(tableCopy);}
     dialog.showModal();return true;
   }
   function dashboardMachineActions(machineId){
@@ -20786,13 +20811,19 @@ if (typeof module !== 'undefined' && module.exports) {
     roi.addEventListener('close',()=>{const q=dashboardRoiLease;if(q){dashboardRoiLease=null;q.anchor.replaceWith(q.editor);dom.roiAdditiveSelect.value='';dom.roiAdditiveSelect.dispatchEvent(new Event('change'));}});
 
     master.addEventListener('close',restoreDashboardMaster);
+    master.addEventListener('cancel',event=>{if(dashboardMasterLease?.copyBusy)event.preventDefault();});
     document.getElementById('dashboard-master-close').addEventListener('click',closeDashboardMaster);
     document.querySelectorAll('[data-action="add-dashboard-machine"]').forEach(b=>b.addEventListener('click',()=>openDashboardMaster('machine',{returnFocus:b})));
   }
 
+  function setMachineIdentityFields(machine) {
+    const kind=classifyMachineIdentity(machine);dom.machineModelType.value=kind.model_type;dom.machineRole.value=kind.machine_role;
+    dom.machineForm.querySelectorAll('.machine-identity-field').forEach(e=>e.classList.remove('is-hidden'));
+  }
   function resetMachineForm() {
     dom.machineEditId.value = '';
     dom.machineName.value = '';
+    setMachineIdentityFields(null);
   }
 
   function getCheckedMachineIdsInAdditiveForm() {
@@ -20858,6 +20889,7 @@ if (typeof module !== 'undefined' && module.exports) {
           '<button type="button" class="machine-reorder-handle" aria-label="排序 '+escapeHtml(machine.name)+'，可拖曳或按上下方向鍵" title="拖曳排序；上下方向鍵">⠿</button>'+
           '<div class="machine-management-name">' + escapeHtml(machine.name) + '</div>' +
           '<div class="item-actions">' +
+            '<button type="button" class="secondary" data-action="copy-machine" aria-label="複製機台" data-id="' + escapeHtml(machine.id) + '">複製</button>' +
             '<button type="button" class="secondary" data-action="edit-machine" data-id="' + escapeHtml(machine.id) + '">編輯</button>' +
             '<button type="button" class="danger" data-action="delete-machine" data-id="' + escapeHtml(machine.id) + '">刪除</button>' +
           '</div>' +
@@ -24562,7 +24594,6 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
       const action = button.dataset.action;
-      if(action==='copy-current-table'){const plan=currentTableCopyPlan(button.dataset.machineId,button.dataset.copyScope);if(plan)openDashboardMaster('machine',{tableCopy:plan,returnFocus:button});return;}
       if (!action) {
         return;
       }
@@ -25010,6 +25041,8 @@ if (typeof module !== 'undefined' && module.exports) {
           const additive = findAdditive(String(target.value || '').trim());
           const row = target.closest('tr');
           if (additive && row instanceof HTMLTableRowElement) {
+            const record=appState.dosingRecords.find(r=>r.record_id===row.dataset.recordId),loc=row.querySelector('select[data-field="inline-position"]');
+            if(record&&loc){const machine=findMachine(record.machine_id),context=getDosingPositionContext(record.machine_id,machine?.name);populateDosingPositionSelect(loc,dosingPositionsForAdditive(record.machine_id,context.options,additive.id),loc.value,additive.id===record.additive_id?'原紀錄位置（不變）':'請選擇 Loc');}
             const partInput = row.querySelector('input[data-field="inline-part-number"]');
             if (partInput instanceof HTMLInputElement) {
               const allowed = Array.isArray(additive.partNumbers) ? additive.partNumbers : [];
@@ -25403,7 +25436,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
 
-    dom.machineForm.addEventListener('submit', function (event) {
+    dom.machineForm.addEventListener('submit', async function (event) {
       event.preventDefault();
       const name = dom.machineName.value.trim();
       if (!name) {
@@ -25414,15 +25447,25 @@ if (typeof module !== 'undefined' && module.exports) {
       if((!editId||dashboardEditSnapshot?.pendingTableCopies.some(q=>q.name.toLocaleLowerCase()===name.toLocaleLowerCase()))&&copyNameExists(name,editId)){showFlash('機台名稱已存在，請使用新名稱','warn');return;}
       const copy=dashboardMasterLease?.tableCopy;
       if(copy){
-        if(!dashboardEditSnapshot||JSON.stringify(currentTableCopyPlan(copy.source,copy.scope))!==JSON.stringify(copy)){showFlash('來源表格或添加劑已變更，請重新複製','warn');return;}
-        dashboardEditSnapshot.pendingTableCopies.push({...copy,id:generateId('machine'),name});updateDashboardFloatingBarState();
-        closeDashboardMaster();showFlash('已準備複製至 '+name+'；儲存表格變更後建立機台，取消則不建立','ok');return;
+        if(JSON.stringify(currentTableCopyPlan(copy.source))!==JSON.stringify(copy)){showFlash('來源機台或添加劑已變更，請重新複製','warn');return;}
+        const queued={...copy,id:generateId('machine'),name};
+        if(dashboardEditMode&&dashboardEditSnapshot){dashboardEditSnapshot.pendingTableCopies.push(queued);updateDashboardFloatingBarState();closeDashboardMaster();showFlash('已準備複製至 '+name+'；儲存表格變更後建立機台，取消則不建立','ok');return;}
+        const next=prepareDashboardCopyState({pendingTableCopies:[queued]});if(!next){showFlash('來源機台或名稱已變更，請重新複製','warn');return;}
+        const lease=dashboardMasterLease,submit=dom.machineForm.querySelector('button[type="submit"]'),cancel=document.getElementById('dashboard-master-close');
+        submit.disabled=true;cancel.disabled=true;lease.copyBusy=true;
+        try{await persistState({commitDashboard:true,dashboardCopyState:next,source:'copy-machine'});
+          if(persistLastError){showFlash('機台尚未儲存，請重試','warn');return;}
+          appState=next;closeDashboardMaster();renderAll();showFlash('已複製機台與兩張表格','ok');
+        }finally{submit.disabled=false;cancel.disabled=false;lease.copyBusy=false;}
+        return;
       }
+      const identity=classifyMachineIdentity({name,model_type:dom.machineModelType.value,machine_role:dom.machineRole.value});
       let targetMachineId = '';
       if (editId) {
         const machine = findMachine(editId);
         if (machine) {
           machine.name = name;
+          Object.assign(machine,identity);
           machine.updated_at = new Date().toISOString();
           targetMachineId = machine.id;
         }
@@ -25431,11 +25474,13 @@ if (typeof module !== 'undefined' && module.exports) {
         appState.machines.push({
           id: machineId,
           name: name,
+          ...identity,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         });
         targetMachineId = machineId;
-        appState.reportTemplates[machineId]=sanitizeReportTemplateEntry({...getDefaultReportTemplate(machineId),inspection_columns:[],inspection_chemical_order:[],inspection_mapping_explicit:true});
+        const defaults=getDefaultReportTemplate(machineId);const typed=identity.model_type!=='other';
+        appState.reportTemplates[machineId]=sanitizeReportTemplateEntry({...defaults,...(!typed?{inspection_columns:[],inspection_chemical_order:[]}:{}),inspection_mapping_explicit:true});
         if(dashboardEditSnapshot)dashboardEditSnapshot.reportTemplates[machineId]=JSON.parse(JSON.stringify(appState.reportTemplates[machineId]));
       }
 
@@ -25457,13 +25502,14 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
 
+      if(action==='copy-machine'){const plan=currentTableCopyPlan(id);if(plan)openDashboardMaster('machine',{tableCopy:plan,returnFocus:target});return;}
       if (action === 'edit-machine') {
         const machine = findMachine(id);
         if (!machine) {
           return;
         }
         dom.machineEditId.value = machine.id;
-        dom.machineName.value = machine.name;
+        dom.machineName.value = machine.name;setMachineIdentityFields(machine);
       }
 
       if (action === 'delete-machine') {
@@ -25543,6 +25589,8 @@ if (typeof module !== 'undefined' && module.exports) {
       }
 
       if(!savedAdditive)return;
+      normalizeConfirmedHuecl2Columns(appState);
+      if(dashboardEditSnapshot)normalizeConfirmedHuecl2Columns({...appState,reportTemplates:dashboardEditSnapshot.reportTemplates});
       persistState();
       if(masterLease)closeDashboardMaster();
       resetAdditiveForm();
