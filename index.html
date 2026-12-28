@@ -20327,7 +20327,7 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function renderHistoryTables(options={}) {
-    const only=options.view||dashboardMainView;
+    const only=['water-level','dosing-log'].includes(options?.view)?options.view:dashboardMainView;
     const machineFilterIds = getHistoryMachineFilterIds();
     const additiveFilterIds = getHistoryAdditiveFilterIds();
     const dosingRows = filterHistoryRecords(
@@ -24322,8 +24322,8 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     dom.historyFilter.addEventListener('submit', function (event) { event.preventDefault(); });
-    dom.historyFilter.addEventListener('input', renderHistoryTables);
-    dom.historyFilter.addEventListener('change', renderHistoryTables);
+    dom.historyFilter.addEventListener('input', ()=>renderHistoryTables());
+    dom.historyFilter.addEventListener('change', ()=>renderHistoryTables());
     if (dom.dashboardFilterToggleBtn) {
       dom.dashboardFilterToggleBtn.addEventListener('click', function () {
         setDashboardFilterCollapsed(!dashboardFilterCollapsed, { persist: true });

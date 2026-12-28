@@ -51,3 +51,9 @@ test('draft persistence uses the actual captured snapshot, never a boolean',()=>
  const evaluate=code=>new Function('dashboardEditMode','dashboardEditSnapshot','opts',code+'return pending;')(true,snap,{});
  assert.equal(evaluate(old),true);assert.strictEqual(evaluate(current),snap);assert.deepEqual(evaluate(current).reportTemplates,snap.reportTemplates);
 });
+
+test('history event view cannot be mistaken for a dashboard view',()=>{
+ const old='const only=options.view||dashboardMainView;',current=html.match(/const only=\['water-level','dosing-log'\]\.includes\(options\?\.view\)\?options\.view:dashboardMainView;/u)?.[0];assert(current);
+ const evaluate=code=>new Function('options','dashboardMainView',code+'return only;')({view:{window:true}},'dosing-log');
+ assert.deepEqual(evaluate(old),{window:true});assert.equal(evaluate(current),'dosing-log');
+});
