@@ -1290,7 +1290,10 @@ body.dashboard-editing .report-section-list {
 }
   .dashboard-master-settings { margin-top: 12px; }
   .dashboard-master-settings > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
-  .dashboard-master-settings .card-grid { margin-top: 10px; }
+  .dashboard-master-inner { margin-top: 10px; min-width:0; }
+  .dashboard-machine-dialog-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .dashboard-machine-dialog-row .button-group { gap:4px; }
+  .dashboard-roi-editor .roi-grid { margin-top:10px; }
   .dashboard-add-machine { margin-top: 10px; width: 100%; }
   .dashboard-machine-actions { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
   .dashboard-work-dialog { width:min(640px, calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:1px solid var(--border); border-radius:14px; padding:14px; color:var(--text); background:var(--surface); }
@@ -2521,10 +2524,8 @@ textarea.is-field-error {
         </section>
 
         <details id="dashboard-master-settings" class="card dashboard-master-settings">
-          <summary>機台、添加劑與進階資料設定</summary>
-          <div class="card-grid">
-            <article class="card">
-              <h2>機台管理</h2>
+          <summary>全部機台管理</summary>
+          <div class="dashboard-master-inner">
               <form id="machine-form" class="inline-form">
                 <input type="hidden" id="machine-edit-id" />
                 <input type="text" id="machine-name" placeholder="機台名稱" required />
@@ -2538,10 +2539,11 @@ textarea.is-field-error {
                 <button type="button" id="machine-cancel-edit" class="secondary">取消編輯</button>
               </form>
               <div id="machine-list" class="item-list"></div>
-            </article>
-
-            <article class="card">
-              <h2>添加劑管理</h2>
+          </div>
+        </details>
+        <details id="dashboard-additive-settings" class="card dashboard-master-settings">
+          <summary>全部添加劑管理</summary>
+          <div class="dashboard-master-inner">
               <form id="additive-form" class="form-grid compact">
                 <input type="hidden" id="additive-edit-id" />
                 <label>
@@ -2566,17 +2568,18 @@ textarea.is-field-error {
                 </div>
               </form>
               <div id="additive-list" class="item-list"></div>
-            </article>
           </div>
-
-          <article class="card" style="margin-top:12px;">
+        </details>
+        <details id="dashboard-roi-settings" class="card dashboard-master-settings">
+          <summary>標籤照片辨識範本</summary>
+          <article id="dashboard-roi-editor" class="dashboard-master-inner">
             <h2>範本照片框選辨識（推薦）</h2>
             <p class="hint">不用輸入條碼內容。先選添加劑、上傳一張範本標籤照片，再框選「料號 / 批號 / 到期日」所在區域。之後辨識時會優先使用該添加劑範本，降低混淆。</p>
-            <div class="roi-grid">
-              <label>
-                範本對應添加劑
-                <select id="roi-additive-select"></select>
-              </label>
+            <label>
+              範本對應添加劑
+              <select id="roi-additive-select"></select>
+            </label>
+            <div id="dashboard-roi-controls" class="roi-grid is-hidden">
               <label>
                 範本照片
                 <input type="file" id="roi-template-photo" accept="image/*" />
@@ -2613,10 +2616,10 @@ textarea.is-field-error {
               </div>
             </div>
           </article>
+        </details>
 
-          <article class="card" style="margin-top:12px;">
-            <details>
-              <summary style="cursor:pointer; font-weight:800;">進階 Regex 辨識規則（選用，通常不用改）</summary>
+          <details class="card dashboard-master-settings">
+              <summary>進階 Regex 辨識規則（選用，通常不用改）</summary>
               <p class="hint" style="margin-top:10px;">這裡不是填「條碼值」，而是設定「抓字規則」。建議先用上方範本框選；只有在標籤格式特殊時再調整這裡。</p>
               <div class="rule-grid">
                 <label>
@@ -2635,13 +2638,19 @@ textarea.is-field-error {
               <div class="form-actions" style="margin-top:10px;">
                 <button type="button" id="save-rules-btn">儲存辨識規則</button>
               </div>
-            </details>
-          </article>
-        </details>
+          </details>
         </section>
       </main>
     </div>
 
+    <dialog id="dashboard-machine-dialog" class="dashboard-work-dialog" aria-labelledby="dashboard-machine-dialog-title">
+      <div class="modal-head"><h3 id="dashboard-machine-dialog-title">機台管理</h3><button type="button" class="secondary" id="dashboard-machine-dialog-close">關閉</button></div>
+      <div id="dashboard-machine-dialog-body"></div>
+    </dialog>
+    <dialog id="dashboard-roi-dialog" class="dashboard-work-dialog" aria-labelledby="dashboard-roi-dialog-title">
+      <div class="modal-head"><h3 id="dashboard-roi-dialog-title">標籤辨識範本</h3><button type="button" class="secondary" id="dashboard-roi-dialog-close">關閉</button></div>
+      <p id="dashboard-roi-dialog-status" class="hint" role="status"></p><div id="dashboard-roi-dialog-body"></div>
+    </dialog>
     <dialog id="dashboard-master-dialog" class="dashboard-work-dialog" aria-labelledby="dashboard-master-title">
       <div class="modal-head"><h3 id="dashboard-master-title">新增資料</h3><button type="button" class="secondary" id="dashboard-master-close">取消</button></div>
       <p class="hint">新增或更新主資料會直接儲存；不會改動既有紀錄。</p>
@@ -14652,7 +14661,7 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function showFlash(text, type, timeoutMs) {
-    const dialogStatus=[['dashboard-master-dialog','dashboard-master-status'],['dashboard-template-dialog','dashboard-template-status']].find(([id])=>document.getElementById(id)?.open);
+    const dialogStatus=[['dashboard-master-dialog','dashboard-master-status'],['dashboard-template-dialog','dashboard-template-status'],['dashboard-roi-dialog','dashboard-roi-dialog-status']].find(([id])=>document.getElementById(id)?.open);
     if(dialogStatus){const el=document.getElementById(dialogStatus[1]);el.textContent=String(text||'');el.style.color=type==='warn'?'var(--danger)':'var(--muted)';}
     if (!dom.globalFlash) {
       return;
@@ -14727,11 +14736,11 @@ if (typeof module !== 'undefined' && module.exports) {
   async function persistState(options) {
     const opts = options && typeof options === 'object' ? options : {};
     const source = String(opts.source || '').trim();
-    const pending=dashboardEditMode&&dashboardEditSnapshot;
+    const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard;
     const stateToSave = sanitizeState(pending?{
       ...appState,reportTemplates:pending.reportTemplates,
       preferences:{...appState.preferences,machineDisplayOrder:pending.machineDisplayOrder,dashboardEditMode:false}
-    }:appState);
+    }:opts.commitDashboard?{...appState,preferences:{...appState.preferences,dashboardEditMode:false}}:appState);
     const summary = buildStateSummary(stateToSave);
     persistPromiseChain = persistPromiseChain.then(async function () {
       try {
@@ -20852,15 +20861,38 @@ if (typeof module !== 'undefined' && module.exports) {
     const box=document.createElement('div');box.className='dashboard-machine-actions';
     const button=(action,label,id='')=>{const b=document.createElement('button');b.type='button';b.className='secondary mini-btn';b.dataset.action=action;b.dataset.machineId=machineId;if(id)b.dataset.id=id;b.textContent=label;box.appendChild(b);};
     button('add-dashboard-additive','＋新增添加劑');
-    if(dashboardEditMode){
-      button('edit-dashboard-machine','編輯機台');button('delete-dashboard-machine','刪除機台');
-      getAdditivesByMachine(machineId).forEach(additive=>{
-        button('edit-dashboard-additive','編輯 '+additive.name,additive.id);
-        button('delete-dashboard-additive','刪除 '+additive.name,additive.id);
-      });
-    }
+    if(dashboardEditMode)button('manage-dashboard-machine','機台／添加劑管理');
     return box;
   }
+  let dashboardRoiLease=null;
+  function setDashboardRoiControls(){
+    document.getElementById('dashboard-roi-controls').classList.toggle('is-hidden',!findAdditive(dom.roiAdditiveSelect.value));
+  }
+  function openDashboardRoi(additiveId){
+    const additive=findAdditive(additiveId),dialog=document.getElementById('dashboard-roi-dialog');
+    if(!additive||dialog.open||dashboardRoiLease)return false;
+    const editor=document.getElementById('dashboard-roi-editor'),anchor=document.createComment('roi-editor-home');
+    editor.before(anchor);document.getElementById('dashboard-roi-dialog-body').appendChild(editor);
+    dashboardRoiLease={editor,anchor};
+    document.getElementById('dashboard-roi-dialog-title').textContent=additive.name+'｜標籤辨識範本';document.getElementById('dashboard-roi-dialog-status').textContent='';
+    dom.roiAdditiveSelect.value=additive.id;dom.roiAdditiveSelect.dispatchEvent(new Event('change'));
+    dialog.showModal();return true;
+  }
+  function openDashboardMachineManagement(machineId){
+    const machine=findMachine(machineId),dialog=document.getElementById('dashboard-machine-dialog');if(!machine||dialog.open)return;
+    document.getElementById('dashboard-machine-dialog-title').textContent=machine.name+'｜機台／添加劑管理';
+    const body=document.getElementById('dashboard-machine-dialog-body');body.replaceChildren();
+    const row=(name,actions)=>{const el=document.createElement('div');el.className='dashboard-machine-dialog-row';const title=document.createElement('strong');title.textContent=name;const buttons=document.createElement('div');buttons.className='button-group';actions.forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='secondary mini-btn';b.textContent=label;b.addEventListener('click',()=>{dialog.close();fn();});buttons.appendChild(b);});el.append(title,buttons);body.appendChild(el);};
+    const remove=(kind,id)=>{const list=kind==='machine'?dom.machineList:dom.additiveList;Array.from(list.querySelectorAll('button[data-id]')).find(b=>b.dataset.id===id&&b.dataset.action==='delete-'+kind)?.click();};
+    row('機台',[['編輯',()=>openDashboardMaster('machine',{editId:machineId})],['刪除',()=>remove('machine',machineId)]]);
+    getAdditivesByMachine(machineId).forEach(a=>row(a.name,[
+      ['編輯',()=>openDashboardMaster('additive',{editId:a.id,machineId})],
+      ['照片範本',()=>openDashboardRoi(a.id)],['刪除',()=>remove('additive',a.id)]
+    ]));
+    if(!getAdditivesByMachine(machineId).length){const p=document.createElement('p');p.className='hint';p.textContent='尚無此機台添加劑；表格上方可直接新增。';body.appendChild(p);}
+    dialog.showModal();
+  }
+
   function beginDashboardAdditiveFromDosing(form,select){
     if(select.value!==DASHBOARD_NEW_ADDITIVE){select.dataset.previousAdditive=select.value;return false;}
     const index=Number(select.dataset.index),previous=select.dataset.previousAdditive||'';
@@ -20929,6 +20961,11 @@ if (typeof module !== 'undefined' && module.exports) {
   }
   function bindDashboardMasterActions(){
     const master=document.getElementById('dashboard-master-dialog'),templateDialog=document.getElementById('dashboard-template-dialog');
+    const management=document.getElementById('dashboard-machine-dialog'),roi=document.getElementById('dashboard-roi-dialog');
+    document.getElementById('dashboard-machine-dialog-close').addEventListener('click',()=>management.close());
+    document.getElementById('dashboard-roi-dialog-close').addEventListener('click',()=>roi.close());
+    roi.addEventListener('close',()=>{const q=dashboardRoiLease;if(q){dashboardRoiLease=null;q.anchor.replaceWith(q.editor);dom.roiAdditiveSelect.value='';dom.roiAdditiveSelect.dispatchEvent(new Event('change'));}});
+
     master.addEventListener('close',restoreDashboardMaster);
     document.getElementById('dashboard-master-close').addEventListener('click',closeDashboardMaster);
     document.getElementById('dashboard-template-close').addEventListener('click',closeDashboardTemplate);
@@ -21087,6 +21124,7 @@ if (typeof module !== 'undefined' && module.exports) {
           '<div>' + escapeHtml(additive.name + ' | ' + scopeText) + '</div>' +
           '<div class="item-actions">' +
             '<button type="button" class="secondary" data-action="edit-additive" data-id="' + escapeHtml(additive.id) + '">編輯</button>' +
+            '<button type="button" class="secondary" data-action="roi-additive" data-id="' + escapeHtml(additive.id) + '">照片範本</button>' +
             '<button type="button" class="danger" data-action="delete-additive" data-id="' + escapeHtml(additive.id) + '">刪除</button>' +
           '</div>' +
         '</div>' +
@@ -21298,6 +21336,7 @@ if (typeof module !== 'undefined' && module.exports) {
       option.textContent = '請先新增添加劑';
       dom.roiAdditiveSelect.appendChild(option);
       dom.roiAdditiveSelect.value = '';
+      setDashboardRoiControls();
       roiEditor.additiveId = '';
       roiEditor.draftRegions = createEmptyRoiRegions();
       roiEditor.image = null;
@@ -21322,6 +21361,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
 
+    const choose=document.createElement('option');choose.value='';choose.textContent='先選擇添加劑';dom.roiAdditiveSelect.appendChild(choose);
     appState.additives.forEach(function (item) {
       const option = document.createElement('option');
       option.value = item.id;
@@ -21329,14 +21369,14 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.roiAdditiveSelect.appendChild(option);
     });
 
-    const target = appState.additives.some(function (item) { return item.id === current; })
-      ? current
-      : appState.additives[0].id;
+    const target = appState.additives.some(function (item) { return item.id === current; }) ? current : '';
     dom.roiAdditiveSelect.value = target;
+    setDashboardRoiControls();
     const additiveChanged = roiEditor.additiveId !== target;
     roiEditor.additiveId = target;
 
     const additive = findAdditive(target);
+    if(!additive){roiEditor.draftRegions=createEmptyRoiRegions();roiEditor.image=null;roiEditor.imageDataUrl='';roiEditor.imageName='';roiEditor.rotationDeg=0;roiEditor.perspectiveShear=0;return;}
     if (additive) {
       if (resetDraft || additiveChanged) {
         const template = sanitizeRoiTemplate(additive.roiTemplate);
@@ -24123,6 +24163,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
 
       dom.roiAdditiveSelect.addEventListener('change', function () {
+        setDashboardRoiControls();
         roiEditor.additiveId = dom.roiAdditiveSelect.value;
         const additive = findAdditive(roiEditor.additiveId);
         const template = additive ? sanitizeRoiTemplate(additive.roiTemplate) : null;
@@ -24682,21 +24723,22 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
     if (dom.dashboardFloatingSave) {
-      dom.dashboardFloatingSave.addEventListener('click', function () {
-        if (!dashboardEditMode) {
-          return;
-        }
-        runWithPreservedScroll(function () {
-          setDashboardEditMode(false, false);
-          persistState();
-          renderAll();
-          showFlash('表格設定已儲存', 'ok');
-        });
+      dom.dashboardFloatingSave.addEventListener('click', async function () {
+        if (!dashboardEditMode||dom.dashboardFloatingSave.disabled)return;
+        const snapshot=dashboardEditSnapshot, stamp=JSON.stringify([appState.reportTemplates,appState.preferences.machineDisplayOrder]);
+        dom.dashboardFloatingSave.disabled=true;dom.dashboardTabPanel.inert=true;
+        try{await runWithPreservedScroll(async function(){
+          await persistState({commitDashboard:true,source:'dashboard-table-save'});
+          if(persistLastError||!dashboardEditMode||dashboardEditSnapshot!==snapshot||stamp!==JSON.stringify([appState.reportTemplates,appState.preferences.machineDisplayOrder])){
+            showFlash('表格設定仍在編輯中；請確認內容後再儲存','warn');return;
+          }
+          setDashboardEditMode(false,false);renderAll();showFlash('表格設定已儲存','ok');
+        });}finally{dom.dashboardTabPanel.inert=false;dom.dashboardFloatingSave.disabled=false;}
       });
     }
     if (dom.dashboardFloatingCancel) {
       dom.dashboardFloatingCancel.addEventListener('click', function () {
-        if (!dashboardEditMode) {
+        if (!dashboardEditMode||dom.dashboardFloatingSave.disabled) {
           return;
         }
         runWithPreservedScroll(function () {
@@ -24748,12 +24790,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       const id = button.dataset.id || '';
       if(action==='add-dashboard-additive'){openDashboardMaster('additive',{machineId:button.dataset.machineId,returnFocus:button});return;}
-      if(action==='edit-dashboard-machine'){openDashboardMaster('machine',{editId:button.dataset.machineId,returnFocus:button});return;}
-      if(action==='edit-dashboard-additive'){openDashboardMaster('additive',{editId:id,machineId:button.dataset.machineId,returnFocus:button});return;}
-      if(action==='delete-dashboard-machine'||action==='delete-dashboard-additive'){
-        const machine=action==='delete-dashboard-machine',list=machine?dom.machineList:dom.additiveList,recordId=machine?button.dataset.machineId:id;
-        Array.from(list.querySelectorAll('button[data-id]')).find(b=>b.dataset.id===recordId&&b.dataset.action===(machine?'delete-machine':'delete-additive'))?.click();return;
-      }
+      if(action==='manage-dashboard-machine'){openDashboardMachineManagement(button.dataset.machineId);return;}
       const rowKey = button.dataset.rowKey
         || String(button.getAttribute('data-row-key') || '').trim()
         || (button.closest('tr') instanceof HTMLTableRowElement ? String(button.closest('tr').dataset.rowKey || '').trim() : '');
@@ -25982,6 +26019,7 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
 
+      if(action==='roi-additive'){openDashboardRoi(id);return;}
       if (action === 'edit-additive') {
         const additive = findAdditive(id);
         if (!additive) {

@@ -12,3 +12,5 @@ test('template source categories and explicit chemical mappings are not guessed'
  assert.match(html,/function openDashboardTemplatePreview\(/u);assert.match(html,/data-template-additive-key/u);
  assert.match(html,/不複製.*紀錄/u);assert.match(html,/__new_dashboard_additive__/u);
 });
+
+test('only contextual management and explicitly chosen photo template expand',()=>{assert.match(html,/button\('manage-dashboard-machine'/u);assert.doesNotMatch(html,/button\('edit-dashboard-additive'/u);assert.match(html,/id="dashboard-roi-controls" class="roi-grid is-hidden"/u);assert.match(html,/function openDashboardRoi\(/u);assert.match(html,/function setDashboardRoiControls\(/u);assert.match(html,/position: sticky;[\s\S]*?dashboard-work-actions/u);});

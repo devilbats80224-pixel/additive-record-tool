@@ -25,6 +25,8 @@ jobs:
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
       - name: Actual one-page Dashboard desktop/mobile workflow
+        env:
+          ADDITIVE_DASHBOARD_CAPTURE_DIR: ${{ runner.temp }}/additive-dashboard-current
         shell: bash
         run: |
           set -o pipefail
@@ -32,6 +34,12 @@ jobs:
             printf '### Failed: current one-page Dashboard\nExpected: exact master add, template preview, draft/save/cancel, sticky view and independent filter/scroll.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: additive-dashboard-current-synthetic
+          path: ${{ runner.temp }}/additive-dashboard-current
+          if-no-files-found: error
+          retention-days: 2
       - name: Historical independently reviewed SOP template capture (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
