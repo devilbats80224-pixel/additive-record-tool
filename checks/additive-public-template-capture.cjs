@@ -3,7 +3,7 @@ const {exactIconRoute}=require('./fabhub-icon-route.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium,webkit,devices}=require('playwright');
 const {captureFullContext}=require('./sop-redbox.cjs');
-const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const candidate=require('./historical-product.cjs');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),out=process.env.ADDITIVE_PUBLIC_TEMPLATE_DIR;
 assert.ok(out);fs.mkdirSync(out,{recursive:true});assert.deepEqual(fs.readdirSync(out),[]);
 const machine='HUECL2',material='HSL-A',preset='inspection-preset:huecl2-bath',labels=['Bath1 btl1','Bath1 btl2','Bath5 btl1','Bath5 btl2'];
