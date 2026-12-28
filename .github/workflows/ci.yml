@@ -28,6 +28,8 @@ jobs:
         run: node checks/draft-persistence-browser.cjs
       - name: Actual direct handoff and master integrity
         run: node checks/direct-handoff-browser.cjs
+      - name: Actual water column labels from current linked additive
+        run: node checks/water-linked-label-browser.cjs
       - name: Actual machine model and linked water/dosing location
         run: node checks/huecl2-location-browser.cjs
       - name: Actual one-page Dashboard desktop/mobile workflow
