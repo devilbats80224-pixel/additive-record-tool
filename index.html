@@ -2193,26 +2193,24 @@ textarea.is-field-error {
               <span class="hint">表格設定：使用固定編輯工具列</span>
             </div>
 
-            <div class="dashboard-mode-strip" aria-label="資料讀寫模式">
-              <div class="mode-row">
-                <span id="dashboard-data-mode-badge" class="mode-badge">目前模式：讀取模式</span>
-                <div class="mode-actions">
-                  <button type="button" id="switch-to-write-mode-btn" class="secondary">切換至寫入模式</button>
-                  <button type="button" id="switch-to-read-mode-btn" class="secondary is-hidden">切回讀取模式</button>
-                  <button type="button" id="copy-today-handoff-btn" class="secondary">複製今日全部紀錄</button>
-                </div>
+            <div class="dashboard-mode-strip" aria-label="交接紀錄">
+              <div class="button-group">
+                <button type="button" id="copy-today-handoff-btn" class="secondary">複製今日交接字串</button>
+                <button type="button" id="open-handoff-import-modal-btn">貼上交接字串匯入</button>
               </div>
-              <div id="dashboard-write-tools" class="dashboard-write-tools is-hidden">
-                <p class="dashboard-write-hint">寫入模式可處理共用主資料：貼上交接字串匯入、讀取/寫回 `master_state.json`、掃描 incoming JSON。</p>
-                <div class="button-group">
-                  <button type="button" id="open-handoff-import-modal-btn">貼上交接字串匯入</button>
-                  <button type="button" id="connect-shared-folder-btn" class="secondary">連接共用資料夾</button>
-                  <button type="button" id="read-master-state-btn" class="secondary">讀取主資料</button>
-                  <button type="button" id="write-master-state-btn" class="secondary">寫回主資料</button>
-                  <button type="button" id="scan-incoming-json-btn" class="secondary">掃描 incoming JSON</button>
+              <details id="shared-folder-controls" class="is-hidden">
+                <summary>共用資料夾</summary>
+                <div id="dashboard-write-tools" class="dashboard-write-tools">
+                  <p class="dashboard-write-hint">僅在已獲授權的共用資料夾使用；讀取可能覆蓋本機，寫回會修改共用主資料。</p>
+                  <div class="button-group">
+                    <button type="button" id="connect-shared-folder-btn" class="secondary">連接共用資料夾</button>
+                    <button type="button" id="read-master-state-btn" class="secondary">讀取主資料</button>
+                    <button type="button" id="write-master-state-btn" class="secondary">寫回主資料</button>
+                    <button type="button" id="scan-incoming-json-btn" class="secondary">掃描 incoming JSON</button>
+                  </div>
+                  <p id="write-mode-fs-status" class="dashboard-write-hint"></p>
                 </div>
-                <p id="write-mode-fs-status" class="dashboard-write-hint"></p>
-              </div>
+              </details>
             </div>
             <div id="dashboard-filter-collapsible" class="dashboard-filter-collapsible is-collapsed">
               <div class="dashboard-filter-summary-row">
@@ -2803,11 +2801,7 @@ textarea.is-field-error {
           </div>
           <div id="handoff-preview" class="handoff-preview-box is-hidden">
             <div id="handoff-preview-meta" class="handoff-preview-meta"></div>
-            <div class="handoff-mode-options" id="handoff-import-options">
-              <label><input type="radio" name="handoff-import-mode" value="skip-suspected" checked /> 跳過疑似重複（預設）</label>
-              <label><input type="radio" name="handoff-import-mode" value="id-only" /> 更新同 ID，忽略內容疑似重複</label>
-              <label><input type="radio" name="handoff-import-mode" value="all-new" /> 全部匯入成新紀錄</label>
-            </div>
+            <p class="hint">安全合併：同一筆依更新時間處理，疑似重複會跳過；既有機台及添加劑設定不會被交接字串覆蓋。</p>
             <div class="table-wrap" style="margin-top:8px;">
               <table class="report-table" id="handoff-preview-table"></table>
             </div>
@@ -11303,7 +11297,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
 
-    function writeState(state, summary) {
+    function writeState(state, summary, expectedPayload) {
       if (!enabled) {
         return Promise.reject(new Error('主資料 IndexedDB 不可用'));
       }
@@ -11311,12 +11305,24 @@ if (typeof module !== 'undefined' && module.exports) {
       return openDB().then(function (db) {
         return new Promise(function (resolve, reject) {
           const tx = db.transaction(STATE_STORE_NAME, 'readwrite');
-          tx.objectStore(STATE_STORE_NAME).put({
+          const store = tx.objectStore(STATE_STORE_NAME);
+          const put = () => store.put({
             id: STATE_STORE_KEY,
             payload: safe,
             updated_at: new Date().toISOString(),
             summary: summary || buildStateSummary(safe)
           });
+          let conflict = false;
+          if (expectedPayload !== undefined) {
+            const current = store.get(STATE_STORE_KEY);
+            current.onsuccess = () => {
+              if (JSON.stringify(current.result?.payload ?? null) !== expectedPayload) {
+                conflict = true;
+                tx.abort();
+              } else put();
+            };
+          } else put();
+          tx.onabort = () => reject(new Error(conflict ? '本機資料已由其他分頁變更，請重新整理並重新核對交接字串。' : '主資料寫入已取消'));
           tx.oncomplete = function () {
             resolve();
           };
@@ -14417,9 +14423,7 @@ if (typeof module !== 'undefined' && module.exports) {
     dashboardFloatingCancel: document.getElementById('dashboard-floating-cancel'),
     dashboardMainView: document.getElementById('dashboard-main-view'),
     dashboardMainViewButtons: Array.from(document.querySelectorAll('[data-dashboard-view]')),
-    dashboardDataModeBadge: document.getElementById('dashboard-data-mode-badge'),
-    switchToWriteModeBtn: document.getElementById('switch-to-write-mode-btn'),
-    switchToReadModeBtn: document.getElementById('switch-to-read-mode-btn'),
+    sharedFolderControls: document.getElementById('shared-folder-controls'),
     copyTodayHandoffBtn: document.getElementById('copy-today-handoff-btn'),
     dashboardWriteTools: document.getElementById('dashboard-write-tools'),
     openHandoffImportModalBtn: document.getElementById('open-handoff-import-modal-btn'),
@@ -18170,66 +18174,28 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function renderDashboardDataModeUi() {
-    const mode = normalizeDashboardDataMode(dashboardDataMode);
-    const isWrite = mode === 'write';
-    if (dom.dashboardDataModeBadge) {
-      dom.dashboardDataModeBadge.textContent = '目前模式：' + (isWrite ? '寫入模式' : '讀取模式');
-      dom.dashboardDataModeBadge.classList.toggle('write', isWrite);
-    }
-    if (dom.switchToWriteModeBtn) {
-      dom.switchToWriteModeBtn.classList.toggle('is-hidden', isWrite);
-    }
-    if (dom.switchToReadModeBtn) {
-      dom.switchToReadModeBtn.classList.toggle('is-hidden', !isWrite);
-    }
-    if (dom.copyTodayHandoffBtn) {
-      dom.copyTodayHandoffBtn.classList.toggle('is-hidden', isWrite);
-    }
-    if (dom.dashboardWriteTools) {
-      dom.dashboardWriteTools.classList.toggle('is-hidden', !isWrite);
+    const supported = canUseFileSystemAccess() && window.matchMedia('(pointer: fine)').matches;
+    if (dom.sharedFolderControls) {
+      dom.sharedFolderControls.classList.toggle('is-hidden', !supported);
+      if (!supported) dom.sharedFolderControls.open = false;
     }
     if (dom.writeModeFsStatus) {
-      if (!isWrite) {
-        dom.writeModeFsStatus.textContent = '';
-      } else if (canUseFileSystemAccess()) {
-        dom.writeModeFsStatus.classList.remove('warn');
-        dom.writeModeFsStatus.textContent = sharedFolderHandle
-          ? '已連接共用資料夾，可讀寫 master_state.json。'
-          : '此瀏覽器支援資料夾讀寫，請先點「連接共用資料夾」。';
-      } else {
-        dom.writeModeFsStatus.classList.add('warn');
-        dom.writeModeFsStatus.textContent = '此瀏覽器/公司政策不支援直接讀寫資料夾，請改用交接字串或 JSON 匯入。';
-      }
+      dom.writeModeFsStatus.textContent = sharedFolderHandle
+        ? '已連接共用資料夾，請依授權操作。'
+        : '請先連接已獲授權的共用資料夾。';
     }
-    const fsUnsupported = !canUseFileSystemAccess();
-    if (dom.connectSharedFolderBtn) {
-      dom.connectSharedFolderBtn.disabled = fsUnsupported || !isWrite;
-    }
-    if (dom.readMasterStateBtn) {
-      dom.readMasterStateBtn.disabled = fsUnsupported || !isWrite;
-    }
-    if (dom.writeMasterStateBtn) {
-      dom.writeMasterStateBtn.disabled = fsUnsupported || !isWrite;
-    }
-    if (dom.scanIncomingJsonBtn) {
-      dom.scanIncomingJsonBtn.disabled = fsUnsupported || !isWrite;
-    }
-    if (dom.openHandoffImportModalBtn) {
-      dom.openHandoffImportModalBtn.disabled = !isWrite;
+    for (const button of [dom.readMasterStateBtn, dom.writeMasterStateBtn, dom.scanIncomingJsonBtn]) {
+      if (button) button.disabled = !supported || !sharedFolderHandle;
     }
   }
 
+  // Legacy stored preference remains readable; never grants folder permissions.
   function setDashboardDataMode(mode, shouldPersist) {
     const next = normalizeDashboardDataMode(mode);
     dashboardDataMode = next;
     appState.preferences.dashboardDataMode = next;
-    if (next !== 'write' && dom.handoffImportModal && dom.handoffImportModal.classList.contains('is-open')) {
-      closeHandoffImportModal();
-    }
     renderDashboardDataModeUi();
-    if (shouldPersist) {
-      persistState();
-    }
+    if (shouldPersist) persistState();
   }
 
   function setDashboardEditMode(enabled, shouldPersist) {
@@ -22403,11 +22369,11 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function ensureWriteModeActive() {
-    if (normalizeDashboardDataMode(dashboardDataMode) !== 'write') {
-      showFlash('請先切換到寫入模式', 'warn', 2400);
+    if (!dom.sharedFolderControls || !dom.sharedFolderControls.open || dom.sharedFolderControls.classList.contains('is-hidden')) {
+      showFlash('請從已獲授權的共用資料夾操作', 'warn', 2400);
       return false;
     }
-    return true;
+    return !dashboardEditMode;
   }
 
   async function connectSharedFolder() {
@@ -22418,6 +22384,7 @@ if (typeof module !== 'undefined' && module.exports) {
       showFlash('此環境不支援資料夾讀寫，請改用交接字串或 JSON 匯入', 'warn', 3000);
       return false;
     }
+    if (!window.confirm('共用資料夾會修改共用主資料，請確認你是今日負責匯入/整理紀錄的人。')) return false;
     const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
     const granted = await ensureDirectoryPermission(handle, 'readwrite');
     if (!granted) {
@@ -22664,7 +22631,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     const payloadText = fromBase64UrlUtf8(token);
     const payload = JSON.parse(payloadText);
-    if (!payload || (payload.version && payload.version !== HANDOFF_PREFIX)) {
+    if (!payload || typeof payload !== 'object' || (payload.version && payload.version !== HANDOFF_PREFIX) || !Array.isArray(payload.dosingRecords) || !Array.isArray(payload.inspections) || !Array.isArray(payload.machines) || !Array.isArray(payload.additives)) {
       throw new Error('交接字串版本不支援');
     }
     return {
@@ -22720,10 +22687,12 @@ if (typeof module !== 'undefined' && module.exports) {
       const incomingId = String(machine && machine.id || '').trim() || generateId('machine');
       const existingById = findMachine(incomingId);
       const existingByName = existingMachineByName.get(normalizeText(name));
+      if (existingById && normalizeText(existingById.name) !== normalizeText(name)) throw new Error('交接來源 ID 與本機名稱不一致，請核對資料。');
       const target = existingById || existingByName || null;
       const targetId = target ? target.id : incomingId;
       machineIdMap.set(incomingId, targetId);
       machineIdMap.set('name::' + normalizeText(name), targetId);
+      if (target) return;
       incomingMachines.push({
         id: targetId,
         name: target ? target.name : name,
@@ -22740,10 +22709,12 @@ if (typeof module !== 'undefined' && module.exports) {
       const incomingId = String(additive && additive.id || '').trim() || generateId('additive');
       const existingById = findAdditive(incomingId);
       const existingByName = existingAdditiveByName.get(normalizeText(name));
+      if (existingById && normalizeText(existingById.name) !== normalizeText(name)) throw new Error('交接來源 ID 與本機名稱不一致，請核對資料。');
       const target = existingById || existingByName || null;
       const targetId = target ? target.id : incomingId;
       additiveIdMap.set(incomingId, targetId);
       additiveIdMap.set('name::' + normalizeText(name), targetId);
+      if (target) return;
       incomingAdditives.push({
         id: targetId,
         name: target ? target.name : name,
@@ -22762,7 +22733,9 @@ if (typeof module !== 'undefined' && module.exports) {
       const resolvedAdditiveId = resolveAdditiveIdByPayload(item && item.additive_id, item && item.additive_name, additiveIdMap);
       const machine = findMachine(resolvedMachineId) || incomingMachines.find(function (it) { return it.id === resolvedMachineId; });
       const additive = findAdditive(resolvedAdditiveId) || incomingAdditives.find(function (it) { return it.id === resolvedAdditiveId; });
+      const existing = appState.dosingRecords.find(record => record.record_id === item?.record_id);
       return sanitizeDosingRecordItem({
+        ...existing,
         ...item,
         machine_id: resolvedMachineId,
         machine_name: machine ? machine.name : String(item && item.machine_name || ''),
@@ -22825,7 +22798,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const sameLot = normalizedValue(incoming.lot_number) === normalizedValue(existing.lot_number);
     const sameExp = parseDateToken(incoming.expiration_date) === parseDateToken(existing.expiration_date);
     const sameOperator = normalizeText(incoming.operator_name) === normalizeText(existing.operator_name);
-    return Boolean(sameDate && sameMachine && sameAdditive && samePart && sameLot && sameExp && sameOperator);
+    const position = record => normalizeText(record.dosing_position_label || record.bath || record.dosing_position_key || '');
+    return Boolean(sameDate && sameMachine && sameAdditive && samePart && sameLot && sameExp && sameOperator && position(incoming) === position(existing));
   }
 
   function isWeakDuplicateInspectionRecord(incoming, existing) {
@@ -22873,7 +22847,7 @@ if (typeof module !== 'undefined' && module.exports) {
         date: formatDateTime(record.work_date || record.created_at || ''),
         machine: record.machine_name || '',
         additive: record.additive_name || '',
-        detail: (record.part_number || '-') + ' / ' + (record.lot_number || '-') + ' / ' + (record.expiration_date || '-'),
+        detail: (record.dosing_position_label || record.bath || '') + ' / ' + (record.part_number || '-') + ' / ' + (record.lot_number || '-') + ' / ' + (record.expiration_date || '-'),
         operator: record.operator_name || '',
         status: status
       });
@@ -22944,7 +22918,9 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     const preview = mergeStateWithReport(appState, finalIncoming);
+    preview.mergedState = sanitizeState({ ...preview.mergedState, preferences: appState.preferences, recognitionRules: appState.recognitionRules, reportTemplates: appState.reportTemplates });
     return {
+      newDefinitions: finalIncoming.machines.length + finalIncoming.additives.length,
       mode: importMode,
       payload: payload,
       incomingState: finalIncoming,
@@ -22959,10 +22935,7 @@ if (typeof module !== 'undefined' && module.exports) {
     };
   }
 
-  function getSelectedHandoffImportMode() {
-    const selected = document.querySelector('input[name="handoff-import-mode"]:checked');
-    return selected instanceof HTMLInputElement ? String(selected.value || 'skip-suspected') : 'skip-suspected';
-  }
+  function getSelectedHandoffImportMode() { return 'skip-suspected'; }
 
   function renderHandoffPreview(plan) {
     if (!dom.handoffPreview || !dom.handoffPreviewMeta || !dom.handoffPreviewTable) {
@@ -22978,6 +22951,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const payload = plan.payload || {};
     const metaLines = [
       '交接日期：' + (payload.local_date || '-'),
+      ...(plan.newDefinitions ? ['有 ' + plan.newDefinitions + ' 個新機台或添加劑定義；僅匯入字串已有的資料，其他表格設定需另核對。'] : []),
       '來源填寫者：' + (payload.producer || '-'),
       '來源時間：' + formatDateTime(payload.generated_at || ''),
       '水位紀錄：' + ((payload.inspections && payload.inspections.length) || 0) + ' 筆',
@@ -23023,62 +22997,68 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function openHandoffImportModal() {
-    if (normalizeDashboardDataMode(dashboardDataMode) !== 'write') {
-      showFlash('請先切換到寫入模式後再匯入交接字串', 'warn', 2600);
+    if (dashboardEditMode) {
+      showFlash('請先儲存或取消表格編輯，再匯入交接紀錄。', 'warn', 2600);
       return;
     }
-    if (!dom.handoffImportModal) {
-      return;
-    }
-    const defaultModeInput = document.querySelector('input[name="handoff-import-mode"][value="skip-suspected"]');
-    if (defaultModeInput instanceof HTMLInputElement) {
-      defaultModeInput.checked = true;
-    }
+    if (!dom.handoffImportModal) return;
+    handoffPreviewContext = null;
     renderHandoffPreview(null);
     dom.handoffImportModal.classList.add('is-open');
   }
 
-  function parseAndPreviewHandoffText() {
-    if (normalizeDashboardDataMode(dashboardDataMode) !== 'write') {
-      throw new Error('請先切換到寫入模式');
+  function handoffDataStamp(state) {
+    return JSON.stringify([state.machines, state.additives, state.reportTemplates, state.dosingRecords, state.inspections, state.recognitionRules]);
+  }
+
+  async function parseAndPreviewHandoffText() {
+    handoffPreviewContext = null;
+    renderHandoffPreview(null);
+    if (!dom.handoffImportText || dashboardEditMode) return;
+    const raw = dom.handoffImportText.value;
+    const parsed = parseHandoffString(raw);
+    await persistPromiseChain;
+    const stored = await stateStore.readState();
+    if (!dom.handoffImportModal.classList.contains('is-open') || dom.handoffImportText.value !== raw || dashboardEditMode) return;
+    if (!stored || handoffDataStamp(sanitizeState(stored)) !== handoffDataStamp(sanitizeState(appState))) {
+      throw new Error('本機資料已變更，請先重新整理，再核對交接字串。');
     }
-    if (!dom.handoffImportText) {
-      return;
-    }
-    const parsed = parseHandoffString(dom.handoffImportText.value);
-    const mode = getSelectedHandoffImportMode();
-    const plan = buildHandoffMergePlan(parsed.payload, mode);
-    handoffPreviewContext = {
-      parsed: parsed,
-      plans: {
-        [mode]: plan
-      }
-    };
+    const plan = buildHandoffMergePlan(parsed.payload, 'skip-suspected');
+    handoffPreviewContext = { raw, parsed, stateStamp: JSON.stringify(appState), durableStamp: JSON.stringify(stored), plan };
     renderHandoffPreview(plan);
   }
 
-  function getOrBuildHandoffPlan(mode) {
-    if (!handoffPreviewContext || !handoffPreviewContext.parsed) {
-      throw new Error('請先解析交接字串');
-    }
-    const normalizedMode = String(mode || 'skip-suspected').trim();
-    if (!handoffPreviewContext.plans[normalizedMode]) {
-      handoffPreviewContext.plans[normalizedMode] = buildHandoffMergePlan(
-        handoffPreviewContext.parsed.payload,
-        normalizedMode
-      );
-    }
-    return handoffPreviewContext.plans[normalizedMode];
-  }
-
   async function applyHandoffImportPlan() {
-    if (normalizeDashboardDataMode(dashboardDataMode) !== 'write') {
-      throw new Error('請先切換到寫入模式');
+    if (dashboardEditMode) throw new Error('請先儲存或取消表格編輯');
+    const preview = handoffPreviewContext;
+    if (!preview || preview.raw !== dom.handoffImportText.value) throw new Error('請重新解析交接字串');
+    if (preview.stateStamp !== JSON.stringify(appState)) {
+      await parseAndPreviewHandoffText();
+      showFlash('本機資料已變更，已重新預覽；請核對後再確認。', 'warn', 3200);
+      return;
     }
-    const mode = getSelectedHandoffImportMode();
-    const plan = getOrBuildHandoffPlan(mode);
-    appState = plan.mergedState;
-    await persistState({ source: 'handoff-import-' + mode });
+    await persistPromiseChain;
+    if (handoffPreviewContext !== preview || preview.stateStamp !== JSON.stringify(appState) || dashboardEditMode) throw new Error('資料已變更，請重新解析交接字串。');
+    const plan = preview.plan;
+    const summary = buildStateSummary(plan.mergedState);
+    handoffPreviewContext = null;
+    dom.applyHandoffImportBtn.disabled = true;
+    try {
+      await stateStore.writeState(plan.mergedState, summary, preview.durableStamp);
+      appState = plan.mergedState;
+      storageRuntime.indexedDbStateOk = true;
+      persistLastError = '';
+      const metaResult = writeStateMetaToLocalStorage(appState, { source: 'handoff-import-skip-suspected' });
+      storageRuntime.localStorageOk = Boolean(metaResult.ok);
+      storageRuntime.lastSavedAt = new Date().toISOString();
+      storageRuntime.lastRevision = summary.revision;
+      renderStorageStatus();
+    } catch (error) {
+      renderHandoffPreview(null);
+      throw error;
+    } finally {
+      dom.applyHandoffImportBtn.disabled = false;
+    }
     renderAll();
     closeHandoffImportModal();
     showFlash(
@@ -24424,22 +24404,6 @@ if (typeof module !== 'undefined' && module.exports) {
         });
       });
     }
-    if (dom.switchToWriteModeBtn) {
-      dom.switchToWriteModeBtn.addEventListener('click', function () {
-        const ok = window.confirm('寫入模式會修改共用主資料，請確認你是今日負責匯入/整理紀錄的人。');
-        if (!ok) {
-          return;
-        }
-        setDashboardDataMode('write', true);
-        showFlash('已切換至寫入模式', 'ok', 2200);
-      });
-    }
-    if (dom.switchToReadModeBtn) {
-      dom.switchToReadModeBtn.addEventListener('click', function () {
-        setDashboardDataMode('read', true);
-        showFlash('已切回讀取模式', 'ok', 2200);
-      });
-    }
     if (dom.copyTodayHandoffBtn) {
       dom.copyTodayHandoffBtn.addEventListener('click', async function () {
         try {
@@ -24500,27 +24464,15 @@ if (typeof module !== 'undefined' && module.exports) {
           closeHandoffImportModal();
         }
       });
-      dom.handoffImportModal.addEventListener('change', function (event) {
-        const target = event.target;
-        if (!(target instanceof HTMLInputElement) || target.name !== 'handoff-import-mode') {
-          return;
-        }
-        if (!handoffPreviewContext || !handoffPreviewContext.parsed) {
-          return;
-        }
-        try {
-          const nextMode = getSelectedHandoffImportMode();
-          const plan = getOrBuildHandoffPlan(nextMode);
-          renderHandoffPreview(plan);
-        } catch (error) {
-          showFlash(error && error.message ? error.message : '更新匯入預覽失敗', 'warn', 2600);
-        }
+      if (dom.handoffImportText) dom.handoffImportText.addEventListener('input', function () {
+        handoffPreviewContext = null;
+        renderHandoffPreview(null);
       });
     }
     if (dom.parseHandoffStringBtn) {
-      dom.parseHandoffStringBtn.addEventListener('click', function () {
+      dom.parseHandoffStringBtn.addEventListener('click', async function () {
         try {
-          parseAndPreviewHandoffText();
+          await parseAndPreviewHandoffText();
         } catch (error) {
           showFlash(error && error.message ? error.message : '交接字串解析失敗', 'warn', 3200);
         }
