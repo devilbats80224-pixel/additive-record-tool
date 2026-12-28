@@ -589,11 +589,9 @@ th {
   grid-template-columns: 1fr;
 }
 
-.backup-action-list { display:grid; gap:8px; }
-.backup-action-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; min-width:0; }
-.backup-action-row > label { min-width:0; }
-.backup-action-row select { width:100%; min-width:0; max-width:100%; }
-.backup-action-row .file-picker,.backup-action-row button { white-space:nowrap; min-height:36px; align-self:end; }
+.backup-action-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; }
+.backup-action-list > button { min-width:0; min-height:44px; white-space:normal; }
+#backup-message:empty { display:none; }
 .backup-reset-line { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
 .backup-reset-line button { color:var(--danger); border-color:#dbb4b4; background:#fff; }
 .import-row {
@@ -926,54 +924,28 @@ body.dashboard-editing .report-section-list {
   font-size: 0.8rem;
   color: #5f7388;
 }
-.excel-block-toolbar {
-  margin: 0 0 8px;
-  padding: 6px 8px;
-  border: 1px solid #d1e2f1;
-  border-radius: 8px;
-  background: #f8fbff;
-  display: grid;
-  gap: 6px;
-}
-.excel-block-toolbar .toolbar-main {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: minmax(150px, 1.2fr) minmax(140px, 1fr) auto;
-  align-items: center;
-}
-.excel-block-toolbar .toolbar-main input[type="text"] {
-  min-height: 30px;
-  padding: 4px 8px;
-}
-.excel-block-toolbar .toolbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
-}
-.excel-block-toolbar .toolbar-template-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.excel-block-toolbar .toolbar-template-copy select {
-  min-width: min(340px, 100%);
-}
-.excel-block-toolbar .toolbar-actions .mini-btn {
-  min-height: 28px;
-}
-.excel-block-toolbar .drag-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.78rem;
-  color: #4f6e89;
-  margin-right: 6px;
-}
-.excel-block-toolbar .drag-label .drag-grip {
-  font-size: 0.9rem;
-}
+.excel-block-title-row {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.excel-block-title-row button {white-space:nowrap;min-height:30px;}
+.inline-table-title,.inline-table-threshold {display:inline-block;width:min(15em,100%);max-width:100%;min-height:32px;padding:4px 6px;font:inherit;}
+.excel-block-title-row .excel-block-title {min-width:0;max-width:100%;}
+.excel-block-meta .inline-table-threshold {width:min(21em,100%);}
+.excel-block-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 6px;}
+.excel-block-toolbar .toolbar-main {display:flex;flex:1 1 220px;align-items:center;gap:6px;min-width:0;}
+.excel-block-toolbar .toolbar-main input {min-width:0;min-height:30px;padding:4px 8px;flex:1 1 100px;}
+.excel-block-toolbar .toolbar-template-copy {display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 200px;}
+.excel-block-toolbar .toolbar-template-copy select {min-width:0;flex:1;max-width:100%;}
+.excel-block-toolbar .toolbar-actions .mini-btn {min-height:28px;white-space:nowrap;}
+.template-preview-scroll {overflow-x:auto;max-width:100%;margin:4px 0 8px;}
+.template-preview-table {border-collapse:collapse;font-size:.82rem;min-width:100%;width:max-content;}
+.template-preview-table th,.template-preview-table td {padding:5px 7px;border:1px solid #cddbe6;text-align:left;white-space:nowrap;}
+.template-preview-table th {background:#eef5fb;}
+.template-preview-caption {font-weight:650;font-size:.86rem;margin:8px 0 2px;}
+#dashboard-template-status:not(:empty) {color:#aa2929;font-weight:650;}
+.machine-management-row {display:flex;align-items:center;gap:6px;min-width:0;width:100%;}
+.machine-management-row .item-actions {flex:0 0 auto;}
+.machine-management-name {flex:1;min-width:0;overflow-wrap:anywhere;}
+.machine-reorder-handle {touch-action:none;user-select:none;cursor:grab;flex:0 0 36px;min-height:44px;padding:4px;color:#36546c;background:#f4f8fb;border:1px solid #c8d9e6;font-size:1.3rem;}
+.machine-reorder-handle:active {cursor:grabbing;}
 .excel-report-table thead th {
   border-bottom-width: 2px;
 }
@@ -1123,6 +1095,8 @@ body.dashboard-editing .report-section-list {
   padding: 2px 4px;
   font-size: 0.78rem;
 }
+.inline-header-editor .inline-column-field {display:grid;gap:2px;margin:0;min-width:0;}
+.inline-header-editor .inline-column-field > span {font-size:.72rem;line-height:1.25;font-weight:500;color:#627184;text-align:left;}
 .inline-header-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2026,8 +2000,8 @@ textarea.is-field-error {
   .mobile-sheet-card .batch-inline-table td select {
     min-height: 34px;
   }
-  .backup-action-row { gap:6px; }
-  .backup-action-row .file-picker,.backup-action-row button { font-size:0.82rem; padding:8px 10px; }
+  .backup-action-list { gap:6px; }
+  .backup-action-list > button { font-size:0.88rem; padding:8px 6px; }
   .mobile-dosing-sheet-form {
     margin-top: 0;
     border-radius: 12px;
@@ -2325,40 +2299,13 @@ textarea.is-field-error {
 
           <article class="card" style="margin-top:10px;">
             <h2>匯出與備份</h2>
-            <p class="hint">資料只保存在此裝置。使用 JSON 備份及匯入，即可在手機與電腦手動合併。</p>
+            <p class="hint">資料只保存在此裝置；Excel 匯出全部紀錄，JSON 備份含圖片，匯入合併保留現有資料。</p>
             <div class="backup-action-list" aria-label="匯出與備份操作">
-              <div class="backup-action-row">
-                <label>匯出報表
-                  <select id="report-export-format">
-                    <option value="report">現場報表 XLSX（預設）</option>
-                    <option value="full">完整備份 XLSX（含原始資料）</option>
-                    <option value="csv">CSV（4份，ZIP壓縮檔）</option>
-                  </select>
-                </label>
-                <button id="export-xlsx-btn" type="button">匯出報表</button>
-              </div>
-              <div class="backup-action-row">
-                <label>備份資料（JSON 含圖片）
-                  <select id="backup-export-scope">
-                    <option value="all">完整備份／全部紀錄（預設）</option>
-                    <option value="today">今日新增／修改</option>
-                    <option value="7days">近 7 天新增／修改</option>
-                  </select>
-                </label>
-                <button id="export-json-btn" type="button">備份資料</button>
-              </div>
-              <div class="backup-action-row">
-                <label>匯入備份
-                  <select id="import-mode">
-                    <option value="merge">合併匯入（保留現有）</option>
-                    <option value="replace">覆蓋匯入（全部替換）</option>
-                  </select>
-                </label>
-                <label for="import-json-file" class="file-picker">選擇備份檔</label>
-                <input type="file" id="import-json-file" accept="application/json" />
-              </div>
+              <button id="export-xlsx-btn" type="button">匯出 Excel 報表</button>
+              <button id="export-json-btn" type="button">備份全部資料</button>
+              <button id="import-backup-btn" type="button">匯入備份</button>
+              <input type="file" id="import-json-file" accept="application/json" />
             </div>
-            <p class="hint">匯出完整報表，不受目前篩選限制。覆蓋匯入會要求兩次確認。</p>
             <div class="backup-reset-line">
               <button id="reset-local-workspace-btn" type="button" class="secondary">重置本機資料</button>
             </div>
@@ -2543,12 +2490,6 @@ textarea.is-field-error {
               <form id="machine-form" class="inline-form">
                 <input type="hidden" id="machine-edit-id" />
                 <input type="text" id="machine-name" placeholder="機台名稱" required />
-                <label class="machine-template-source-field">
-                  <span>欄位設定（選填，建立後先預覽）</span>
-                  <select id="machine-template-source">
-                    <option value="">空白設定／不套用</option>
-                  </select>
-                </label>
                 <button type="submit">新增/更新機台</button>
                 <button type="button" id="machine-cancel-edit" class="secondary">取消編輯</button>
               </form>
@@ -2632,27 +2573,6 @@ textarea.is-field-error {
           </article>
         </details>
 
-          <details class="card dashboard-master-settings">
-              <summary>進階 Regex 辨識規則（選用，通常不用改）</summary>
-              <p class="hint" style="margin-top:10px;">這裡不是填「條碼值」，而是設定「抓字規則」。建議先用上方範本框選；只有在標籤格式特殊時再調整這裡。</p>
-              <div class="rule-grid">
-                <label>
-                  料號 Regex（每行一條）
-                  <textarea id="part-regex-list" rows="8"></textarea>
-                </label>
-                <label>
-                  批號 Regex（每行一條）
-                  <textarea id="lot-regex-list" rows="8"></textarea>
-                </label>
-                <label>
-                  到期日 Regex（每行一條）
-                  <textarea id="exp-regex-list" rows="8"></textarea>
-                </label>
-              </div>
-              <div class="form-actions" style="margin-top:10px;">
-                <button type="button" id="save-rules-btn">儲存辨識規則</button>
-              </div>
-          </details>
         </section>
       </main>
     </div>
@@ -2660,7 +2580,7 @@ textarea.is-field-error {
     <dialog id="local-reset-dialog" class="dashboard-work-dialog" aria-labelledby="local-reset-title">
       <h2 id="local-reset-title">重置本機資料</h2>
       <p class="hint" id="local-reset-explanation"></p>
-      <p>此操作無法復原。請先使用「備份資料」儲存完整 JSON（含圖片）。不會影響其他裝置，也不會寫回共用主資料。</p>
+      <p>此操作無法復原。請先使用「備份全部資料」儲存完整 JSON（含圖片）。不會影響其他裝置，也不會寫回共用主資料。</p>
       <form id="local-reset-form">
         <label>確認請輸入「重置」<input id="local-reset-phrase" type="text" autocomplete="off" /></label>
         <div class="form-actions">
@@ -2682,15 +2602,6 @@ textarea.is-field-error {
       <p class="hint">新增或更新主資料會直接儲存；不會改動既有紀錄。</p>
       <p id="dashboard-master-status" class="hint" role="status"></p>
       <div id="dashboard-master-body"></div>
-    </dialog>
-    <dialog id="dashboard-template-dialog" class="dashboard-work-dialog" aria-labelledby="dashboard-template-title">
-      <div class="modal-head"><h3 id="dashboard-template-title">模板設定預覽</h3><button type="button" class="secondary" id="dashboard-template-close">取消</button></div>
-      <p class="hint" id="dashboard-template-note"></p>
-      <p id="dashboard-template-status" class="hint" role="status"></p>
-      <form id="dashboard-template-form">
-        <div id="dashboard-template-fields"></div>
-        <div class="form-actions"><button type="submit">套用欄位設定</button></div>
-      </form>
     </dialog>
     <div class="modal-overlay" id="image-preview-modal">
       <div class="modal-card">
@@ -11025,7 +10936,9 @@ if (typeof module !== 'undefined' && module.exports) {
   const IMAGE_STORE_DB = 'additive-record-image-db-v1';
   const IMAGE_STORE_NAME = 'images';
 
-  const SHIFT_OPTIONS = ['早班', '中班', '晚班', '夜班', '其他'];
+  const SHIFT_OPTIONS = ['日班', '小夜班', '大夜班', '其他'];
+  const LEGACY_SHIFT_OPTIONS = ['早班', '中班', '晚班', '夜班'];
+  const STORED_SHIFT_OPTIONS = [...SHIFT_OPTIONS, ...LEGACY_SHIFT_OPTIONS];
   const DASHBOARD_RANGE_LABELS = {
     today: '今天',
     '3': '近 3 天',
@@ -11985,7 +11898,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const parsedExpiration = parseDateToken(expirationRaw);
     const shiftText = String(source.shift || '').trim();
     const rawBath = String(source.bath || source.bth || source.Bth || '').trim();
-    const inferredBath = rawBath || ((shiftText && !SHIFT_OPTIONS.includes(shiftText)) ? shiftText : '');
+    const inferredBath = rawBath || ((shiftText && !STORED_SHIFT_OPTIONS.includes(shiftText)) ? shiftText : '');
     const positionKey = String(source.dosing_position_key || source.dosingPositionKey || source.position_key || source.positionKey || '').trim();
     const positionLabel = String(source.dosing_position_label || source.dosingPositionLabel || source.position_label || source.positionLabel || '').trim();
     const lineIndexRaw = Number(source.operation_line_index || source.operationLineIndex || source.line_index || source.lineIndex || 1);
@@ -12148,7 +12061,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     };
 
-    if (!SHIFT_OPTIONS.includes(safe.preferences.lastShift)) {
+    if (!STORED_SHIFT_OPTIONS.includes(safe.preferences.lastShift)) {
       safe.preferences.lastShift = SHIFT_OPTIONS[0];
     }
     safe.preferences.keepOperatorOnContinue = Boolean(safe.preferences.keepOperatorOnContinue);
@@ -14484,21 +14397,17 @@ if (typeof module !== 'undefined' && module.exports) {
     historyInspectionBody: document.getElementById('history-inspection-body'),
 
     exportXlsxBtn: document.getElementById('export-xlsx-btn'),
-    reportExportFormat: document.getElementById('report-export-format'),
     exportJsonBtn: document.getElementById('export-json-btn'),
-    backupExportScope: document.getElementById('backup-export-scope'),
     resetLocalWorkspaceBtn: document.getElementById('reset-local-workspace-btn'),
     importJsonFile: document.getElementById('import-json-file'),
-    importMode: document.getElementById('import-mode'),
+    importBackupBtn: document.getElementById('import-backup-btn'),
     backupMessage: document.getElementById('backup-message'),
 
     machineForm: document.getElementById('machine-form'),
     machineEditId: document.getElementById('machine-edit-id'),
     machineName: document.getElementById('machine-name'),
-    machineTemplateSource: document.getElementById('machine-template-source'),
     machineCancelEdit: document.getElementById('machine-cancel-edit'),
     machineList: document.getElementById('machine-list'),
-    machineOrderList: document.getElementById('machine-order-list'),
 
     additiveForm: document.getElementById('additive-form'),
     additiveEditId: document.getElementById('additive-edit-id'),
@@ -14520,10 +14429,6 @@ if (typeof module !== 'undefined' && module.exports) {
     saveReportTemplateBtn: document.getElementById('save-report-template-btn'),
     resetReportTemplateBtn: document.getElementById('reset-report-template-btn'),
 
-    partRegexList: document.getElementById('part-regex-list'),
-    lotRegexList: document.getElementById('lot-regex-list'),
-    expRegexList: document.getElementById('exp-regex-list'),
-    saveRulesBtn: document.getElementById('save-rules-btn'),
     roiAdditiveSelect: document.getElementById('roi-additive-select'),
     roiTemplatePhoto: document.getElementById('roi-template-photo'),
     roiRotation: document.getElementById('roi-rotation'),
@@ -14682,7 +14587,7 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function showFlash(text, type, timeoutMs) {
-    const dialogStatus=[['dashboard-master-dialog','dashboard-master-status'],['dashboard-template-dialog','dashboard-template-status'],['dashboard-roi-dialog','dashboard-roi-dialog-status']].find(([id])=>document.getElementById(id)?.open);
+    const dialogStatus=[['dashboard-master-dialog','dashboard-master-status'],['dashboard-roi-dialog','dashboard-roi-dialog-status']].find(([id])=>document.getElementById(id)?.open);
     if(dialogStatus){const el=document.getElementById(dialogStatus[1]);el.textContent=String(text||'');el.style.color=type==='warn'?'var(--danger)':'var(--muted)';}
     if (!dom.globalFlash) {
       return;
@@ -14758,7 +14663,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const opts = options && typeof options === 'object' ? options : {};
     const source = String(opts.source || '').trim();
     const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard?dashboardEditSnapshot:null;
-    const stateToSave = sanitizeState(pending?{
+    const stateToSave = sanitizeState(opts.commitDashboard&&opts.dashboardCopyState?{...opts.dashboardCopyState,preferences:{...opts.dashboardCopyState.preferences,dashboardEditMode:false}}:pending?{
       ...appState,reportTemplates:pending.reportTemplates,
       preferences:{...appState.preferences,machineDisplayOrder:pending.machineDisplayOrder,dashboardEditMode:false}
     }:opts.commitDashboard?{...appState,preferences:{...appState.preferences,dashboardEditMode:false}}:appState);
@@ -15239,16 +15144,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!(target instanceof HTMLElement)) {
         return;
       }
-      if (target.classList.contains('is-field-error')) {
-        target.classList.remove('is-field-error');
-        const parent = target.closest('label') || target.parentElement;
-        if (parent instanceof HTMLElement) {
-          const tip = parent.querySelector('.field-error-text');
-          if (tip) {
-            tip.remove();
-          }
-        }
-      }
+      if (target.classList.contains('is-field-error')) refreshRecordFieldError(target);
       if (target.closest('select[data-field="batch-additive"]')) {
         if(!beginDashboardAdditiveFromDosing(form,target))refreshDashboardQuickDosingForm(form);
       }
@@ -15261,14 +15157,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!target.classList.contains('is-field-error')) {
         return;
       }
-      target.classList.remove('is-field-error');
-      const parent = target.closest('label') || target.parentElement;
-      if (parent instanceof HTMLElement) {
-        const tip = parent.querySelector('.field-error-text');
-        if (tip) {
-          tip.remove();
-        }
-      }
+      refreshRecordFieldError(target);
     });
   }
 
@@ -15348,17 +15237,18 @@ if (typeof module !== 'undefined' && module.exports) {
     const row = context.row;
     const form = document.createElement('form');
     form.className = 'dashboard-inline-form';
+    form.noValidate=true;
     form.innerHTML = ''
       + '<div class="dashboard-inline-grid">'
       +   '<label>日期<input type="date" data-field="inline-date" value="' + escapeHtml(row.date || localDateInputValue(new Date())) + '" required /></label>'
-      +   '<label>班別<select data-field="inline-shift">' + SHIFT_OPTIONS.map(function (shift) {
-        const selected = shift === (SHIFT_OPTIONS.includes(row.shift) ? row.shift : SHIFT_OPTIONS[0]) ? ' selected' : '';
+      +   '<label>班別<select data-field="inline-shift">' + shiftOptionsForEdit(row.shift).map(function (shift) {
+        const selected = shift === (row.shift || SHIFT_OPTIONS[0]) ? ' selected' : '';
         return '<option value="' + escapeHtml(shift) + '"' + selected + '>' + escapeHtml(shift) + '</option>';
       }).join('') + '</select></label>'
-      +   '<label>巡檢者<input type="text" data-field="inline-operator" value="' + escapeHtml(row.operator_name || '') + '" required /></label>'
+      +   '<label>巡檢者<input type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(row.operator_name || '') + '" required /></label>'
       + '</div>'
       + '<div class="dashboard-inline-columns"></div>'
-      + '<label>Remark<input type="text" data-field="inline-note" value="' + escapeHtml(row.notes.join('；')) + '" /></label>'
+      + '<label>Remark<input type="text" data-field="inline-note" placeholder="選填" value="' + escapeHtml(row.notes.join('；')) + '" /></label>'
       + '<div class="form-actions">'
       +   '<button type="submit">儲存</button>'
       +   '<button type="button" class="secondary" data-action="cancel-mobile-water-edit">取消</button>'
@@ -15380,7 +15270,8 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       input.dataset.columnKey = column.key;
       input.value = extractWaterRowCellValue(latestRecord, column.unit);
-      input.placeholder = unit === '%' ? '0-100' : 'ml';
+      input.required=Boolean(latestRecord);
+      input.placeholder=(input.required?'必填':'選填')+(unit==='%'?'・0–100':'・0 以上');
       label.appendChild(input);
       if (colsWrap instanceof HTMLElement) {
         colsWrap.appendChild(label);
@@ -15455,13 +15346,13 @@ if (typeof module !== 'undefined' && module.exports) {
       + '<div class="dashboard-inline-grid">'
       +   '<label>添加日期<input type="datetime-local" data-field="inline-work-date" value="' + escapeHtml(toDateTimeInputValue(record.work_date || record.created_at || new Date())) + '" required /></label>'
       +   '<label>Chemical 品名<select data-field="inline-additive"></select></label>'
-      +   '<label>台積料號 P/N#<input type="text" data-field="inline-part-number" value="' + escapeHtml(record.part_number || '') + '" required /></label>'
-      +   '<label>Chemical 批號 Lot<input type="text" data-field="inline-lot-number" value="' + escapeHtml(record.lot_number || '') + '" required /></label>'
+      +   '<label>台積料號 P/N#<input type="text" data-field="inline-part-number" placeholder="必填" value="' + escapeHtml(record.part_number || '') + '" required /></label>'
+      +   '<label>Chemical 批號 Lot<input type="text" data-field="inline-lot-number" placeholder="必填" value="' + escapeHtml(record.lot_number || '') + '" required /></label>'
       +   '<label>使用期限（瓶身標示）<input type="date" data-field="inline-expiration-date" value="' + escapeHtml(parseDateToken(record.expiration_date || '') || '') + '" required /></label>'
-      +   '<label>添加者<input type="text" data-field="inline-operator" value="' + escapeHtml(record.operator_name || '') + '" required /></label>'
+      +   '<label>添加者<input type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(record.operator_name || '') + '" required /></label>'
       +   (requiresPosition
         ? (allowFreeTextPosition
-            ? '<label>位置<input type="text" data-field="inline-position-text" value="' + escapeHtml(record.dosing_position_label || record.dosing_position_key || record.bath || '') + '" required /></label>'
+            ? '<label>位置<input type="text" data-field="inline-position-text" placeholder="必填" value="' + escapeHtml(record.dosing_position_label || record.dosing_position_key || record.bath || '') + '" required /></label>'
             : '<label>位置<select data-field="inline-position"></select></label>')
         : '')
       +   '<label>備註<input type="text" data-field="inline-note" value="' + escapeHtml(record.note || '') + '" /></label>'
@@ -15499,16 +15390,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!(target instanceof HTMLElement)) {
         return;
       }
-      if (target.classList.contains('is-field-error')) {
-        target.classList.remove('is-field-error');
-        const parent = target.closest('label') || target.parentElement;
-        if (parent instanceof HTMLElement) {
-          const tip = parent.querySelector('.field-error-text');
-          if (tip) {
-            tip.remove();
-          }
-        }
-      }
+      if (target.classList.contains('is-field-error')) refreshRecordFieldError(target);
       const summary = form.querySelector('[data-role="inline-dosing-edit-errors"]');
       if (summary instanceof HTMLElement && !form.querySelector('.is-field-error')) {
         summary.textContent = '';
@@ -15538,14 +15420,7 @@ if (typeof module !== 'undefined' && module.exports) {
       if (!(target instanceof HTMLElement) || !target.classList.contains('is-field-error')) {
         return;
       }
-      target.classList.remove('is-field-error');
-      const parent = target.closest('label') || target.parentElement;
-      if (parent instanceof HTMLElement) {
-        const tip = parent.querySelector('.field-error-text');
-        if (tip) {
-          tip.remove();
-        }
-      }
+      refreshRecordFieldError(target);
       const summary = form.querySelector('[data-role="inline-dosing-edit-errors"]');
       if (summary instanceof HTMLElement && !form.querySelector('.is-field-error')) {
         summary.textContent = '';
@@ -15848,7 +15723,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     const label = String(column.label || '欄位').trim() || '欄位';
     const positionCode = getInspectionColumnPositionCode(column);
-    const suffix = positionCode ? (' [' + positionCode + ']') : '';
+    const suffix = positionCode && normalizeText(positionCode)!==normalizeText(label) ? (' [' + positionCode + ']') : '';
     return label + suffix + ' (' + normalizeInspectionUnit(column.unit) + ')';
   }
 
@@ -15986,19 +15861,6 @@ if (typeof module !== 'undefined' && module.exports) {
     const options=items=>items.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.label)+'</option>').join('');
     return '<optgroup label="內建模板">'+options(choices.filter(item=>!item.id.startsWith('machine:')))+'</optgroup>'
       +'<optgroup label="複製既有機台表設定">'+options(choices.filter(item=>item.id.startsWith('machine:')))+'</optgroup>';
-  }
-
-  function renderMachineTemplateSourceOptions(preferredValue, targetMachineId, scope) {
-    if (!dom.machineTemplateSource) {
-      return;
-    }
-    const selectedTargetId = String(targetMachineId || dom.machineEditId.value || '').trim();
-    const choices = getMachineTemplateSourceChoices(selectedTargetId, scope);
-    const keepValue = String(preferredValue !== undefined ? preferredValue : dom.machineTemplateSource.value || '').trim();
-    dom.machineTemplateSource.innerHTML = '<option value="">空白設定／不套用</option>'+buildMachineTemplateSourceOptionsHtml(selectedTargetId,scope);
-    dom.machineTemplateSource.value = choices.some(function (item) {
-      return item.id === keepValue;
-    }) ? keepValue : '';
   }
 
   function resolveTemplateColumnAdditiveIdByHints() {
@@ -16412,16 +16274,20 @@ if (typeof module !== 'undefined' && module.exports) {
     return '-';
   }
 
-  function populateShiftOptions(el) {
-    const current = el.value;
+  function shiftOptionsForEdit(value) {
+    return value && !SHIFT_OPTIONS.includes(value) ? [...SHIFT_OPTIONS, value] : SHIFT_OPTIONS;
+  }
+
+  function populateShiftOptions(el, existingValue = '') {
+    const current = existingValue || el.value;
     el.innerHTML = '';
-    SHIFT_OPTIONS.forEach(function (shift) {
+    shiftOptionsForEdit(existingValue).forEach(function (shift) {
       const option = document.createElement('option');
       option.value = shift;
       option.textContent = shift;
       el.appendChild(option);
     });
-    if (SHIFT_OPTIONS.includes(current)) {
+    if (shiftOptionsForEdit(existingValue).includes(current)) {
       el.value = current;
     }
   }
@@ -17366,13 +17232,14 @@ if (typeof module !== 'undefined' && module.exports) {
 
     if (dom.historyShift) {
       dom.historyShift.innerHTML = '<option value="">全部</option>';
-      SHIFT_OPTIONS.forEach(function (shift) {
+      const observedShifts=[...new Set([...SHIFT_OPTIONS,...appState.inspections.map(r=>r.shift),...appState.dosingRecords.map(r=>r.shift)].filter(Boolean))];
+      observedShifts.forEach(function (shift) {
         const option = document.createElement('option');
         option.value = shift;
         option.textContent = shift;
         dom.historyShift.appendChild(option);
       });
-      dom.historyShift.value = SHIFT_OPTIONS.includes(shiftValue) ? shiftValue : '';
+      dom.historyShift.value = observedShifts.includes(shiftValue) ? shiftValue : '';
     }
 
     if (dashboardMachineFilterSet.size === 1) {
@@ -17451,7 +17318,8 @@ if (typeof module !== 'undefined' && module.exports) {
   function createDashboardEditSnapshot() {
     return {
       machineDisplayOrder: getMachineDisplayOrderIds().slice(),
-      reportTemplates: JSON.parse(JSON.stringify(appState.reportTemplates || {}))
+      reportTemplates: JSON.parse(JSON.stringify(appState.reportTemplates || {})),
+      pendingTableCopies: []
     };
   }
 
@@ -17476,30 +17344,75 @@ if (typeof module !== 'undefined' && module.exports) {
     return true;
   }
 
-  function moveMachineInDisplayOrder(machineId, direction) {
-    const order = getMachineDisplayOrderIds().slice();
-    const index = order.indexOf(machineId);
-    if (index < 0) {
-      return false;
+  function copyNameExists(name,except='') {
+    const key=String(name||'').trim().toLocaleLowerCase();
+    return appState.machines.some(m=>m.id!==except&&String(m.name||'').trim().toLocaleLowerCase()===key)||Boolean(dashboardEditSnapshot?.pendingTableCopies.some(q=>q.name.toLocaleLowerCase()===key));
+  }
+  function currentTableCopyPlan(machineId,scope) {
+    const machine=findMachine(machineId);if(!dashboardEditMode||!dashboardEditSnapshot||!machine||!['inspection','dosing'].includes(scope))return null;
+    const template=getMachineReportTemplate(machineId),additiveIds=getAdditivesByMachine(machineId).map(a=>a.id);
+    const chosen=scope==='inspection'?{
+      inspection_title:template.inspection_title,inspection_threshold:template.inspection_threshold,
+      inspection_columns:template.inspection_columns,inspection_chemical_order:template.inspection_chemical_order,
+      inspection_mapping_explicit:true,inspection_show_remark:template.inspection_show_remark,inspection_default_days:template.inspection_default_days
+    }:{dosing_title:template.dosing_title,dosing_columns:template.dosing_columns,dosing_column_labels:template.dosing_column_labels};
+    if(scope==='inspection'&&chosen.inspection_columns.some(c=>c.additive_id&&!additiveIds.includes(c.additive_id)))return null;
+    return {source:machine.id,scope,configuration:JSON.parse(JSON.stringify(chosen)),additiveIds};
+  }
+  function prepareDashboardCopyState(snapshot) {
+    const copies=snapshot?.pendingTableCopies||[];if(!copies.length)return appState;
+    const machines=appState.machines.slice(),templates={...appState.reportTemplates},additives=appState.additives.map(a=>({...a,machineIds:[...(a.machineIds||[])]}));
+    const order=getMachineDisplayOrderIds().slice();
+    for(const q of copies){
+      if(machines.some(m=>m.name.trim().toLocaleLowerCase()===q.name.toLocaleLowerCase())||!findMachine(q.source)||q.additiveIds.some(id=>!findAdditive(id)?.machineIds?.includes(q.source)))return null;
+      const now=new Date().toISOString();machines.push({id:q.id,name:q.name,created_at:now,updated_at:now});order.push(q.id);
+      templates[q.id]=sanitizeReportTemplateEntry({...getDefaultReportTemplate(''),inspection_columns:[],inspection_chemical_order:[],inspection_mapping_explicit:true,...q.configuration});
+      for(const a of additives)if(q.additiveIds.includes(a.id))a.machineIds.push(q.id);
     }
-    let targetIndex = index;
-    if (direction === 'up') {
-      targetIndex = Math.max(0, index - 1);
-    } else if (direction === 'down') {
-      targetIndex = Math.min(order.length - 1, index + 1);
-    } else {
-      return false;
-    }
-    if (targetIndex === index) {
-      return false;
-    }
-    const moved = order[index];
-    order.splice(index, 1);
-    order.splice(targetIndex, 0, moved);
-    appState.preferences.machineDisplayOrder = order;
-    persistState();
+    return {...appState,machines,additives,reportTemplates:templates,preferences:{...appState.preferences,machineDisplayOrder:order}};
+  }
+  function reorderMachineTo(machineId,targetIndex,expectedOrder) {
+    const order=getMachineDisplayOrderIds().slice(),from=order.indexOf(machineId);
+    if(expectedOrder&&JSON.stringify(order)!==JSON.stringify(expectedOrder))return false;
+    if(from<0||!Number.isInteger(targetIndex)||targetIndex<0||targetIndex>=order.length||from===targetIndex)return false;
+    order.splice(from,1);order.splice(targetIndex,0,machineId);appState.preferences.machineDisplayOrder=order;
+    if(!dashboardEditMode)persistState();
     renderAll();
+    const row=[...dom.machineList.querySelectorAll('[data-machine-id]')].find(el=>el.dataset.machineId===machineId);
+    row?.querySelector('.machine-reorder-handle')?.focus({preventScroll:true});
     return true;
+  }
+  function bindMachineOrderHandles(list) {
+    if(!list)return;
+    let drag=null;
+    const clear=()=>{list.querySelectorAll('.is-drag-over').forEach(el=>el.classList.remove('is-drag-over'));};
+    const targetAt=y=>{const rows=[...list.querySelectorAll('.machine-order-item[data-machine-id]')];
+      return rows.find(el=>{const r=el.getBoundingClientRect();return y>=r.top&&y<=r.bottom;})||null;};
+    list.addEventListener('pointerdown',e=>{
+      const handle=e.target.closest?.('.machine-reorder-handle'),row=handle?.closest('[data-machine-id]');
+      if(!row||!e.isPrimary||e.button!==0)return;
+      const order=getMachineDisplayOrderIds().slice(),id=row.dataset.machineId;if(!order.includes(id))return;
+      drag={id,order,pointerId:e.pointerId,handle,target:id};handle.setPointerCapture(e.pointerId);e.preventDefault();
+    });
+    list.addEventListener('pointermove',e=>{
+      if(!drag||drag.pointerId!==e.pointerId)return;
+      if(e.clientY<36)window.scrollBy(0,-18);else if(e.clientY>innerHeight-36)window.scrollBy(0,18);
+      const row=targetAt(e.clientY);clear();drag.target=row?.dataset.machineId||null;if(row)row.classList.add('is-drag-over');
+      e.preventDefault();
+    });
+    list.addEventListener('pointerup',e=>{
+      if(!drag||drag.pointerId!==e.pointerId)return;const q=drag;drag=null;
+      const row=targetAt(e.clientY);clear();if(q.handle.hasPointerCapture(e.pointerId))q.handle.releasePointerCapture(e.pointerId);
+      if(row&&q.order.includes(row.dataset.machineId))reorderMachineTo(q.id,q.order.indexOf(row.dataset.machineId),q.order);
+      e.preventDefault();
+    });
+    const cancel=e=>{if(drag&&drag.pointerId===e.pointerId){drag=null;clear();}};
+    list.addEventListener('pointercancel',cancel);list.addEventListener('lostpointercapture',cancel);
+    list.addEventListener('keydown',e=>{
+      const handle=e.target.closest?.('.machine-reorder-handle');if(!handle||!['ArrowUp','ArrowDown'].includes(e.key))return;
+      const id=handle.closest('[data-machine-id]').dataset.machineId,order=getMachineDisplayOrderIds().slice(),index=order.indexOf(id);
+      e.preventDefault();reorderMachineTo(id,index+(e.key==='ArrowUp'?-1:1),order);
+    });
   }
 
   function mutateMachineTemplate(machineId, mutator, shouldPersist) {
@@ -17524,6 +17437,14 @@ if (typeof module !== 'undefined' && module.exports) {
     });
   }
 
+  function focusNewReportColumn(scope,machineId,columnId) {
+    const container=scope==='inspection'?dom.historyInspectionReportSections:dom.historyDosingReportSections;
+    const block=[...container.querySelectorAll('.excel-block[data-machine-id]')].find(el=>el.dataset.machineId===machineId);
+    if(!block)return;
+    const field=[...block.querySelectorAll('input[data-action="inline-'+scope+'-col-label"]')].find(el=>(scope==='inspection'?el.dataset.columnKey:el.dataset.columnId)===columnId);
+    if(field){field.focus({preventScroll:true});field.scrollIntoView({block:'nearest',inline:'nearest'});field.select();}
+  }
+
   function addInspectionColumnInline(machineId) {
     const machine = findMachine(machineId);
     if (!machine) {
@@ -17535,13 +17456,14 @@ if (typeof module !== 'undefined' && module.exports) {
       || getInspectionTemplateColumnsForMachine(machineId, false).some(function (column) {
         return Boolean(getInspectionColumnPositionCode(column));
       });
+    let newKey='';
     mutateMachineTemplate(machineId, function (draft) {
       const list = Array.isArray(draft.inspectionColumns) ? draft.inspectionColumns : [];
-      const nextIndex = list.length;
+      const nextIndex = list.length;let suffix=nextIndex+1;while(list.some(c=>c.key==='col_'+suffix))suffix++;newKey='col_'+suffix;
       const unit = isHuecl2Bath ? 'ml' : '%';
       const positionCode = isHuecl2Bath ? getSuggestedHuecl2PositionCode(list) : '';
       draft.inspectionColumns.push(sanitizeInspectionTemplateColumn({
-        key: 'col_' + String(nextIndex + 1),
+        key: newKey,
         label: '新欄位 ' + String(nextIndex + 1),
         additive_id: additiveId,
         unit: unit,
@@ -17550,7 +17472,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }, nextIndex));
     }, true);
     showFlash('已新增欄位，請直接在表頭改名稱與對應', 'ok');
-    renderAll();
+    renderAll();focusNewReportColumn('inspection',machineId,newKey);
   }
 
   function getAddableDosingColumnOptions(machineId) {
@@ -17600,7 +17522,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return false;
     }
     showFlash('已新增加酸欄位：' + (labelText || DOSING_REPORT_COLUMN_LABELS[sourceKey] || finalColumnId), 'ok');
-    renderAll();
+    renderAll();focusNewReportColumn('dosing',machineId,finalColumnId);
     return true;
   }
 
@@ -17649,11 +17571,58 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  const recordFieldErrors = new WeakMap();
+  function clearRecordFieldError(field) {
+    const entry=recordFieldErrors.get(field);
+    entry?.tip.remove();recordFieldErrors.delete(field);
+    field.classList.remove('is-field-error');field.removeAttribute('aria-invalid');
+    const owner=field.closest('form')||field.closest('tr');if(owner&&!owner.querySelector('.is-field-error')){const summary=owner.querySelector('.form-error-summary');if(summary){summary.textContent='';summary.classList.add('is-hidden');}}
+  }
+  function markRecordFieldError(field, message, check) {
+    clearRecordFieldError(field);
+    const tip=document.createElement('div');tip.className='field-error-text';tip.textContent=message;
+    (field.closest('label')||field.parentElement).appendChild(tip);
+    field.classList.add('is-field-error');field.setAttribute('aria-invalid','true');
+    recordFieldErrors.set(field,{tip,check});
+  }
+  function refreshRecordFieldError(field) {
+    const entry=recordFieldErrors.get(field);if(!entry)return;
+    const message=entry.check();
+    if(!message){clearRecordFieldError(field);return;}
+    entry.tip.textContent=message;
+  }
+  function focusRecordField(field) {
+    if(!field)return;field.focus({preventScroll:true});field.scrollIntoView({block:'center',inline:'nearest'});
+  }
+  function waterInputError(field) {
+    if(field.disabled)return '';
+    const text=String(field.value||'').trim();
+    if(field.type==='number'&&field.validity.badInput)return '請輸入有效數值';
+    if(!text)return field.required?'必填':'';
+    if(field.type==='number'){
+      const n=Number(text);if(!Number.isFinite(n)||n<0)return '請輸入 0 以上數值';
+      if(field.max!==''&&n>Number(field.max))return '不可超過 '+field.max;
+    }
+    return '';
+  }
+  function validateWaterFields(root) {
+    const fields=[...root.querySelectorAll('input[data-column-key],input[data-field="inline-date"],input[data-field="inline-operator"],input[data-field="date"],input[data-field="operator"]')];
+    const invalid=[];
+    fields.forEach(field=>{if(!field.hasAttribute('data-column-key'))field.required=true;
+      const message=waterInputError(field);if(message){markRecordFieldError(field,message,()=>waterInputError(field));invalid.push(field);}
+      else clearRecordFieldError(field);
+    });
+    if(invalid.length){focusRecordField(invalid[0]);throw new Error('請修正紅色必填或數值欄位');}
+  }
+  document.addEventListener('input',event=>{if(event.target instanceof HTMLElement)refreshRecordFieldError(event.target);});
+  document.addEventListener('change',event=>{if(event.target instanceof HTMLElement)refreshRecordFieldError(event.target);});
+
   function saveInlineInspectionAddRow(machineId, rowEl, columns) {
     const machine = findMachine(machineId);
     if (!machine) {
       throw new Error('機台不存在');
     }
+    validateWaterFields(rowEl);
     const dateInput = rowEl.querySelector('input[data-field="inline-date"]');
     const shiftSelect = rowEl.querySelector('select[data-field="inline-shift"]');
     const operatorInput = rowEl.querySelector('input[data-field="inline-operator"]');
@@ -17727,12 +17696,13 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!machine) {
       throw new Error('機台不存在');
     }
+    validateWaterFields(rowEl);
     const dateInput = rowEl.querySelector('input[data-field="inline-date"]');
     const shiftSelect = rowEl.querySelector('select[data-field="inline-shift"]');
     const operatorInput = rowEl.querySelector('input[data-field="inline-operator"]');
     const noteInput = rowEl.querySelector('input[data-field="inline-note"]');
     const dateValue = dateInput instanceof HTMLInputElement ? String(dateInput.value || '').trim() : '';
-    const shiftValue = (shiftSelect instanceof HTMLSelectElement && SHIFT_OPTIONS.includes(shiftSelect.value))
+    const shiftValue = (shiftSelect instanceof HTMLSelectElement && shiftOptionsForEdit(context.row.shift).includes(shiftSelect.value))
       ? shiftSelect.value
       : SHIFT_OPTIONS[0];
     const operatorName = operatorInput instanceof HTMLInputElement ? String(operatorInput.value || '').trim() : '';
@@ -17827,66 +17797,28 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function clearInlineDosingEditErrors(rowEl) {
-    if (!(rowEl instanceof HTMLElement)) {
-      return;
-    }
-    Array.from(rowEl.querySelectorAll('.is-field-error')).forEach(function (el) {
-      el.classList.remove('is-field-error');
-    });
-    Array.from(rowEl.querySelectorAll('.field-error-text')).forEach(function (el) {
-      if (el && el.parentElement) {
-        el.parentElement.removeChild(el);
-      }
-    });
-    const summary = rowEl.querySelector('[data-role="inline-dosing-edit-errors"]');
-    if (summary instanceof HTMLElement) {
-      summary.textContent = '';
-      summary.classList.add('is-hidden');
-    }
+    rowEl.querySelectorAll('.is-field-error').forEach(clearRecordFieldError);
+    const summary=rowEl.querySelector('[data-role="inline-dosing-edit-errors"]');if(summary){summary.textContent='';summary.classList.add('is-hidden');}
   }
-
+  function inlineDosingFieldError(field,rowEl) {
+    const value=String(field.value||'').trim(),key=field.dataset.field;
+    if(!value)return '必填';
+    if(key==='inline-expiration-date'&&!parseDateToken(value))return '到期日格式無效';
+    if(key==='inline-additive'){
+      if(!findAdditive(value)?.partNumbers?.length)return '請選擇有核准料號的添加劑';
+    }
+    if(key==='inline-part-number'){
+      const additive=findAdditive(rowEl.querySelector('[data-field="inline-additive"]')?.value||'');
+      if(!additive?.partNumbers?.some(p=>normalizedValue(p)===normalizedValue(value)))return '料號不在可用清單中';
+    }
+    return '';
+  }
   function applyInlineDosingEditErrors(rowEl, errors) {
-    if (!(rowEl instanceof HTMLElement)) {
-      return;
-    }
-    clearInlineDosingEditErrors(rowEl);
-    const list = Array.isArray(errors) ? errors : [];
-    if (!list.length) {
-      return;
-    }
-    const targets = [];
-    list.forEach(function (item) {
-      const selector = item && item.selector ? item.selector : '';
-      const message = item && item.message ? item.message : '';
-      if (!selector || !message) {
-        return;
-      }
-      const field = rowEl.querySelector(selector);
-      if (!(field instanceof HTMLElement)) {
-        return;
-      }
-      field.classList.add('is-field-error');
-      const parent = field.closest('label') || field.parentElement;
-      if (parent instanceof HTMLElement && !parent.querySelector('.field-error-text')) {
-        const tip = document.createElement('div');
-        tip.className = 'field-error-text';
-        tip.textContent = message;
-        parent.appendChild(tip);
-      }
-      targets.push(field);
-    });
-    const summary = rowEl.querySelector('[data-role="inline-dosing-edit-errors"]');
-    if (summary instanceof HTMLElement) {
-      summary.textContent = list[0].message || '請修正欄位後再儲存';
-      summary.classList.remove('is-hidden');
-    }
-    const first = targets[0];
-    if (first && typeof first.focus === 'function') {
-      first.focus();
-      if (typeof first.scrollIntoView === 'function') {
-        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
+    clearInlineDosingEditErrors(rowEl);const targets=[];
+    errors.forEach(item=>{const field=rowEl.querySelector(item.selector);if(field){markRecordFieldError(field,item.message,()=>inlineDosingFieldError(field,rowEl));targets.push(field);}});
+    const summary=rowEl.querySelector('[data-role="inline-dosing-edit-errors"]');
+    if(summary&&errors.length){summary.textContent='請修正紅色必填欄位';summary.classList.remove('is-hidden');}
+    focusRecordField(targets[0]);
   }
 
   async function saveInlineDosingEditRow(recordId, rowEl, options) {
@@ -17961,8 +17893,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const matchedPart = allowedParts.find(function (item) {
       return normalizedValue(item) === normalizedValue(partNumber);
     });
-    if (additive && allowedParts.length && !matchedPart) {
-      inlineErrors.push({ selector: 'input[data-field="inline-part-number"]', message: '料號不在可用清單中' });
+    if (!partNumber || (additive && allowedParts.length && !matchedPart)) {
+      inlineErrors.push({ selector: 'input[data-field="inline-part-number"]', message: !partNumber?'料號為必填':'料號不在可用清單中' });
     }
     if (!lotNumber) {
       inlineErrors.push({ selector: 'input[data-field="inline-lot-number"]', message: '批號為必填' });
@@ -17976,7 +17908,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (requiresPosition) {
       if (!positionKey) {
         inlineErrors.push({ selector: allowFreeTextPosition ? 'input[data-field="inline-position-text"]' : 'select[data-field="inline-position"]', message: '位置為必填' });
-      } else if (!allowFreeTextPosition && !positionMap.has(positionKey)) {
+      } else if (positionKey && !allowFreeTextPosition && !positionMap.has(positionKey)) {
         inlineErrors.push({ selector: 'select[data-field="inline-position"]', message: '位置為必填' });
       }
     }
@@ -18042,6 +17974,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     if (dom.dashboardFloatingSave) {
       dom.dashboardFloatingSave.classList.toggle('is-hidden',!dashboardEditMode);
+      const queued=dashboardEditSnapshot?.pendingTableCopies.length||0;dom.dashboardFloatingSave.textContent=queued?'儲存（新增 '+queued+' 台）':'儲存變更';
     }
     if (dom.dashboardFloatingCancel) {
       dom.dashboardFloatingCancel.classList.toggle('is-hidden',!dashboardEditMode);
@@ -18649,6 +18582,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function createDashboardInspectionQuickForm(machineId, columns) {
     const form = document.createElement('form');
     form.className = 'dashboard-inline-form is-hidden';
+    form.noValidate=true;
     form.dataset.formType = 'inspection-quick';
     form.dataset.machineId = machineId;
     const dateDefault = localDateInputValue(new Date());
@@ -18660,12 +18594,12 @@ if (typeof module !== 'undefined' && module.exports) {
         const unit = normalizeInspectionUnit(column.unit);
         const bound=getAdditivesByMachine(machineId).some(item=>item.id===column.additive_id);
         const label = escapeHtml(String(column.label || '欄位').trim() + ' (' + unit + ')'+(bound?'':'｜未指定添加劑'));
-        const placeholder = unit === '%' ? '0-100' : '輸入數值';
+        const placeholder = !bound?'未指定添加劑':unit==='%'?'必填・0–100':'必填・0 以上';
         const maxAttr = unit === '%' ? ' max="100"' : '';
         const stepAttr = unit === '%' ? ' step="1"' : ' step="0.1"';
         return '<label>'
           + label
-          + '<input type="number" data-column-key="' + escapeHtml(column.key) + '" data-unit="' + escapeHtml(unit) + '" min="0"' + maxAttr + stepAttr + (bound?'':' disabled') + ' placeholder="' + placeholder + '" />'
+          + '<input type="number" data-column-key="' + escapeHtml(column.key) + '" data-unit="' + escapeHtml(unit) + '" min="0"' + maxAttr + stepAttr + (bound?' required':' disabled') + ' placeholder="' + placeholder + '" />'
           + '</label>';
       }).join('')
       : '<div class="hint">此機台模板尚未設定可顯示欄位，請先進入 Dashboard 編輯模式設定。</div>';
@@ -18675,7 +18609,7 @@ if (typeof module !== 'undefined' && module.exports) {
       +   '<label>班別<select data-field="shift">' + SHIFT_OPTIONS.map(function (shift) {
         return '<option value="' + escapeHtml(shift) + '"' + (shift === shiftDefault ? ' selected' : '') + '>' + escapeHtml(shift) + '</option>';
       }).join('') + '</select></label>'
-      +   '<label>巡檢者<input type="text" data-field="operator" value="' + escapeHtml(operatorDefault) + '" required /></label>'
+      +   '<label>巡檢者<input type="text" data-field="operator" placeholder="必填" value="' + escapeHtml(operatorDefault) + '" required /></label>'
       + '</div>'
       + '<div class="dashboard-inline-columns">' + columnsHtml + '</div>'
       + '<label>Remark<textarea data-field="note" rows="2" placeholder="選填"></textarea></label>'
@@ -18768,10 +18702,10 @@ if (typeof module !== 'undefined' && module.exports) {
     form.innerHTML = ''
       + '<div class="dashboard-inline-grid">'
       +   '<label>日期時間<input type="datetime-local" data-field="work-date" value="' + escapeHtml(dateDefault) + '" required /></label>'
-      +   '<label>添加者<input type="text" data-field="operator" value="' + escapeHtml(operatorDefault) + '" required /></label>'
+      +   '<label>添加者<input type="text" data-field="operator" placeholder="必填" value="' + escapeHtml(operatorDefault) + '" required /></label>'
       +   '<label>備註<input type="text" data-field="note" placeholder="選填" /></label>'
+      + '<label>班別<select data-field="shift">' + SHIFT_OPTIONS.map(shift=>'<option value="'+escapeHtml(shift)+'"'+(shift===shiftDefault?' selected':'')+'>'+escapeHtml(shift)+'</option>').join('') + '</select></label>'
       + '</div>'
-      + '<input type="hidden" data-field="shift" value="' + escapeHtml(shiftDefault) + '" />'
       + (mobileSheetMode
         ? ''
         : '<div class="inline-mini-header">'
@@ -18877,40 +18811,17 @@ if (typeof module !== 'undefined' && module.exports) {
       block.className = 'excel-block';
       block.dataset.machineId = machineId;
       block.dataset.reportScope = 'dosing';
-      if (dashboardEditMode && isKnownMachine) {
-        block.draggable = true;
-      }
-
-      if (dashboardEditMode && isKnownMachine) {
-        const toolbar = document.createElement('div');
-        toolbar.className = 'excel-block-toolbar';
-        toolbar.innerHTML = ''
-          + '<div class="toolbar-main">'
-          +   '<input type="text" value="' + escapeHtml(template.dosing_title || '加酸報表') + '" data-action="inline-dosing-title" data-machine-id="' + escapeHtml(machineId) + '" placeholder="報表名稱" />'
-          +   '<input type="text" value="' + escapeHtml(machineName) + '" disabled />'
-          +   '<div class="toolbar-actions">'
-          +     '<span class="drag-label"><span class="drag-grip">⋮⋮</span>拖拉機台排序</span>'
-          +     '<button type="button" class="secondary mini-btn" data-action="move-machine-inline-up" data-machine-id="' + escapeHtml(machineId) + '">↑</button>'
-          +     '<button type="button" class="secondary mini-btn" data-action="move-machine-inline-down" data-machine-id="' + escapeHtml(machineId) + '">↓</button>'
-          +   '</div>'
-          + '</div>'
-          + '<div class="toolbar-actions toolbar-template-copy">'
-          +   '<select data-field="inline-template-source" data-template-scope="dosing" data-machine-id="' + escapeHtml(machineId) + '">'
-          +     '<option value="">套用加酸模板</option>'
-          +     buildMachineTemplateSourceOptionsHtml(machineId, 'dosing')
-          +   '</select>'
-          +   '<button type="button" class="secondary mini-btn" data-action="apply-machine-template-inline" data-template-scope="dosing" data-machine-id="' + escapeHtml(machineId) + '">套用模板</button>'
-          + '</div>'
-          + '<div class="toolbar-actions">'
-          +   '<button type="button" class="secondary mini-btn" data-action="add-inline-dosing-column" data-machine-id="' + escapeHtml(machineId) + '">+ 新增加酸欄位</button>'
-          + '</div>';
-        block.appendChild(toolbar);
-      }
 
       const title = document.createElement('p');
       title.className = 'excel-block-title';
       title.textContent = (template.dosing_title || '加酸報表') + '｜' + machineName;
-      block.appendChild(title);
+      if(dashboardEditMode&&isKnownMachine){
+        const input=document.createElement('input');input.type='text';input.value=template.dosing_title||'加酸報表';input.dataset.action='inline-dosing-title';input.dataset.machineId=machineId;input.setAttribute('aria-label','表格名稱');input.className='inline-table-title';
+        title.replaceChildren(input,document.createTextNode('｜'+machineName));
+      }
+      const titleRow=document.createElement('div');titleRow.className='excel-block-title-row';titleRow.appendChild(title);
+      if(dashboardEditMode&&isKnownMachine){const add=document.createElement('button');add.type='button';add.className='secondary mini-btn';add.dataset.action='add-inline-dosing-column';add.dataset.machineId=machineId;add.textContent='＋ 新增欄位';titleRow.appendChild(add);const copy=document.createElement('button');copy.type='button';copy.className='secondary mini-btn';copy.dataset.action='copy-current-table';copy.dataset.machineId=machineId;copy.dataset.copyScope='dosing';copy.textContent='複製此表格';titleRow.appendChild(copy);}
+      block.insertBefore(titleRow,block.firstChild);
       if (isKnownMachine && includeActions) block.appendChild(dashboardMachineActions(machineId));
 
       const meta = document.createElement('p');
@@ -18949,6 +18860,10 @@ if (typeof module !== 'undefined' && module.exports) {
           titleInput.dataset.machineId = machineId;
           titleInput.dataset.columnId = columnId;
           editor.appendChild(titleInput);
+          if(isCustomDosingColumnId(columnId)){
+            const available=getAddableDosingColumnOptions(machineId).filter(x=>x.id!=='custom_blank');
+            if(available.length){const source=document.createElement('select');source.dataset.action='inline-dosing-col-source';source.dataset.machineId=machineId;source.dataset.columnId=columnId;source.setAttribute('aria-label','欄位來源');source.innerHTML='<option value="">空白欄位</option>';available.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.label;source.appendChild(o);});editor.appendChild(source);}
+          }
           const actions = document.createElement('div');
           actions.className = 'inline-header-actions';
           actions.innerHTML = ''
@@ -19007,16 +18922,16 @@ if (typeof module !== 'undefined' && module.exports) {
                 select.value = record.additive_id || '';
                 td.appendChild(select);
               } else if (columnId === 'part_number') {
-                td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-part-number" value="' + escapeHtml(record.part_number || '') + '" />';
+                td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-part-number" placeholder="必填" value="' + escapeHtml(record.part_number || '') + '" />';
               } else if (columnId === 'lot_number') {
-                td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-lot-number" value="' + escapeHtml(record.lot_number || '') + '" />';
+                td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-lot-number" placeholder="必填" value="' + escapeHtml(record.lot_number || '') + '" />';
               } else if (columnId === 'expiration_date') {
                 td.innerHTML = '<input class="inline-cell-input" type="date" data-field="inline-expiration-date" value="' + escapeHtml(parseDateToken(record.expiration_date || '') || '') + '" />';
               } else if (columnId === 'operator_name') {
-                td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-operator" value="' + escapeHtml(record.operator_name || '') + '" />';
+                td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(record.operator_name || '') + '" />';
               } else if (columnId === 'bath' && requiresPosition) {
                 if (allowFreeTextPosition) {
-                  td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-position-text" value="' + escapeHtml(record.dosing_position_label || record.dosing_position_key || record.bath || '') + '" placeholder="位置" />';
+                  td.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-position-text" placeholder="必填" value="' + escapeHtml(record.dosing_position_label || record.dosing_position_key || record.bath || '') + '" />';
                 } else {
                   const select = document.createElement('select');
                   select.className = 'inline-cell-select';
@@ -19181,40 +19096,17 @@ if (typeof module !== 'undefined' && module.exports) {
       block.className = 'excel-block';
       block.dataset.machineId = machineId;
       block.dataset.reportScope = 'inspection';
-      if (dashboardEditMode && isKnownMachine) {
-        block.draggable = true;
-      }
-
-      if (dashboardEditMode && isKnownMachine) {
-        const toolbar = document.createElement('div');
-        toolbar.className = 'excel-block-toolbar';
-        toolbar.innerHTML = ''
-          + '<div class="toolbar-main">'
-          +   '<input type="text" value="' + escapeHtml(template.inspection_title || '巡檢報表') + '" data-action="inline-inspection-title" data-machine-id="' + escapeHtml(machineId) + '" placeholder="表名" />'
-          +   '<input type="text" value="' + escapeHtml(template.inspection_threshold || '') + '" data-action="inline-inspection-threshold" data-machine-id="' + escapeHtml(machineId) + '" placeholder="threshold 說明" />'
-          +   '<div class="toolbar-actions">'
-          +     '<span class="drag-label"><span class="drag-grip">⋮⋮</span>拖拉機台排序</span>'
-          +     '<button type="button" class="secondary mini-btn" data-action="move-machine-inline-up" data-machine-id="' + escapeHtml(machineId) + '">↑</button>'
-          +     '<button type="button" class="secondary mini-btn" data-action="move-machine-inline-down" data-machine-id="' + escapeHtml(machineId) + '">↓</button>'
-          +   '</div>'
-          + '</div>'
-          + '<div class="toolbar-actions">'
-          +   '<button type="button" class="secondary mini-btn" data-action="add-inline-inspection-column" data-machine-id="' + escapeHtml(machineId) + '">+ 新增欄位</button>'
-          + '</div>'
-          + '<div class="toolbar-actions toolbar-template-copy">'
-          +   '<select data-field="inline-template-source" data-template-scope="inspection" data-machine-id="' + escapeHtml(machineId) + '">'
-          +     '<option value="">套用水位模板</option>'
-          +     buildMachineTemplateSourceOptionsHtml(machineId, 'inspection')
-          +   '</select>'
-          +   '<button type="button" class="secondary mini-btn" data-action="apply-machine-template-inline" data-template-scope="inspection" data-machine-id="' + escapeHtml(machineId) + '">套用模板</button>'
-          + '</div>';
-        block.appendChild(toolbar);
-      }
 
       const title = document.createElement('p');
       title.className = 'excel-block-title';
       title.textContent = (template.inspection_title || '巡檢報表') + '｜' + machineName;
-      block.appendChild(title);
+      if(dashboardEditMode&&isKnownMachine){
+        const input=document.createElement('input');input.type='text';input.value=template.inspection_title||'巡檢報表';input.dataset.action='inline-inspection-title';input.dataset.machineId=machineId;input.setAttribute('aria-label','表格名稱');input.className='inline-table-title';
+        title.replaceChildren(input,document.createTextNode('｜'+machineName));
+      }
+      const titleRow=document.createElement('div');titleRow.className='excel-block-title-row';titleRow.appendChild(title);
+      if(dashboardEditMode&&isKnownMachine){const add=document.createElement('button');add.type='button';add.className='secondary mini-btn';add.dataset.action='add-inline-inspection-column';add.dataset.machineId=machineId;add.textContent='＋ 新增欄位';titleRow.appendChild(add);const copy=document.createElement('button');copy.type='button';copy.className='secondary mini-btn';copy.dataset.action='copy-current-table';copy.dataset.machineId=machineId;copy.dataset.copyScope='inspection';copy.textContent='複製此表格';titleRow.appendChild(copy);}
+      block.insertBefore(titleRow,block.firstChild);
       if (isKnownMachine && includeActions) block.appendChild(dashboardMachineActions(machineId));
 
       const meta = document.createElement('p');
@@ -19222,6 +19114,9 @@ if (typeof module !== 'undefined' && module.exports) {
       meta.textContent = template.inspection_threshold
         ? ('門檻說明：' + template.inspection_threshold)
         : '門檻說明：未設定';
+      if(dashboardEditMode&&isKnownMachine){
+        const input=document.createElement('input');input.type='text';input.value=template.inspection_threshold||'';input.dataset.action='inline-inspection-threshold';input.dataset.machineId=machineId;input.placeholder='未設定（選填）';input.setAttribute('aria-label','門檻說明');input.className='inline-table-threshold';meta.replaceChildren(document.createTextNode('門檻說明：'),input);
+      }
       block.appendChild(meta);
 
       const wrap = document.createElement('div');
@@ -19259,13 +19154,16 @@ if (typeof module !== 'undefined' && module.exports) {
           dragHandle.dataset.machineId = machineId;
           dragHandle.dataset.columnKey = column.key;
           editor.appendChild(dragHandle);
+          function appendColumnField(text,control){
+            const label=document.createElement('label');label.className='inline-column-field';const hint=document.createElement('span');hint.textContent=text;label.append(hint,control);editor.appendChild(label);
+          }
           const labelInput = document.createElement('input');
           labelInput.type = 'text';
           labelInput.value = String(column.label || '').trim();
           labelInput.dataset.action = 'inline-inspection-col-label';
           labelInput.dataset.machineId = machineId;
           labelInput.dataset.columnKey = column.key;
-          editor.appendChild(labelInput);
+          labelInput.placeholder='例如 LEV／SUP／ACC';appendColumnField('添加劑種類',labelInput);
 
           const unitSelect = document.createElement('select');
           unitSelect.dataset.action = 'inline-inspection-col-unit';
@@ -19278,12 +19176,13 @@ if (typeof module !== 'undefined' && module.exports) {
             unitSelect.appendChild(option);
           });
           unitSelect.value = normalizeInspectionUnit(column.unit);
-          editor.appendChild(unitSelect);
+          appendColumnField('水位單位',unitSelect);
 
           const additiveSelect = document.createElement('select');
           additiveSelect.dataset.action = 'inline-inspection-col-additive';
           additiveSelect.dataset.machineId = machineId;
           additiveSelect.dataset.columnKey = column.key;
+          const blankAdditive=document.createElement('option');blankAdditive.value='';blankAdditive.textContent='未指定';additiveSelect.appendChild(blankAdditive);
           machineAdditives.forEach(function (additive) {
             const option = document.createElement('option');
             option.value = additive.id;
@@ -19291,17 +19190,17 @@ if (typeof module !== 'undefined' && module.exports) {
             additiveSelect.appendChild(option);
           });
           additiveSelect.value = column.additive_id || '';
-          editor.appendChild(additiveSelect);
+          appendColumnField('添加劑品名',additiveSelect);
 
           if (isHuecl2BathMachineName(machineName || '') || getInspectionColumnPositionCode(column)) {
             const posInput = document.createElement('input');
             posInput.type = 'text';
-            posInput.placeholder = '位置代號';
+            posInput.placeholder = '例如 Bath1 btl1';
             posInput.value = getInspectionColumnPositionCode(column);
             posInput.dataset.action = 'inline-inspection-col-position';
             posInput.dataset.machineId = machineId;
             posInput.dataset.columnKey = column.key;
-            editor.appendChild(posInput);
+            appendColumnField('Loc 位置',posInput);
           }
 
           const actions = document.createElement('div');
@@ -19313,7 +19212,7 @@ if (typeof module !== 'undefined' && module.exports) {
           editor.appendChild(actions);
           th.appendChild(editor);
         } else {
-          th.textContent = String(column.label || '欄位').trim() + ' (' + normalizeInspectionUnit(column.unit) + ')';
+          th.textContent = getInspectionColumnDisplayLabel(column);
           th.style.color = pickChemicalColor(column.additive_id || column.key);
         }
         headRow.appendChild(th);
@@ -19368,7 +19267,7 @@ if (typeof module !== 'undefined' && module.exports) {
             const dateTd = document.createElement('td');
             dateTd.innerHTML = '<div class="inline-cell-stack">'
               + '<input class="inline-cell-input" type="date" data-field="inline-date" value="' + escapeHtml(row.date || localDateInputValue(new Date())) + '" />'
-              + '<input class="inline-cell-input" type="text" data-field="inline-operator" value="' + escapeHtml(row.operator_name || '') + '" placeholder="巡檢者" />'
+              + '<input class="inline-cell-input" type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(row.operator_name || '') + '" />'
               + '</div>';
             tr.appendChild(dateTd);
 
@@ -19376,13 +19275,13 @@ if (typeof module !== 'undefined' && module.exports) {
             const shiftSelect = document.createElement('select');
             shiftSelect.className = 'inline-cell-select';
             shiftSelect.dataset.field = 'inline-shift';
-            SHIFT_OPTIONS.forEach(function (shift) {
+            shiftOptionsForEdit(row.shift).forEach(function (shift) {
               const option = document.createElement('option');
               option.value = shift;
               option.textContent = shift;
               shiftSelect.appendChild(option);
             });
-            shiftSelect.value = SHIFT_OPTIONS.includes(row.shift) ? row.shift : SHIFT_OPTIONS[0];
+            shiftSelect.value = row.shift || SHIFT_OPTIONS[0];
             shiftTd.appendChild(shiftSelect);
             tr.appendChild(shiftTd);
 
@@ -19397,6 +19296,7 @@ if (typeof module !== 'undefined' && module.exports) {
               td.innerHTML = '<input class="inline-cell-input" type="number" min="0"'
                 + (normalizeInspectionUnit(column.unit) === '%' ? ' max="100" step="1"' : ' step="0.1"')
                 + ' data-column-key="' + escapeHtml(column.key) + '"'
+                + (latestRecord?' required':'') + ' placeholder="' + (latestRecord?'必填':'選填') + (normalizeInspectionUnit(column.unit)==='%'?'・0–100':'・0 以上') + '"'
                 + ' value="' + escapeHtml(extractWaterRowCellValue(latestRecord, column.unit)) + '" />';
               tr.appendChild(td);
             });
@@ -19468,7 +19368,7 @@ if (typeof module !== 'undefined' && module.exports) {
         miniHeaderTd.colSpan = 2 + matrix.columns.length + (matrix.showRemark ? 1 : 0) + (includeActions ? 1 : 0);
         const miniHeaderLabels = ['日期', '班別', '巡檢者'].concat(
           matrix.columns.map(function (column) {
-            return String(column.label || '欄位').trim() + ' (' + normalizeInspectionUnit(column.unit) + ')';
+            return getInspectionColumnDisplayLabel(column);
           })
         );
         if (matrix.showRemark) {
@@ -19486,7 +19386,7 @@ if (typeof module !== 'undefined' && module.exports) {
         const dateTd = document.createElement('td');
         dateTd.innerHTML = '<div class="inline-cell-stack">'
           + '<input class="inline-cell-input" type="date" data-field="inline-date" value="' + escapeHtml(localDateInputValue(new Date())) + '" />'
-          + '<input class="inline-cell-input" type="text" data-field="inline-operator" value="' + escapeHtml(String(appState.preferences.lastOperatorName || '')) + '" placeholder="巡檢者" />'
+          + '<input class="inline-cell-input" type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(String(appState.preferences.lastOperatorName || '')) + '" />'
           + '</div>';
         addTr.appendChild(dateTd);
 
@@ -19504,7 +19404,8 @@ if (typeof module !== 'undefined' && module.exports) {
           td.innerHTML = '<input class="inline-cell-input" type="number" min="0"'
             + (normalizeInspectionUnit(column.unit) === '%' ? ' max="100" step="1"' : ' step="0.1"')
             + ' data-column-key="' + escapeHtml(column.key) + '"'
-            + ' placeholder="' + escapeHtml(String(column.label || '欄位').trim() + ' (' + normalizeInspectionUnit(column.unit) + ')') + '" />';
+            + (getAdditivesByMachine(machineId).some(item=>item.id===column.additive_id)?' required':' disabled')
+            + ' placeholder="' + (getAdditivesByMachine(machineId).some(item=>item.id===column.additive_id)?(normalizeInspectionUnit(column.unit)==='%'?'必填・0–100':'必填・0 以上'):'未指定添加劑') + '" />';
           addTr.appendChild(td);
         });
         if (matrix.showRemark) {
@@ -19561,71 +19462,31 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function clearQuickDosingFormErrors(form) {
-    if (!(form instanceof HTMLFormElement)) {
-      return;
-    }
-    Array.from(form.querySelectorAll('.is-field-error')).forEach(function (el) {
-      el.classList.remove('is-field-error');
-    });
-    Array.from(form.querySelectorAll('.field-error-text')).forEach(function (el) {
-      if (el && el.parentElement) {
-        el.parentElement.removeChild(el);
-      }
-    });
-    const summary = form.querySelector('[data-role="quick-dosing-errors"]');
-    if (summary instanceof HTMLElement) {
-      summary.textContent = '';
-      summary.classList.add('is-hidden');
-    }
+    form.querySelectorAll('.is-field-error').forEach(clearRecordFieldError);
+    const summary=form.querySelector('[data-role="quick-dosing-errors"]');if(summary){summary.textContent='';summary.classList.add('is-hidden');}
   }
-
-  function appendQuickDosingFieldError(form, selector, message) {
-    if (!(form instanceof HTMLFormElement) || !selector || !message) {
-      return null;
+  function dosingFieldError(field, form) {
+    const value=String(field.value||'').trim(),key=field.dataset.field;
+    if(!value)return '必填';
+    if(key==='batch-expiration-date'&&!parseDateToken(value))return '到期日格式無效';
+    if(key==='batch-additive'){
+      const additive=getAdditivesByMachine(form.dataset.machineId).find(a=>a.id===value);
+      if(!additive||!additive.partNumbers?.length)return '請選擇有核准料號的添加劑';
     }
-    const field = form.querySelector(selector);
-    if (!(field instanceof HTMLElement)) {
-      return null;
+    if(key==='batch-part-number'){
+      const select=form.querySelector('select[data-field="batch-additive"][data-index="'+field.dataset.index+'"]');
+      const additive=select&&getAdditivesByMachine(form.dataset.machineId).find(a=>a.id===select.value);
+      if(!additive?.partNumbers?.some(p=>normalizedValue(p)===normalizedValue(value)))return '料號不在可用清單內';
     }
-    field.classList.add('is-field-error');
-    const parent = field.closest('label') || field.parentElement;
-    if (!(parent instanceof HTMLElement)) {
-      return field;
-    }
-    if (!parent.querySelector('.field-error-text')) {
-      const tip = document.createElement('div');
-      tip.className = 'field-error-text';
-      tip.textContent = String(message);
-      parent.appendChild(tip);
-    }
-    return field;
+    return '';
   }
-
   function applyQuickDosingFormErrors(form, errors) {
     clearQuickDosingFormErrors(form);
-    const list = Array.isArray(errors) ? errors : [];
-    if (!list.length) {
-      return;
-    }
-    const renderedTargets = [];
-    list.forEach(function (item) {
-      const target = appendQuickDosingFieldError(form, item.selector, item.message);
-      if (target) {
-        renderedTargets.push(target);
-      }
-    });
-    const summary = form.querySelector('[data-role="quick-dosing-errors"]');
-    if (summary instanceof HTMLElement) {
-      summary.textContent = list[0].message || '請修正欄位後再儲存';
-      summary.classList.remove('is-hidden');
-    }
-    const focusTarget = renderedTargets[0];
-    if (focusTarget && typeof focusTarget.focus === 'function') {
-      focusTarget.focus();
-      if (typeof focusTarget.scrollIntoView === 'function') {
-        focusTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
+    const targets=[];
+    errors.forEach(item=>{const field=form.querySelector(item.selector);if(field){markRecordFieldError(field,item.message,()=>dosingFieldError(field,form));targets.push(field);}});
+    const summary=form.querySelector('[data-role="quick-dosing-errors"]');
+    if(summary&&errors.length){summary.textContent='請修正紅色必填欄位';summary.classList.remove('is-hidden');}
+    focusRecordField(targets[0]);
   }
 
   function appendDashboardQuickBatchCandidateBlock(parent, label, values, rowIndex, fieldName) {
@@ -19719,6 +19580,11 @@ if (typeof module !== 'undefined' && module.exports) {
       submitBtn.disabled = !additives.length;
     }
 
+    const marked=[...batchList.querySelectorAll('.is-field-error')].map(field=>({field:field.dataset.field,index:field.dataset.index}));
+    const restoreInvalid=()=>{marked.forEach(item=>{
+      const field=[...batchList.querySelectorAll('[data-field][data-index]')].find(f=>f.dataset.field===item.field&&f.dataset.index===item.index);
+      if(field){const message=dosingFieldError(field,form);if(message)markRecordFieldError(field,message,()=>dosingFieldError(field,form));}
+    });const summary=form.querySelector('[data-role="quick-dosing-errors"]');if(summary&&!form.querySelector('.is-field-error')){summary.textContent='';summary.classList.add('is-hidden');}};
     batchList.innerHTML = '';
     batchList.classList.toggle('is-scrollable', rows.length > 2);
     const mobileSheetMode = String(form.dataset.mobileSheet || '') === '1';
@@ -19769,7 +19635,7 @@ if (typeof module !== 'undefined' && module.exports) {
             const input = document.createElement('input');
             input.type = 'text';
             input.required = true;
-            input.placeholder = '輸入位置';
+            input.placeholder = '必填';
             input.dataset.index = String(index);
             input.dataset.field = 'batch-position';
             input.value = row.position_key || '';
@@ -19803,7 +19669,7 @@ if (typeof module !== 'undefined' && module.exports) {
           option.textContent = '請新增機台添加劑';
           additiveSelect.appendChild(option);
         } else {
-          const blank=document.createElement('option');blank.value='';blank.textContent='請選擇添加劑';additiveSelect.appendChild(blank);
+          const blank=document.createElement('option');blank.value='';blank.textContent='必填・選擇添加劑';additiveSelect.appendChild(blank);
           additives.forEach(function (additive) {
             const option = document.createElement('option');
             option.value = additive.id;
@@ -19831,7 +19697,7 @@ if (typeof module !== 'undefined' && module.exports) {
           partSelect.dataset.field = 'batch-part-number';
           const blank = document.createElement('option');
           blank.value = '';
-          blank.textContent = '請選擇料號';
+          blank.textContent = '必填・選擇料號';
           partSelect.appendChild(blank);
           partNumbers.forEach(function (partNumber) {
             const option = document.createElement('option');
@@ -19845,7 +19711,7 @@ if (typeof module !== 'undefined' && module.exports) {
           const partInput = document.createElement('input');
           partInput.type = 'text';
           partInput.required = true;
-          partInput.placeholder = '料號';
+          partInput.placeholder = '必填';
           partInput.dataset.index = String(index);
           partInput.dataset.field = 'batch-part-number';
           partInput.value = row.part_number || '';
@@ -19865,7 +19731,7 @@ if (typeof module !== 'undefined' && module.exports) {
         const lotInput = document.createElement('input');
         lotInput.type = 'text';
         lotInput.required = true;
-        lotInput.placeholder = '批號';
+        lotInput.placeholder = '必填';
         lotInput.dataset.index = String(index);
         lotInput.dataset.field = 'batch-lot-number';
         lotInput.value = row.lot_number || '';
@@ -19888,7 +19754,7 @@ if (typeof module !== 'undefined' && module.exports) {
         card.appendChild(grid);
         mobileWrap.appendChild(card);
       });
-      batchList.appendChild(mobileWrap);
+      batchList.appendChild(mobileWrap);restoreInvalid();
       return;
     }
 
@@ -19924,7 +19790,7 @@ if (typeof module !== 'undefined' && module.exports) {
           const positionInput = document.createElement('input');
           positionInput.type = 'text';
           positionInput.required = true;
-          positionInput.placeholder = '輸入位置';
+          positionInput.placeholder = '必填';
           positionInput.dataset.index = String(index);
           positionInput.dataset.field = 'batch-position';
           positionInput.value = row.position_key || '';
@@ -19957,7 +19823,7 @@ if (typeof module !== 'undefined' && module.exports) {
         option.textContent = '請新增機台添加劑';
         additiveSelect.appendChild(option);
       } else {
-        const blank=document.createElement('option');blank.value='';blank.textContent='請選擇添加劑';additiveSelect.appendChild(blank);
+        const blank=document.createElement('option');blank.value='';blank.textContent='必填・選擇添加劑';additiveSelect.appendChild(blank);
         additives.forEach(function (additive) {
           const option = document.createElement('option');
           option.value = additive.id;
@@ -19978,7 +19844,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const partInput = document.createElement('input');
       partInput.type = 'text';
       partInput.required = true;
-      partInput.placeholder = '料號';
+      partInput.placeholder = '必填';
       partInput.dataset.index = String(index);
       partInput.dataset.field = 'batch-part-number';
       partInput.value = row.part_number || '';
@@ -19997,7 +19863,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const lotInput = document.createElement('input');
       lotInput.type = 'text';
       lotInput.required = true;
-      lotInput.placeholder = '批號';
+      lotInput.placeholder = '必填';
       lotInput.dataset.index = String(index);
       lotInput.dataset.field = 'batch-lot-number';
       lotInput.value = row.lot_number || '';
@@ -20041,7 +19907,7 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     table.appendChild(tbody);
-    batchList.appendChild(table);
+    batchList.appendChild(table);restoreInvalid();
   }
 
   function refreshDashboardQuickDosingForm(form) {
@@ -20060,7 +19926,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const dt = form.querySelector('input[data-field="work-date"]');
     const operator = form.querySelector('input[data-field="operator"]');
     const note = form.querySelector('[data-field="note"]');
-    const shift = form.querySelector('input[data-field="shift"]');
+    const shift = form.querySelector('[data-field="shift"]');
     if (dt instanceof HTMLInputElement) {
       dt.value = toDateTimeInputValue(now);
     }
@@ -20070,7 +19936,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (note instanceof HTMLTextAreaElement || note instanceof HTMLInputElement) {
       note.value = '';
     }
-    if (shift instanceof HTMLInputElement) {
+    if (shift instanceof HTMLInputElement || shift instanceof HTMLSelectElement) {
       shift.value = SHIFT_OPTIONS.includes(appState.preferences.lastShift) ? appState.preferences.lastShift : SHIFT_OPTIONS[0];
     }
     renderDashboardQuickDosingBatchList(form, [createDashboardQuickBatchDraft()]);
@@ -20163,6 +20029,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!machine) {
       throw new Error('機台不存在，請重新整理後再試');
     }
+    validateWaterFields(form);
     const dateInput = form.querySelector('input[data-field="date"]');
     const shiftSelect = form.querySelector('select[data-field="shift"]');
     const operatorInput = form.querySelector('input[data-field="operator"]');
@@ -20241,7 +20108,7 @@ if (typeof module !== 'undefined' && module.exports) {
       throw new Error('機台不存在，請重新整理後再試');
     }
     const dateInput = form.querySelector('input[data-field="work-date"]');
-    const shiftInput = form.querySelector('input[data-field="shift"]');
+    const shiftInput = form.querySelector('[data-field="shift"]');
     const operatorInput = form.querySelector('input[data-field="operator"]');
     const noteInput = form.querySelector('[data-field="note"]');
     const photoInput = form.querySelector('input[data-field="photo"]');
@@ -20255,7 +20122,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
     const operatorName = operatorInput instanceof HTMLInputElement ? String(operatorInput.value || '').trim() : '';
     const workDate = dateInput instanceof HTMLInputElement ? String(dateInput.value || '').trim() : '';
-    const shiftValue = (shiftInput instanceof HTMLInputElement && SHIFT_OPTIONS.includes(String(shiftInput.value || '').trim()))
+    const shiftValue = ((shiftInput instanceof HTMLInputElement || shiftInput instanceof HTMLSelectElement) && SHIFT_OPTIONS.includes(String(shiftInput.value || '').trim()))
       ? String(shiftInput.value || '').trim()
       : (SHIFT_OPTIONS.includes(appState.preferences.lastShift) ? appState.preferences.lastShift : SHIFT_OPTIONS[0]);
     const noteValue = (noteInput instanceof HTMLTextAreaElement || noteInput instanceof HTMLInputElement)
@@ -20291,15 +20158,15 @@ if (typeof module !== 'undefined' && module.exports) {
           selector: 'select[data-field="batch-additive"][data-index="' + String(index) + '"]',
           message: '批次 ' + String(lineNo) + ' 的添加劑為必填'
         });
-        return;
+
       }
-      const allowedPartNumbers = Array.isArray(additive.partNumbers) ? additive.partNumbers : [];
-      if (!allowedPartNumbers.length) {
+      const allowedPartNumbers = additive && Array.isArray(additive.partNumbers) ? additive.partNumbers : [];
+      if (additive && !allowedPartNumbers.length) {
         fieldErrors.push({
           selector: 'select[data-field="batch-additive"][data-index="' + String(index) + '"]',
           message: '批次 ' + String(lineNo) + ' 的添加劑尚未設定料號卡控'
         });
-        return;
+
       }
       const partRaw = String(row.part_number || '').trim();
       const lotRaw = String(row.lot_number || '').trim();
@@ -20312,14 +20179,14 @@ if (typeof module !== 'undefined' && module.exports) {
             selector: '[data-field="batch-position"][data-index="' + String(index) + '"]',
             message: '批次 ' + String(lineNo) + ' 的位置為必填'
           });
-          return;
+
         }
-        if (!allowFreeTextPosition && !positionMap.has(positionKey)) {
+        if (positionKey && !allowFreeTextPosition && !positionMap.has(positionKey)) {
           fieldErrors.push({
             selector: '[data-field="batch-position"][data-index="' + String(index) + '"]',
             message: '批次 ' + String(lineNo) + ' 的位置已不存在，請重新選擇'
           });
-          return;
+
         }
       }
       if (!partRaw) {
@@ -20327,34 +20194,34 @@ if (typeof module !== 'undefined' && module.exports) {
           selector: '[data-field="batch-part-number"][data-index="' + String(index) + '"]',
           message: '批次 ' + String(lineNo) + ' 的料號為必填'
         });
-        return;
+
       }
       if (!lotRaw) {
         fieldErrors.push({
           selector: 'input[data-field="batch-lot-number"][data-index="' + String(index) + '"]',
           message: '批次 ' + String(lineNo) + ' 的批號為必填'
         });
-        return;
+
       }
       if (!expiration) {
         fieldErrors.push({
           selector: 'input[data-field="batch-expiration-date"][data-index="' + String(index) + '"]',
           message: '批次 ' + String(lineNo) + ' 的到期日格式無效'
         });
-        return;
+
       }
       const partMatched = allowedPartNumbers.find(function (item) {
         return normalizedValue(item) === normalizedValue(partRaw);
       });
-      if (!partMatched) {
+      if (partRaw && additive && allowedPartNumbers.length && !partMatched) {
         fieldErrors.push({
           selector: '[data-field="batch-part-number"][data-index="' + String(index) + '"]',
           message: '批次 ' + String(lineNo) + ' 的料號不在添加劑可用清單內'
         });
-        return;
+
       }
       row.additive_id = additiveId;
-      row.additive_name = additive.name;
+      row.additive_name = additive?.name || "";
       row.part_number = partMatched;
       row.lot_number = lotRaw;
       row.expiration_date = expiration;
@@ -20804,7 +20671,7 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   const DASHBOARD_NEW_ADDITIVE='__new_dashboard_additive__';
-  let dashboardMasterLease=null, dashboardTemplateLease=null;
+  let dashboardMasterLease=null;
   function closeDashboardMaster(){
     const dialog=document.getElementById('dashboard-master-dialog');
     if(dialog.open)dialog.close();
@@ -20817,7 +20684,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if(lease.kind==='machine')resetMachineForm();else resetAdditiveForm();
     if(lease.returnFocus?.isConnected)lease.returnFocus.focus();
   }
-  function openDashboardMaster(kind,{machineId='',editId='',quick=null,returnFocus=null}={}){
+  function openDashboardMaster(kind,{machineId='',editId='',quick=null,returnFocus=null,tableCopy=null}={}){
     const dialog=document.getElementById('dashboard-master-dialog');
     if(dialog.open||dashboardMasterLease)return false;
     if(kind==='additive'&&machineId&&!findMachine(machineId))return false;
@@ -20826,7 +20693,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if(kind==='machine'){
       resetMachineForm();
       if(editId){const machine=findMachine(editId);if(!machine)return false;
-        dom.machineEditId.value=machine.id;dom.machineName.value=machine.name;renderMachineTemplateSourceOptions('',machine.id);}
+        dom.machineEditId.value=machine.id;dom.machineName.value=machine.name;}
     }else{
       resetAdditiveForm();
       if(editId){const additive=findAdditive(editId);if(!additive)return false;
@@ -20837,9 +20704,10 @@ if (typeof module !== 'undefined' && module.exports) {
     const anchor=document.createComment('dashboard-master-form-home');
     form.before(anchor);document.getElementById('dashboard-master-body').appendChild(form);
     cancel.classList.add('is-hidden');
-    dashboardMasterLease={kind,form,cancel,anchor,quick,returnFocus,machineId};
+    dashboardMasterLease={kind,form,cancel,anchor,quick,returnFocus,machineId,tableCopy};
     document.getElementById('dashboard-master-status').textContent='';
-    document.getElementById('dashboard-master-title').textContent=(editId?'編輯':'新增')+(kind==='machine'?'機台':'添加劑');
+    document.getElementById('dashboard-master-title').textContent=tableCopy?'複製此表格至新機台':(editId?'編輯':'新增')+(kind==='machine'?'機台':'添加劑');
+    if(tableCopy)document.getElementById('dashboard-master-status').textContent='只複製目前表格欄位與適用添加劑；不複製紀錄或照片。請輸入新機台名稱，並儲存表格變更。';
     dialog.showModal();return true;
   }
   function dashboardMachineActions(machineId){
@@ -20910,42 +20778,8 @@ if (typeof module !== 'undefined' && module.exports) {
     renderMachineList();renderAdditiveList();refreshHistoryFilterOptions();
     return true;
   }
-  function closeDashboardTemplate(){
-    const dialog=document.getElementById('dashboard-template-dialog');if(dialog.open)dialog.close();
-  }
-  function openDashboardTemplatePreview(machineId,sourceValue,scope){
-    const dialog=document.getElementById('dashboard-template-dialog'), machine=findMachine(machineId);
-    if(!machine||dialog.open)return false;
-    const template=buildMachineTemplateFromSource(machineId,sourceValue,scope);
-    if(!template){showFlash('模板來源無效，請重新選擇','warn');return false;}
-    const selected=normalizeTemplatePresetId(sourceValue);
-    const requested=normalizeTemplateScope(scope);
-    const normalizedScope=selected.startsWith('inspection-preset:')?'inspection':selected.startsWith('dosing-preset:')?'dosing':requested,valid=getAdditivesByMachine(machineId);
-    document.getElementById('dashboard-template-status').textContent='';
-    const fields=document.getElementById('dashboard-template-fields');fields.replaceChildren();
-    const note=document.getElementById('dashboard-template-note');
-    note.textContent=machine.name+'｜'+getMachineTemplateSourceLabel(sourceValue,scope)+'：只套用顯示欄位、名稱、單位及表格設定，不複製機台、添加劑或既有紀錄。未指定的添加劑不會自動猜測；可先保留未指定。';
-    if(normalizedScope!=='dosing'){
-      const title=document.createElement('p');title.textContent='水位：'+template.inspection_title+'｜門檻說明：'+(template.inspection_threshold||'未設定')+'｜預設天數 '+template.inspection_default_days+'｜備註 '+(template.inspection_show_remark?'顯示':'隱藏');fields.appendChild(title);
-      template.inspection_columns.forEach((column,index)=>{
-        const row=document.createElement('label');row.className='dashboard-template-row';
-        const label=document.createElement('span');label.textContent=getInspectionColumnDisplayLabel(column)+(column.visible===false?'（隱藏）':'');
-        const sel=document.createElement('select');sel.dataset.templateAdditiveKey=column.key;sel.setAttribute('aria-label',column.label+' 對應添加劑');
-        const blank=document.createElement('option');blank.value='';blank.textContent='未指定（不得寫入此欄）';sel.appendChild(blank);
-        valid.forEach(a=>{const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.name;sel.appendChild(opt);});
-        sel.value=valid.some(a=>a.id===column.additive_id)?column.additive_id:'';
-        row.append(label,sel);fields.appendChild(row);
-      });
-    }
-    if(normalizedScope!=='inspection'){
-      const title=document.createElement('p');title.textContent='加酸：'+template.dosing_title;fields.appendChild(title);
-      const list=document.createElement('ul');template.dosing_columns.forEach(id=>{const li=document.createElement('li');li.textContent=template.dosing_column_labels[id]||DOSING_REPORT_COLUMN_LABELS[id]||id;list.appendChild(li);});fields.appendChild(list);
-    }
-    dashboardTemplateLease={machine,sourceValue,scope:normalizedScope,template,stamp:JSON.stringify(template)};
-    dialog.showModal();return true;
-  }
   function bindDashboardMasterActions(){
-    const master=document.getElementById('dashboard-master-dialog'),templateDialog=document.getElementById('dashboard-template-dialog');
+    const master=document.getElementById('dashboard-master-dialog');
     const management=document.getElementById('dashboard-machine-dialog'),roi=document.getElementById('dashboard-roi-dialog');
     document.getElementById('dashboard-machine-dialog-close').addEventListener('click',()=>management.close());
     document.getElementById('dashboard-roi-dialog-close').addEventListener('click',()=>roi.close());
@@ -20953,32 +20787,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
     master.addEventListener('close',restoreDashboardMaster);
     document.getElementById('dashboard-master-close').addEventListener('click',closeDashboardMaster);
-    document.getElementById('dashboard-template-close').addEventListener('click',closeDashboardTemplate);
-    templateDialog.addEventListener('close',()=>{dashboardTemplateLease=null;});
-    document.getElementById('dashboard-template-form').addEventListener('submit',event=>{
-      event.preventDefault();const q=dashboardTemplateLease;if(!q||findMachine(q.machine.id)!==q.machine||JSON.stringify(buildMachineTemplateFromSource(q.machine.id,q.sourceValue,q.scope))!==q.stamp){closeDashboardTemplate();showFlash('模板來源已變更，請重新選擇','warn');return;}
-      let next=q.template;
-      if(q.scope!=='dosing'){
-        const valid=new Set(getAdditivesByMachine(q.machine.id).map(a=>a.id));
-        const selectors=Array.from(event.target.querySelectorAll('[data-template-additive-key]'));
-        if(selectors.length!==next.inspection_columns.length||selectors.some((e,i)=>e.dataset.templateAdditiveKey!==next.inspection_columns[i].key||e.value&&!valid.has(e.value))){showFlash('添加劑對應已變更，請重新選擇','warn');return;}
-        const columns=next.inspection_columns.map((c,i)=>({...c,additive_id:selectors[i].value}));
-        next={...next,inspection_mapping_explicit:true,inspection_columns:columns,inspection_chemical_order:columns.map(c=>c.additive_id).filter(Boolean)};
-      }
-      if(!dashboardEditMode)setDashboardEditMode(true,false);
-      appState.reportTemplates[q.machine.id]=sanitizeReportTemplateEntry(next);reportTemplateDraft=null;
-      closeDashboardTemplate();renderAll();showFlash('已預覽套用欄位設定；請按固定工具列儲存，或取消全部表格設定。','ok');
-    });
     document.querySelectorAll('[data-action="add-dashboard-machine"]').forEach(b=>b.addEventListener('click',()=>openDashboardMaster('machine',{returnFocus:b})));
   }
 
   function resetMachineForm() {
     dom.machineEditId.value = '';
     dom.machineName.value = '';
-    if (dom.machineTemplateSource) {
-      dom.machineTemplateSource.value = '';
-      renderMachineTemplateSourceOptions('', '');
-    }
   }
 
   function getCheckedMachineIdsInAdditiveForm() {
@@ -21037,45 +20851,18 @@ if (typeof module !== 'undefined' && module.exports) {
 
     getMachinesByDisplayOrder().forEach(function (machine) {
       const card = document.createElement('div');
-      card.className = 'item-card';
+      card.className = 'item-card machine-order-item';
+      card.dataset.machineId=machine.id;
       card.innerHTML = '' +
-        '<div class="item-row">' +
-          '<div>' + escapeHtml(machine.name) + '</div>' +
+        '<div class="item-row machine-management-row">' +
+          '<button type="button" class="machine-reorder-handle" aria-label="排序 '+escapeHtml(machine.name)+'，可拖曳或按上下方向鍵" title="拖曳排序；上下方向鍵">⠿</button>'+
+          '<div class="machine-management-name">' + escapeHtml(machine.name) + '</div>' +
           '<div class="item-actions">' +
             '<button type="button" class="secondary" data-action="edit-machine" data-id="' + escapeHtml(machine.id) + '">編輯</button>' +
             '<button type="button" class="danger" data-action="delete-machine" data-id="' + escapeHtml(machine.id) + '">刪除</button>' +
           '</div>' +
         '</div>';
       dom.machineList.appendChild(card);
-    });
-  }
-
-  function renderMachineOrderList() {
-    if (!dom.machineOrderList) {
-      return;
-    }
-    dom.machineOrderList.innerHTML = '';
-    const machines = getMachinesByDisplayOrder();
-    if (!machines.length) {
-      const empty = document.createElement('div');
-      empty.className = 'empty-state';
-      empty.textContent = '尚無機台，請先新增。';
-      dom.machineOrderList.appendChild(empty);
-      return;
-    }
-
-    machines.forEach(function (machine, index) {
-      const row = document.createElement('div');
-      row.className = 'machine-order-item';
-      row.draggable = true;
-      row.dataset.machineId = machine.id;
-      row.innerHTML = ''
-        + '<div class="machine-order-meta"><strong><span class="drag-grip">⋮⋮</span> ' + escapeHtml(machine.name) + '</strong><span class="hint">排序 ' + String(index + 1) + '</span></div>'
-        + '<div class="machine-order-actions">'
-        + '<button type="button" class="secondary mini-btn" data-action="move-machine-order-up" data-id="' + escapeHtml(machine.id) + '"' + (index === 0 ? ' disabled' : '') + '>↑</button>'
-        + '<button type="button" class="secondary mini-btn" data-action="move-machine-order-down" data-id="' + escapeHtml(machine.id) + '"' + (index === machines.length - 1 ? ' disabled' : '') + '>↓</button>'
-        + '</div>';
-      dom.machineOrderList.appendChild(row);
     });
   }
 
@@ -21119,12 +20906,6 @@ if (typeof module !== 'undefined' && module.exports) {
 
       dom.additiveList.appendChild(card);
     });
-  }
-
-  function renderRulesSettings() {
-    dom.partRegexList.value = (appState.recognitionRules.partRegexList || []).join('\n');
-    dom.lotRegexList.value = (appState.recognitionRules.lotRegexList || []).join('\n');
-    dom.expRegexList.value = (appState.recognitionRules.expirationRegexList || []).join('\n');
   }
 
   function createEmptyRoiRegions() {
@@ -21427,12 +21208,10 @@ if (typeof module !== 'undefined' && module.exports) {
     setDashboardEditMode(dashboardEditMode, false);
     setDashboardDataMode(dashboardDataMode, false);
     renderMachineList();
-    renderMachineTemplateSourceOptions();
     renderAdditiveMachineMapping();
     renderAdditiveList();
     renderRemainingLevelChips();
     applyUnifiedEntryMode();
-    renderRulesSettings();
     refreshRoiTemplateEditor(false);
     setRoiActiveField(roiEditor.activeField || 'part_number');
     updateDashboardFloatingBarState();
@@ -21872,7 +21651,7 @@ if (typeof module !== 'undefined' && module.exports) {
         Shift: row.shift || ''
       };
       matrix.columns.forEach(function (column) {
-        const header = String(column.label || '欄位').trim() + ' (' + normalizeInspectionUnit(column.unit) + ')';
+        const header = getInspectionColumnDisplayLabel(column);
         const cell = row.values[column.key];
         output[header] = cell
           ? (cell.count > 1 ? (cell.value + ' (+' + (cell.count - 1) + ')') : cell.value)
@@ -21922,7 +21701,7 @@ if (typeof module !== 'undefined' && module.exports) {
           Shift: row.shift || ''
         };
         matrix.columns.forEach(function (column) {
-          const header = String(column.label || '欄位').trim() + ' (' + normalizeInspectionUnit(column.unit) + ')';
+          const header = getInspectionColumnDisplayLabel(column);
           const cell = row.values[column.key];
           output[header] = cell
             ? (cell.count > 1 ? (cell.value + ' (+' + (cell.count - 1) + ')') : cell.value)
@@ -23541,9 +23320,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (dom.waterRowEditorKey) {
       dom.waterRowEditorKey.value = key;
     }
-    populateShiftOptions(dom.waterRowEditorShift);
+    populateShiftOptions(dom.waterRowEditorShift, context.row.shift);
     dom.waterRowEditorDate.value = context.row.date || dateOnly(new Date().toISOString());
-    dom.waterRowEditorShift.value = SHIFT_OPTIONS.includes(context.row.shift) ? context.row.shift : SHIFT_OPTIONS[0];
+    dom.waterRowEditorShift.value = context.row.shift || SHIFT_OPTIONS[0];
     dom.waterRowEditorMachine.value = context.machineName || context.row.machine || '-';
     dom.waterRowEditorOperator.value = context.row.operator_name || '';
     dom.waterRowEditorNote.value = context.row.notes.length ? context.row.notes.join('；') : '';
@@ -23570,7 +23349,8 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       input.dataset.columnKey = column.key;
       input.value = extractWaterRowCellValue(latestRecord, column.unit);
-      input.placeholder = '留空表示清除此欄位紀錄';
+      input.required=Boolean(latestRecord);
+      input.placeholder=(input.required?'必填':'選填')+(normalizeInspectionUnit(column.unit)==='%'?'・0–100':'・0 以上');
       item.appendChild(input);
       dom.waterRowEditorColumns.appendChild(item);
     });
@@ -23601,7 +23381,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!dateValue) {
       throw new Error('日期為必填');
     }
-    const shiftValue = SHIFT_OPTIONS.includes(dom.waterRowEditorShift.value) ? dom.waterRowEditorShift.value : SHIFT_OPTIONS[0];
+    const shiftValue = shiftOptionsForEdit(context.row.shift).includes(dom.waterRowEditorShift.value) ? dom.waterRowEditorShift.value : SHIFT_OPTIONS[0];
     const operatorName = String(dom.waterRowEditorOperator.value || '').trim();
     if (!operatorName) {
       throw new Error('巡檢者為必填');
@@ -23747,11 +23527,11 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.recordEditorDosingFields.classList.remove('is-hidden');
       dom.recordEditorInspectionFields.classList.add('is-hidden');
 
-      populateShiftOptions(dom.editDosingShift);
+      populateShiftOptions(dom.editDosingShift, record.shift);
       const machineId = setMachineOptions(dom.editDosingMachine, record.machine_id, '請先建立機台');
       const additiveId = setAdditiveOptions(dom.editDosingAdditive, machineId, record.additive_id, '請先設定添加劑');
       dom.editDosingDate.value = toDateTimeInputValue(record.work_date || record.created_at);
-      dom.editDosingShift.value = SHIFT_OPTIONS.includes(record.shift) ? record.shift : SHIFT_OPTIONS[0];
+      dom.editDosingShift.value = record.shift || SHIFT_OPTIONS[0];
       dom.editDosingOperator.value = record.operator_name || '';
       dom.editDosingPartNumber.value = record.part_number || '';
       dom.editDosingLotNumber.value = record.lot_number || '';
@@ -23777,11 +23557,11 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.recordEditorInspectionFields.classList.remove('is-hidden');
       dom.recordEditorDosingFields.classList.add('is-hidden');
 
-      populateShiftOptions(dom.editInspectionShift);
+      populateShiftOptions(dom.editInspectionShift, record.shift);
       const machineId = setMachineOptions(dom.editInspectionMachine, record.machine_id, '請先建立機台');
       const additiveId = setAdditiveOptions(dom.editInspectionAdditive, machineId, record.additive_id, '請先設定添加劑');
       dom.editInspectionDate.value = toDateTimeInputValue(record.inspection_date || record.created_at);
-      dom.editInspectionShift.value = SHIFT_OPTIONS.includes(record.shift) ? record.shift : SHIFT_OPTIONS[0];
+      dom.editInspectionShift.value = record.shift || SHIFT_OPTIONS[0];
       dom.editInspectionOperator.value = record.operator_name || '';
       dom.editInspectionMachine.value = machineId;
       dom.editInspectionAdditive.value = additiveId;
@@ -24388,9 +24168,9 @@ if (typeof module !== 'undefined' && module.exports) {
       }
 
       const rules = {
-        partRegexList: parseCustomRegexBlock(dom.partRegexList.value),
-        lotRegexList: parseCustomRegexBlock(dom.lotRegexList.value),
-        expirationRegexList: parseCustomRegexBlock(dom.expRegexList.value)
+        partRegexList: [...appState.recognitionRules.partRegexList],
+        lotRegexList: [...appState.recognitionRules.lotRegexList],
+        expirationRegexList: [...appState.recognitionRules.expirationRegexList]
       };
 
       dom.recognizePhotoBtn.disabled = true;
@@ -24721,14 +24501,15 @@ if (typeof module !== 'undefined' && module.exports) {
     if (dom.dashboardFloatingSave) {
       dom.dashboardFloatingSave.addEventListener('click', async function () {
         if (!dashboardEditMode||dom.dashboardFloatingSave.disabled)return;
-        const snapshot=dashboardEditSnapshot, stamp=JSON.stringify([appState.reportTemplates,appState.preferences.machineDisplayOrder]);
+        const snapshot=dashboardEditSnapshot, stamp=JSON.stringify([appState.reportTemplates,appState.preferences.machineDisplayOrder,snapshot.pendingTableCopies]);
+        const copyState=prepareDashboardCopyState(snapshot);if(!copyState){showFlash('複製來源或機台名稱已變更，請取消後重新複製','warn');return;}
         dom.dashboardFloatingSave.disabled=true;dom.dashboardTabPanel.inert=true;
         try{await runWithPreservedScroll(async function(){
-          await persistState({commitDashboard:true,source:'dashboard-table-save'});
-          if(persistLastError||!dashboardEditMode||dashboardEditSnapshot!==snapshot||stamp!==JSON.stringify([appState.reportTemplates,appState.preferences.machineDisplayOrder])){
+          await persistState({commitDashboard:true,dashboardCopyState:copyState,source:'dashboard-table-save'});
+          if(persistLastError||!dashboardEditMode||dashboardEditSnapshot!==snapshot||stamp!==JSON.stringify([appState.reportTemplates,appState.preferences.machineDisplayOrder,snapshot.pendingTableCopies])){
             showFlash('表格設定仍在編輯中；請確認內容後再儲存','warn');return;
           }
-          setDashboardEditMode(false,false);renderAll();showFlash('表格設定已儲存','ok');
+          appState=copyState;setDashboardEditMode(false,false);renderAll();showFlash('表格設定已儲存','ok');
         });}finally{dom.dashboardTabPanel.inert=false;dom.dashboardFloatingSave.disabled=false;}
       });
     }
@@ -24781,6 +24562,7 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
       const action = button.dataset.action;
+      if(action==='copy-current-table'){const plan=currentTableCopyPlan(button.dataset.machineId,button.dataset.copyScope);if(plan)openDashboardMaster('machine',{tableCopy:plan,returnFocus:button});return;}
       if (!action) {
         return;
       }
@@ -24945,7 +24727,7 @@ if (typeof module !== 'undefined' && module.exports) {
           return;
         }
         try {
-          await saveInlineDosingEditRow(id, row);
+          await saveInlineDosingEditRow(id, row, { inlineError:true });
         } catch (error) {
           showFlash(error.message || '加酸紀錄儲存失敗', 'warn', 2800);
         }
@@ -24978,36 +24760,6 @@ if (typeof module !== 'undefined' && module.exports) {
           }
         }
         renderHistoryTables();
-        return;
-      }
-      if (action === 'move-machine-inline-up' || action === 'move-machine-inline-down') {
-        const machineId = String(button.dataset.machineId || '').trim();
-        if (!machineId) {
-          return;
-        }
-        moveMachineInDisplayOrder(machineId, action.endsWith('up') ? 'up' : 'down');
-        return;
-      }
-      if (action === 'apply-machine-template-inline') {
-        const machineId = String(button.dataset.machineId || '').trim();
-        if (!machineId) {
-          return;
-        }
-        const toolbar = button.closest('.excel-block-toolbar');
-        const sourceSelect = toolbar
-          ? toolbar.querySelector('select[data-field="inline-template-source"][data-machine-id="' + machineId + '"]')
-          : null;
-        const sourceValue = sourceSelect instanceof HTMLSelectElement
-          ? String(sourceSelect.value || '').trim()
-          : '';
-        const templateScope = normalizeTemplateScope(
-          String(button.dataset.templateScope || (sourceSelect instanceof HTMLSelectElement ? sourceSelect.dataset.templateScope : '') || '')
-        );
-        if (!sourceValue) {
-          showFlash('請先選擇要套用的模板來源', 'warn', 2400);
-          return;
-        }
-        openDashboardTemplatePreview(machineId,sourceValue,templateScope);
         return;
       }
       if (action === 'add-inline-inspection-column') {
@@ -25063,7 +24815,7 @@ if (typeof module !== 'undefined' && module.exports) {
           addDosingColumnInline(machineId, columnId, '');
           return;
         }
-        promptAndAddDosingColumn(machineId);
+        addDosingColumnInline(machineId,'custom_blank','新欄位');
         return;
       }
       if (action === 'remove-inline-dosing-column') {
@@ -25207,97 +24959,6 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.historyInspectionBody.addEventListener('click', handleDashboardRecordAction);
     }
 
-    function bindDashboardMachineBlockDnD(container) {
-      if (!container) {
-        return;
-      }
-      let dragMachineId = '';
-      function clearDragOver() {
-        Array.from(container.querySelectorAll('.excel-block.is-drag-over')).forEach(function (el) {
-          el.classList.remove('is-drag-over');
-        });
-      }
-      container.addEventListener('dragstart', function (event) {
-        if (!dashboardEditMode) {
-          return;
-        }
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        if (target.closest('th[data-inspection-col-key], th[data-dosing-col-key]')) {
-          return;
-        }
-        const block = target.closest('.excel-block[data-machine-id]');
-        if (!(block instanceof HTMLElement)) {
-          return;
-        }
-        dragMachineId = String(block.dataset.machineId || '').trim();
-        if (!dragMachineId) {
-          return;
-        }
-        if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData('text/plain', dragMachineId);
-        }
-      });
-      container.addEventListener('dragover', function (event) {
-        if (!dashboardEditMode || !dragMachineId) {
-          return;
-        }
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        if (target.closest('th[data-inspection-col-key], th[data-dosing-col-key]')) {
-          return;
-        }
-        const block = target.closest('.excel-block[data-machine-id]');
-        if (!(block instanceof HTMLElement)) {
-          return;
-        }
-        event.preventDefault();
-        clearDragOver();
-        block.classList.add('is-drag-over');
-      });
-      container.addEventListener('drop', function (event) {
-        if (!dashboardEditMode || !dragMachineId) {
-          return;
-        }
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        if (target.closest('th[data-inspection-col-key], th[data-dosing-col-key]')) {
-          return;
-        }
-        const block = target.closest('.excel-block[data-machine-id]');
-        if (!(block instanceof HTMLElement)) {
-          return;
-        }
-        event.preventDefault();
-        const targetMachineId = String(block.dataset.machineId || '').trim();
-        clearDragOver();
-        const order = getMachineDisplayOrderIds().slice();
-        const fromIdx = order.indexOf(dragMachineId);
-        const toIdx = order.indexOf(targetMachineId);
-        if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
-          order.splice(fromIdx, 1);
-          order.splice(toIdx, 0, dragMachineId);
-          appState.preferences.machineDisplayOrder = order;
-          persistState();
-          renderAll();
-        }
-        dragMachineId = '';
-      });
-      container.addEventListener('dragend', function () {
-        dragMachineId = '';
-        clearDragOver();
-      });
-    }
-    bindDashboardMachineBlockDnD(dom.historyInspectionReportSections);
-    bindDashboardMachineBlockDnD(dom.historyDosingReportSections);
-
     if (dom.historyDosingReportSections) {
       dom.historyDosingReportSections.addEventListener('click', handleDashboardRecordAction);
       dom.historyDosingReportSections.addEventListener('change', function (event) {
@@ -25306,22 +24967,7 @@ if (typeof module !== 'undefined' && module.exports) {
           return;
         }
         const quickForm = target.closest('form[data-form-type="dosing-quick"]');
-        if (quickForm instanceof HTMLFormElement && target.classList.contains('is-field-error')) {
-          target.classList.remove('is-field-error');
-          const parent = target.closest('label') || target.parentElement;
-          if (parent instanceof HTMLElement) {
-            const tip = parent.querySelector('.field-error-text');
-            if (tip) {
-              tip.remove();
-            }
-          }
-          const hasError = quickForm.querySelector('.is-field-error');
-          const summary = quickForm.querySelector('[data-role="quick-dosing-errors"]');
-          if (!hasError && summary instanceof HTMLElement) {
-            summary.textContent = '';
-            summary.classList.add('is-hidden');
-          }
-        }
+        if (quickForm instanceof HTMLFormElement && target.classList.contains('is-field-error')) refreshRecordFieldError(target);
         if (target instanceof HTMLInputElement && target.dataset.action === 'inline-dosing-title') {
           const machineId = String(target.dataset.machineId || '').trim();
           if (machineId) {
@@ -25331,6 +24977,15 @@ if (typeof module !== 'undefined' && module.exports) {
             renderHistoryTables();
           }
           return;
+        }
+        if(target instanceof HTMLSelectElement&&target.dataset.action==='inline-dosing-col-source'){
+          const machineId=target.dataset.machineId,oldId=target.dataset.columnId,nextId=target.value;
+          if(!nextId||!isCustomDosingColumnId(oldId)||!getAddableDosingColumnOptions(machineId).some(x=>x.id===nextId&&x.id!=='custom_blank'))return;
+          mutateMachineTemplate(machineId,draft=>{
+            draft.dosingColumns=draft.dosingColumns.map(id=>id===oldId?nextId:id);
+            const labels=sanitizeDosingColumnLabels(draft.dosingColumnLabels||{});const old=labels[oldId];delete labels[oldId];
+            labels[nextId]=old&&old!=='新欄位'?old:(DOSING_REPORT_COLUMN_LABELS[nextId]||nextId);draft.dosingColumnLabels=labels;
+          },true);renderAll();focusNewReportColumn('dosing',machineId,nextId);return;
         }
         if (target instanceof HTMLInputElement && target.dataset.action === 'inline-dosing-col-label') {
           const machineId = String(target.dataset.machineId || '').trim();
@@ -25755,11 +25410,14 @@ if (typeof module !== 'undefined' && module.exports) {
         showFlash('機台名稱為必填', 'warn', 2600);
         return;
       }
-      const templateSourceValue = dom.machineTemplateSource
-        ? String(dom.machineTemplateSource.value || '').trim()
-        : '';
-
       const editId = dom.machineEditId.value;
+      if((!editId||dashboardEditSnapshot?.pendingTableCopies.some(q=>q.name.toLocaleLowerCase()===name.toLocaleLowerCase()))&&copyNameExists(name,editId)){showFlash('機台名稱已存在，請使用新名稱','warn');return;}
+      const copy=dashboardMasterLease?.tableCopy;
+      if(copy){
+        if(!dashboardEditSnapshot||JSON.stringify(currentTableCopyPlan(copy.source,copy.scope))!==JSON.stringify(copy)){showFlash('來源表格或添加劑已變更，請重新複製','warn');return;}
+        dashboardEditSnapshot.pendingTableCopies.push({...copy,id:generateId('machine'),name});updateDashboardFloatingBarState();
+        closeDashboardMaster();showFlash('已準備複製至 '+name+'；儲存表格變更後建立機台，取消則不建立','ok');return;
+      }
       let targetMachineId = '';
       if (editId) {
         const machine = findMachine(editId);
@@ -25784,7 +25442,6 @@ if (typeof module !== 'undefined' && module.exports) {
       persistState();
       if(dashboardMasterLease?.kind==='machine')closeDashboardMaster();
       resetMachineForm();renderAll();showFlash('機台設定已儲存','ok');
-      if(targetMachineId&&templateSourceValue)openDashboardTemplatePreview(targetMachineId,templateSourceValue,'both');
     });
 
     dom.machineCancelEdit.addEventListener('click', resetMachineForm);
@@ -25807,7 +25464,6 @@ if (typeof module !== 'undefined' && module.exports) {
         }
         dom.machineEditId.value = machine.id;
         dom.machineName.value = machine.name;
-        renderMachineTemplateSourceOptions('', machine.id);
       }
 
       if (action === 'delete-machine') {
@@ -25841,115 +25497,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     });
 
-    if (dom.machineOrderList) {
-      let dragMachineId = '';
-      function clearMachineOrderDragState() {
-        Array.from(dom.machineOrderList.querySelectorAll('.machine-order-item.is-drag-over')).forEach(function (el) {
-          el.classList.remove('is-drag-over');
-        });
-      }
-      dom.machineOrderList.addEventListener('click', function (event) {
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        const button = target.closest('button[data-action][data-id]');
-        if (!button) {
-          return;
-        }
-        const machineId = String(button.dataset.id || '').trim();
-        if (!machineId) {
-          return;
-        }
-        const order = getMachineDisplayOrderIds().slice();
-        const index = order.indexOf(machineId);
-        if (index < 0) {
-          return;
-        }
-        const action = button.dataset.action;
-        if (action === 'move-machine-order-up' && index > 0) {
-          const temp = order[index - 1];
-          order[index - 1] = order[index];
-          order[index] = temp;
-        } else if (action === 'move-machine-order-down' && index < order.length - 1) {
-          const temp = order[index + 1];
-          order[index + 1] = order[index];
-          order[index] = temp;
-        } else {
-          return;
-        }
-        appState.preferences.machineDisplayOrder = order;
-        persistState();
-        renderAll();
-      });
-      dom.machineOrderList.addEventListener('dragstart', function (event) {
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        const row = target.closest('.machine-order-item[data-machine-id]');
-        if (!(row instanceof HTMLElement)) {
-          return;
-        }
-        dragMachineId = String(row.dataset.machineId || '').trim();
-        if (!dragMachineId) {
-          return;
-        }
-        if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = 'move';
-          event.dataTransfer.setData('text/plain', dragMachineId);
-        }
-      });
-      dom.machineOrderList.addEventListener('dragover', function (event) {
-        if (!dragMachineId) {
-          return;
-        }
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        const row = target.closest('.machine-order-item[data-machine-id]');
-        if (!(row instanceof HTMLElement)) {
-          return;
-        }
-        event.preventDefault();
-        clearMachineOrderDragState();
-        row.classList.add('is-drag-over');
-      });
-      dom.machineOrderList.addEventListener('drop', function (event) {
-        if (!dragMachineId) {
-          return;
-        }
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-          return;
-        }
-        const row = target.closest('.machine-order-item[data-machine-id]');
-        if (!(row instanceof HTMLElement)) {
-          return;
-        }
-        event.preventDefault();
-        const targetMachineId = String(row.dataset.machineId || '').trim();
-        const order = getMachineDisplayOrderIds().slice();
-        const fromIdx = order.indexOf(dragMachineId);
-        const toIdx = order.indexOf(targetMachineId);
-        clearMachineOrderDragState();
-        if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) {
-          dragMachineId = '';
-          return;
-        }
-        order.splice(fromIdx, 1);
-        order.splice(toIdx, 0, dragMachineId);
-        appState.preferences.machineDisplayOrder = order;
-        persistState();
-        dragMachineId = '';
-        renderAll();
-      });
-      dom.machineOrderList.addEventListener('dragend', function () {
-        dragMachineId = '';
-        clearMachineOrderDragState();
-      });
-    }
+    bindMachineOrderHandles(dom.machineList);
 
     dom.additiveForm.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -26462,47 +26010,31 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
 
-    dom.saveRulesBtn.addEventListener('click', function () {
-      appState.recognitionRules = {
-        partRegexList: parseCustomRegexBlock(dom.partRegexList.value),
-        lotRegexList: parseCustomRegexBlock(dom.lotRegexList.value),
-        expirationRegexList: parseCustomRegexBlock(dom.expRegexList.value)
-      };
-      persistState();
-      setBackupMessage('辨識規則已儲存');
-    });
-
     dom.exportXlsxBtn.addEventListener('click', function () {
       if(!backupCurrentSettingsReady())return;
-      const format=dom.reportExportFormat.value;
-      if(!['report','full','csv'].includes(format)){setBackupMessage('請選擇有效報表格式');return;}
       try {
-        if(format==='csv'){
-          exportToCsv();markSuccessfulBackup('CSV：'+todayIsoDate());
-          setBackupMessage('已匯出 ZIP（內含 4 份 CSV 報表）');return;
-        }
-        const result=exportToXlsx(format);
+        const result=exportToXlsx('report');
         if(result&&result.fallback){setBackupMessage('XLSX 引擎未載入，已自動改匯出 Excel 相容 .xls');return;}
-        const full=format==='full',filename=(full?'additive_backup_full_':'additive_report_')+todayIsoDate()+'.xlsx';
-        markSuccessfulBackup((full?'XLSX 完整備份：':'XLSX 報表：')+filename);
-        setBackupMessage(full?'已匯出完整備份 XLSX（含原始資料）':'已匯出現場報表 XLSX');
+        const filename='additive_report_'+todayIsoDate()+'.xlsx';
+        markSuccessfulBackup('XLSX 報表：'+filename);
+        setBackupMessage('已匯出 Excel 報表');
       }catch(error){setBackupMessage('報表匯出失敗：'+(error.message||'未知錯誤'));}
     });
 
     dom.exportJsonBtn.addEventListener('click', async function () {
       if(!backupCurrentSettingsReady()||dom.exportJsonBtn.disabled)return;
-      const scope=dom.backupExportScope.value;
-      if(!['all','today','7days'].includes(scope)){setBackupMessage('請選擇有效備份範圍');return;}
       dom.exportJsonBtn.disabled=true;
       try{
-        const result=await exportToJsonBackup(scope);
-        const label=scope==='all'?'全部':scope==='today'?'今日':'近7天';
-        markSuccessfulBackup('JSON '+label+'：'+result.filename);
-        setBackupMessage(scope==='all'?'已匯出 JSON（全部，含圖片）':'已匯出'+(scope==='today'?'今日':'近 7 天')+'新增/修改 JSON（加酸 '+result.dosingCount+'、巡檢 '+result.inspectionCount+'）');
+        const result=await exportToJsonBackup('all');
+        markSuccessfulBackup('JSON 全部：'+result.filename);
+        setBackupMessage('已備份全部資料（含圖片）');
       }catch(error){setBackupMessage('JSON 備份失敗：'+(error.message||'未知錯誤'));}
       finally{dom.exportJsonBtn.disabled=false;}
     });
 
+    dom.importBackupBtn.addEventListener('click', function () {
+      if(backupCurrentSettingsReady())dom.importJsonFile.click();
+    });
     dom.importJsonFile.addEventListener('change', async function () {
       const file = dom.importJsonFile.files && dom.importJsonFile.files[0];
       if(!backupCurrentSettingsReady()){dom.importJsonFile.value='';return;}
@@ -26517,42 +26049,21 @@ if (typeof module !== 'undefined' && module.exports) {
         const importedState = payload.importedState;
         const imageList = payload.images;
 
-        const mode = String(dom.importMode.value || 'merge').trim();
-        if (mode === 'replace') {
-          const ok = window.confirm('將覆蓋目前所有資料，確定繼續？');
-          if (!ok) {
-            dom.importJsonFile.value = '';
-            return;
-          }
-          const ok2 = window.confirm('請再次確認覆蓋匯入。');
-          if (!ok2) {
-            dom.importJsonFile.value = '';
-            return;
-          }
-          appState = importedState;
-          if (imageList.length > 0) {
-            await imageStore.importImages(imageList);
-          }
-          await persistState({ source: 'json-import-replace' });
-          renderAll();
-          setBackupMessage('JSON 覆蓋匯入完成');
-        } else {
-          const preview = mergeStateWithReport(appState, importedState);
-          const imageReport = buildImageMergePreview(imageList);
-          const ok = window.confirm(formatMergeReportText(preview.report, imageReport, '合併匯入'));
-          if (!ok) {
-            dom.importJsonFile.value = '';
-            return;
-          }
-          appState = preview.mergedState;
-          let imageImportResult = { added: 0, skipped: 0 };
-          if (imageList.length > 0) {
-            imageImportResult = await imageStore.importImages(imageList);
-          }
-          await persistState({ source: 'json-import-merge' });
-          renderAll();
-          setBackupMessage(buildMergeResultMessage(preview.report, imageImportResult));
+        const preview = mergeStateWithReport(appState, importedState);
+        const imageReport = buildImageMergePreview(imageList);
+        const ok = window.confirm(formatMergeReportText(preview.report, imageReport, '合併匯入'));
+        if (!ok) {
+          dom.importJsonFile.value = '';
+          return;
         }
+        appState = preview.mergedState;
+        let imageImportResult = { added: 0, skipped: 0 };
+        if (imageList.length > 0) {
+          imageImportResult = await imageStore.importImages(imageList);
+        }
+        await persistState({ source: 'json-import-merge' });
+        renderAll();
+        setBackupMessage(buildMergeResultMessage(preview.report, imageImportResult));
 
         safeLocalStorageRemove(LS_DRAFT_ENTRY_KEY);
       } catch (error) {
@@ -26600,8 +26111,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
     dom.dosingOperator.value = appState.preferences.lastOperatorName || '';
     dom.inspectionOperator.value = appState.preferences.lastOperatorName || '';
-    dom.dosingShift.value = appState.preferences.lastShift || SHIFT_OPTIONS[0];
-    dom.inspectionShift.value = appState.preferences.lastShift || SHIFT_OPTIONS[0];
+    dom.dosingShift.value = SHIFT_OPTIONS.includes(appState.preferences.lastShift) ? appState.preferences.lastShift : SHIFT_OPTIONS[0];
+    dom.inspectionShift.value = SHIFT_OPTIONS.includes(appState.preferences.lastShift) ? appState.preferences.lastShift : SHIFT_OPTIONS[0];
 
     dom.keepOperator.checked = Boolean(appState.preferences.keepOperatorOnContinue);
     dom.keepShift.checked = Boolean(appState.preferences.keepShiftOnContinue);

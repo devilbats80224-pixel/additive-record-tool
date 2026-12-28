@@ -24,7 +24,7 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
-      - name: Actual old live RED and fixed durable snapshot
+      - name: Actual old live RED and current durable draft persistence
         run: node checks/draft-persistence-browser.cjs
       - name: Actual one-page Dashboard desktop/mobile workflow
         env:
@@ -33,7 +33,7 @@ jobs:
         run: |
           set -o pipefail
           node checks/dashboard-single-page-browser.cjs 2>&1 | tee "$RUNNER_TEMP/additive-dashboard.log" || {
-            printf '### Failed: current one-page Dashboard\nExpected: exact master add, template preview, draft/save/cancel, sticky view and independent filter/scroll.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
+            printf '### Failed: current one-page Dashboard\nExpected: exact master add, direct header edit, shared order and draft/save/cancel, sticky view and independent filter/scroll.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -47,9 +47,13 @@ jobs:
         run: |
           set -o pipefail
           node checks/compact-backup-browser.cjs 2>&1 | tee "$RUNNER_TEMP/additive-compact-backup.log" || {
-            printf '### Failed: compact export and backup workflow\nExpected: actual XLSX/CSV/JSON file content, scope/images, merge/replace confirmation and mobile geometry.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
+            printf '### Failed: compact export and backup workflow\nExpected: actual XLSX and complete JSON file content, images and merge dedupe/confirmation and mobile geometry.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
+      - name: Actual record validation and preserved label detection
+        run: node checks/record-validation-browser.cjs
+      - name: Actual current table copy stays in the chosen view
+        run: node checks/copy-current-browser.cjs
       - name: Current public guide modal marker regression (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template

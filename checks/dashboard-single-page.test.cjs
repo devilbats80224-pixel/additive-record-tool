@@ -7,15 +7,14 @@ test('one work page has one edit entry and current machine master actions',()=>{
  assert.doesNotMatch(html,/data-action="(?:save|cancel)-machine-template-inline"/u,'duplicate per-table controls');
  assert.match(html,/data-action="add-dashboard-machine"/u);assert.match(html,/button\('add-dashboard-additive'/u);
 });
-test('template source categories and explicit chemical mappings are not guessed',()=>{
- assert.match(html,/<optgroup label="內建模板"/u);assert.match(html,/<optgroup label="複製既有機台表設定"/u);
- assert.match(html,/function openDashboardTemplatePreview\(/u);assert.match(html,/data-template-additive-key/u);
- assert.match(html,/不複製.*紀錄/u);assert.match(html,/__new_dashboard_additive__/u);
+test('table template controls absent while existing configuration and photo OCR retained',()=>{
+ assert.doesNotMatch(html,/id="(?:machine-template-source|dashboard-template-dialog)"|data-action="apply-machine-template-inline"/u);
+ assert.match(html,/function sanitizeReportTemplateEntry\(/u);assert.match(html,/inspection_mapping_explicit:true/u);assert.match(html,/__new_dashboard_additive__/u);
+ assert.match(html,/class="machine-reorder-handle"/u);assert.match(html,/add-inline-inspection-column/u);assert.match(html,/add-inline-dosing-column/u);
 });
-
 test('only contextual management and explicitly chosen photo template expand',()=>{assert.match(html,/button\('manage-dashboard-machine'/u);assert.doesNotMatch(html,/button\('edit-dashboard-additive'/u);assert.match(html,/id="dashboard-roi-controls" class="roi-grid is-hidden"/u);assert.match(html,/function openDashboardRoi\(/u);assert.match(html,/function setDashboardRoiControls\(/u);assert.match(html,/position: sticky;[\s\S]*?dashboard-work-actions/u);});
-test('export/backup/import use one clear action per purpose, preserve all options',()=>{
- assert.match(html,/id="report-export-format"/u);assert.match(html,/id="backup-export-scope"/u);
+test('export/backup/import use three direct actions without dropdowns',()=>{
+ assert.doesNotMatch(html,/id="(?:report-export-format|backup-export-scope|import-mode)"/u);assert.match(html,/id="export-xlsx-btn"[^>]*>匯出 Excel 報表/u);assert.match(html,/id="export-json-btn"[^>]*>備份全部資料/u);assert.match(html,/id="import-backup-btn"[^>]*>匯入備份/u);assert.match(html,/exportToXlsx\('report'\)/u);assert.match(html,/exportToJsonBackup\('all'\)/u);
  assert.doesNotMatch(html,/id="(?:export-xlsx-full-btn|export-csv-btn|export-json-today-btn|export-json-7days-btn|export-json-all-btn)"/u);
  assert.doesNotMatch(html,/id="(?:backup-data-management|data-management-action|open-data-management-btn)"/u);assert.match(html,/id="reset-local-workspace-btn"/u);assert.match(html,/id="local-reset-dialog"/u);
 });
@@ -43,4 +42,12 @@ test('bundled SheetJS CFB creates a valid ZIP with exact UTF-8 CSV bytes and nam
  const zip=Buffer.from(build(c.XLSX,entries));
  const parsed=JSON.parse(execFileSync('python3',['-c','import zipfile,io,sys,json,hashlib;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None;print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))'],{input:zip,encoding:'utf8'}));
  assert.deepEqual(parsed,Object.fromEntries(entries.map(e=>[e.filename,require("node:crypto").createHash("sha256").update(e.csv).digest("hex")])));
+});
+
+test('draft persistence uses the actual captured snapshot, never a boolean',()=>{
+ const old='const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts.commitDashboard;';
+ const current=html.match(/const pending=dashboardEditMode&&dashboardEditSnapshot&&!opts\.commitDashboard\?dashboardEditSnapshot:null;/u)?.[0];assert(current);
+ const snap={reportTemplates:{m:{inspection_columns:[1]}},machineDisplayOrder:['m']};
+ const evaluate=code=>new Function('dashboardEditMode','dashboardEditSnapshot','opts',code+'return pending;')(true,snap,{});
+ assert.equal(evaluate(old),true);assert.strictEqual(evaluate(current),snap);assert.deepEqual(evaluate(current).reportTemplates,snap.reportTemplates);
 });
