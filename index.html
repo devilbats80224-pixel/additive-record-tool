@@ -594,8 +594,8 @@ th {
 .backup-action-row > label { min-width:0; }
 .backup-action-row select { width:100%; min-width:0; max-width:100%; }
 .backup-action-row .file-picker,.backup-action-row button { white-space:nowrap; min-height:36px; align-self:end; }
-.backup-data-management { margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
-.backup-data-management > summary { cursor:pointer; font-weight:700; }
+.backup-reset-line { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
+.backup-reset-line button { color:var(--danger); border-color:#dbb4b4; background:#fff; }
 .import-row {
   margin-top: 10px;
   display: grid;
@@ -2359,21 +2359,9 @@ textarea.is-field-error {
               </div>
             </div>
             <p class="hint">報表不受 Dashboard 篩選限制。覆蓋匯入會要求兩次確認。</p>
-            <details id="backup-data-management" class="backup-data-management">
-              <summary>資料管理（本機）</summary>
-              <p class="hint">本機儲存狀態與最近備份顯示在頁首。僅管理此瀏覽器，不會同步其他裝置或寫回共用主資料。</p>
-              <div class="backup-action-row">
-                <label>進階操作
-                  <select id="data-management-action">
-                    <option value="">請選擇</option>
-                    <option value="embedded-merge">載入內嵌基準資料（合併）</option>
-                    <option value="embedded-reset">重置為內嵌基準資料（覆蓋）</option>
-                    <option value="embedded-clear-load">清除本機資料後載入（手機）</option>
-                  </select>
-                </label>
-                <button id="open-data-management-btn" type="button" class="secondary">執行</button>
-              </div>
-            </details>
+            <div class="backup-reset-line">
+              <button id="reset-local-workspace-btn" type="button" class="secondary">重置本機資料</button>
+            </div>
             <p id="backup-message" class="hint"></p>
           </article>
 
@@ -2669,6 +2657,18 @@ textarea.is-field-error {
       </main>
     </div>
 
+    <dialog id="local-reset-dialog" class="dashboard-work-dialog" aria-labelledby="local-reset-title">
+      <h2 id="local-reset-title">重置本機資料</h2>
+      <p class="hint" id="local-reset-explanation"></p>
+      <p>此操作無法復原。請先使用「備份資料」儲存完整 JSON（含圖片）。不會影響其他裝置，也不會寫回共用主資料。</p>
+      <form id="local-reset-form">
+        <label>確認請輸入「重置」<input id="local-reset-phrase" type="text" autocomplete="off" /></label>
+        <div class="form-actions">
+          <button id="local-reset-confirm" type="submit" class="danger" disabled>確定重置</button>
+          <button id="local-reset-cancel" type="button" class="secondary">取消</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="dashboard-machine-dialog" class="dashboard-work-dialog" aria-labelledby="dashboard-machine-dialog-title">
       <div class="modal-head"><h3 id="dashboard-machine-dialog-title">機台管理</h3><button type="button" class="secondary" id="dashboard-machine-dialog-close">關閉</button></div>
       <div id="dashboard-machine-dialog-body"></div>
@@ -14487,8 +14487,7 @@ if (typeof module !== 'undefined' && module.exports) {
     reportExportFormat: document.getElementById('report-export-format'),
     exportJsonBtn: document.getElementById('export-json-btn'),
     backupExportScope: document.getElementById('backup-export-scope'),
-    openDataManagementBtn: document.getElementById('open-data-management-btn'),
-    dataManagementAction: document.getElementById('data-management-action'),
+    resetLocalWorkspaceBtn: document.getElementById('reset-local-workspace-btn'),
     importJsonFile: document.getElementById('import-json-file'),
     importMode: document.getElementById('import-mode'),
     backupMessage: document.getElementById('backup-message'),
@@ -15075,11 +15074,10 @@ if (typeof module !== 'undefined' && module.exports) {
 
   async function resetToEmbeddedStateMobile(options) {
     const opts = options && typeof options === 'object' ? options : {};
-    if (!EMBEDDED_INITIAL_BACKUP || !EMBEDDED_INITIAL_BACKUP.state) {
-      throw new Error('找不到內嵌基準資料');
-    }
-    const embeddedState = ensureImportedIdentifiers(sanitizeState(EMBEDDED_INITIAL_BACKUP.state));
-    const embeddedImages = Array.isArray(EMBEDDED_INITIAL_BACKUP.images) ? EMBEDDED_INITIAL_BACKUP.images : [];
+    const hasBaseline=Boolean(EMBEDDED_INITIAL_BACKUP?.state);
+    if(!hasBaseline&&opts.allowInitial!==true)throw new Error('找不到內嵌基準資料');
+    const embeddedState=ensureImportedIdentifiers(sanitizeState(hasBaseline?EMBEDDED_INITIAL_BACKUP.state:createInitialState()));
+    const embeddedImages=hasBaseline&&Array.isArray(EMBEDDED_INITIAL_BACKUP.images)?EMBEDDED_INITIAL_BACKUP.images:[];
     const source = String(opts.source || 'embedded-reset-mobile');
     const clearAll = Boolean(opts.clearAll);
 
@@ -15097,8 +15095,15 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     await persistState({ source: source });
     saveLegacyLocalState(appState);
+    if(opts.allowInitial===true){
+      dashboardViewStates.clear();dashboardMachineFilterSet=new Set();dashboardAdditiveFilterSet=new Set();
+      dom.historyKeyword.value='';if(dom.historyShift)dom.historyShift.value='';
+      setDashboardMainView(normalizeDashboardMainView(appState.preferences.dashboardMainView),false);
+      setDashboardQuickRange('7',false);
+    }
     renderAll();
-    setBackupMessage(clearAll ? '已清除本機資料並載入內嵌基準資料' : '已重置為內嵌基準資料');
+    if(persistLastError){setBackupMessage('本機重置尚未確認寫入；請檢查本機儲存狀態。');return;}
+    setBackupMessage(opts.allowInitial===true?(hasBaseline?'已重置本機資料並載入內嵌基準':'已重置本機資料，回到空白初始狀態'):(clearAll ? '已清除本機資料並載入內嵌基準資料' : '已重置為內嵌基準資料'));
   }
 
   async function handleMobileEmbeddedReset(action) {
@@ -15127,20 +15132,25 @@ if (typeof module !== 'undefined' && module.exports) {
     setBackupMessage('表格設定尚未儲存，請先儲存或取消，再操作匯出、備份或匯入。');return false;
   }
 
-  async function runDataManagementAction() {
-    if(!backupCurrentSettingsReady())return;
-    const action=dom.dataManagementAction.value;
-    if(!action){setBackupMessage('請先選擇資料管理操作');return;}
-    const button=dom.openDataManagementBtn;if(button.disabled)return;button.disabled=true;
-    try{
-      if(action==='embedded-merge')await applyEmbeddedBaseline('merge');
-      else if(action==='embedded-reset')await applyEmbeddedBaseline('replace');
-      else if(action==='embedded-clear-load'){
-        if(!isMobileViewport()){setBackupMessage('清除後載入是手機版的既有本機功能。');return;}
-        await handleMobileEmbeddedReset('clear-and-load');
-      }else{setBackupMessage('無效的資料管理操作');return;}
-    }catch(error){setBackupMessage('資料管理操作失敗：'+(error.message||'未知錯誤'));}
-    finally{button.disabled=false;dom.dataManagementAction.value='';}
+  function bindLocalWorkspaceReset() {
+    const dialog=document.getElementById('local-reset-dialog'),phrase=document.getElementById('local-reset-phrase'),confirm=document.getElementById('local-reset-confirm'),button=dom.resetLocalWorkspaceBtn;
+    button.addEventListener('click',()=>{
+      if(!backupCurrentSettingsReady()||button.disabled||dialog.open)return;
+      const baseline=Boolean(EMBEDDED_INITIAL_BACKUP?.state);
+      document.getElementById('local-reset-explanation').textContent='會清除本瀏覽器的機台、添加劑、表格設定、所有巡檢／加酸紀錄、照片與本機快取。'+(baseline?'然後載入此工具原有內嵌基準。':'此工具沒有內嵌資料，將回到空白初始狀態，不會建立任何資料。');
+      phrase.value='';confirm.disabled=true;dialog.showModal();phrase.focus();
+    });
+    phrase.addEventListener('input',()=>{confirm.disabled=phrase.value.trim()!=='重置';});
+    document.getElementById('local-reset-cancel').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{phrase.value='';confirm.disabled=true;});
+    document.getElementById('local-reset-form').addEventListener('submit',async event=>{
+      event.preventDefault();if(!dialog.open||button.disabled||phrase.value.trim()!=='重置'||!backupCurrentSettingsReady())return;
+      button.disabled=true;dialog.close();
+      dom.dashboardTabPanel.inert=true;
+      try{await resetToEmbeddedStateMobile({clearAll:true,allowInitial:true,source:'local-workspace-reset'});}
+      catch(error){setBackupMessage('本機重置未完成：'+(error.message||'未知錯誤'));}
+      finally{dom.dashboardTabPanel.inert=false;button.disabled=false;}
+    });
   }
 
   function bindMobileQuickDosingFormActions(form) {
@@ -22229,7 +22239,11 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function isDateWithinRange(value, from, to) {
-    const date = dateOnly(value);
+    // Backup ranges are local calendar dates. Stored updated_at/created_at
+    // are UTC ISO timestamps; splitting at T misclassifies local midnight.
+    const text=String(value||'').trim();
+    const instant=/T/u.test(text)?new Date(text):null;
+    const date=instant&&Number.isFinite(instant.getTime())?localDateInputValue(instant):dateOnly(text);
     if (!date) {
       return false;
     }
@@ -26533,7 +26547,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     });
 
-    dom.openDataManagementBtn.addEventListener('click',runDataManagementAction);
+    bindLocalWorkspaceReset();
 
     dom.closePreviewBtn.addEventListener('click', closeImagePreview);
     dom.imagePreviewModal.addEventListener('click', function (event) {

@@ -17,5 +17,14 @@ test('only contextual management and explicitly chosen photo template expand',()
 test('export/backup/import use one clear action per purpose, preserve all options',()=>{
  assert.match(html,/id="report-export-format"/u);assert.match(html,/id="backup-export-scope"/u);
  assert.doesNotMatch(html,/id="(?:export-xlsx-full-btn|export-csv-btn|export-json-today-btn|export-json-7days-btn|export-json-all-btn)"/u);
- assert.match(html,/id="backup-data-management"/u);assert.match(html,/id="data-management-action"/u);
+ assert.doesNotMatch(html,/id="(?:backup-data-management|data-management-action|open-data-management-btn)"/u);assert.match(html,/id="reset-local-workspace-btn"/u);assert.match(html,/id="local-reset-dialog"/u);
+});
+test('backup date ranges use the browser local calendar for UTC stored timestamps',()=>{
+ const oldTZ=process.env.TZ;process.env.TZ='Asia/Taipei';try{
+  const extract=name=>{const start=html.indexOf('  function '+name+'('),end=html.indexOf('\n  function ',start+2);assert(start>=0&&end>start);return html.slice(start,end);};
+  const within=new Function(extract('localDateInputValue')+'\n'+extract('dateOnly')+'\n'+extract('isDateWithinRange')+'\nreturn isDateWithinRange;')();
+  assert.equal(within('2026-12-28T20:00:00.000Z','2026-12-29','2026-12-29'),true,'UTC evening is today on Taipei calendar');
+  assert.equal(within('2026-12-28T15:59:59.000Z','2026-12-29','2026-12-29'),false);
+  assert.equal(within('2026-12-29','2026-12-29','2026-12-29'),true);
+ }finally{if(oldTZ===undefined)delete process.env.TZ;else process.env.TZ=oldTZ;}
 });
