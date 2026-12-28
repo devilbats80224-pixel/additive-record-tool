@@ -24,7 +24,7 @@ jobs:
         if: always()
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/handoff-current-guide
-          ADDITIVE_GUIDE_STEPS: '17,19,20,25'
+          ADDITIVE_GUIDE_STEPS: '16,17,19,20,25'
         run: node checks/additive-current-guide-capture.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
