@@ -1,6 +1,6 @@
 {
   "schema": "additive-current-one-page-guide-v2",
-  "sourceSHA": "8f115731836deba83328fd53203d058f0494c04145b2a6b6ff7097a43ca0ee2f",
+  "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
   "noActualRecords": true,
   "sources": [
     {
@@ -36,6 +36,12 @@
       "captureRun": 52400541618,
       "artifactId": 18094257366,
       "artifactDigest": "sha256:4958115084b4ea946a63ad46e3d886913f15d4deb986bf314c7bc11e62a03a71"
+    },
+    {
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826,
+      "artifactDigest": "sha256:be41c3e6c49b6306efdad995d414224ac45edfbc1de9ea173caa307be6cb67bf"
     }
   ],
   "receipts": [
@@ -93,7 +99,7 @@
         "22": 1,
         "23": 1,
         "24": 1,
-        "25": 1,
+        "25": 2,
         "26": 1,
         "27": 1,
         "08": 1,
@@ -473,51 +479,51 @@
     },
     {
       "name": "context-16-desktop.png",
-      "sha256": "9545ba671c9a180ca6820d77045ae00de4534a68528e8d3ef15714d21d797057",
-      "bytes": 167453,
+      "sha256": "b803598bf5febf861bbd0c49b4c2cbbd8a8be94f87cf6932b9413c45eabc7496",
+      "bytes": 155026,
       "dimensions": [
         1280,
         900
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-16-mobile.png",
-      "sha256": "1b199d73ab3c4c784d174703469aac81588c09c8a608f778a0ee6d3ce790e018",
-      "bytes": 89844,
+      "sha256": "83b755dbf2b5e0daeb7441e01e8e25e8f3679f963e29cde42a9100a9f966af71",
+      "bytes": 89796,
       "dimensions": [
         390,
         664
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-17-desktop.png",
-      "sha256": "95c5e7f63312e0594681628eec770f27588b8407f766e89fc8b09648b8bfe4e6",
-      "bytes": 169874,
+      "sha256": "7a53379f26bb92ac9b829a8e09780310322ff5671ebcd7cbb95a385c7596f6f0",
+      "bytes": 164787,
       "dimensions": [
         1280,
         900
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-17-mobile.png",
-      "sha256": "49cb96e4a54e1f0fbfef0d4dc82f8d9552f735358a7bc0149144d89e1bc5bfea",
-      "bytes": 96061,
+      "sha256": "7e4772c5f1ae3072918798570ae5b0056f3731f00b0eee186444da26f9f3bce1",
+      "bytes": 99848,
       "dimensions": [
         390,
         664
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-18-desktop.png",
@@ -545,51 +551,51 @@
     },
     {
       "name": "context-19-desktop.png",
-      "sha256": "3a8de92664cbc5db86f189a3ba480223dc00a81da0ce89b8b3db01162ea2160c",
-      "bytes": 176519,
+      "sha256": "701d2650af4dd9f356c71336ecf37f64a2c55dfa4ec1517e814880e785abe6c5",
+      "bytes": 164734,
       "dimensions": [
         1280,
         900
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-19-mobile.png",
-      "sha256": "a35db7bec6042c061389eb07487993fad6b51dfb4fa249aa649b7f13a34340d7",
-      "bytes": 77648,
+      "sha256": "025ed2fb8c3623b07e1a448cb45eff36dbaa13e8dc553cbf580465975423bfb5",
+      "bytes": 91756,
       "dimensions": [
         390,
         664
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-20-desktop.png",
-      "sha256": "c77796ad7df8b5c68efbd9549b9f139da96e9a8d3de401b8a835cf2f32e89508",
-      "bytes": 156060,
+      "sha256": "264aecf5a26907dc26da84148b1c00dfd284fe2467e0d6b73307c3579abf290b",
+      "bytes": 148058,
       "dimensions": [
         1280,
         900
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-20-mobile.png",
-      "sha256": "2fcbba4b2b41801b95693c5b0514f46dab90d15713acbfc0f2fc3388d548cc8b",
-      "bytes": 63178,
+      "sha256": "1fca1a24510fdd9d25a0c08ccceb70b8312c422c69845239e1f7fc83372ef1a8",
+      "bytes": 72062,
       "dimensions": [
         390,
         664
       ],
-      "sourceSHA": "09b3feea3b25d0e69870439f2d3b87120eee318942d22b06b8eaf5a00bffc8c5",
-      "captureRun": 52395353432,
-      "artifactId": 18091159401
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-21-desktop.png",
@@ -689,27 +695,27 @@
     },
     {
       "name": "context-25-desktop.png",
-      "sha256": "2f48450a2689556bfa35e4c091c53daf1e27566e388b8715bf9b73adf0859f29",
-      "bytes": 176913,
+      "sha256": "b30aa7342ae823e2e1e84858a718e5af99829d445d3efce344ebd425c8e27b32",
+      "bytes": 164897,
       "dimensions": [
         1280,
         900
       ],
-      "sourceSHA": "fcc4a77519feec7fa58bd72eac3ab3b96172b27aa52662714c46a3f7bc7222d2",
-      "captureRun": 52386871509,
-      "artifactId": 18087462908
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-25-mobile.png",
-      "sha256": "a21535d0178bf3703eca54589f32d93f60471a4fd23bad1273a17edc469bc08b",
-      "bytes": 76790,
+      "sha256": "67e0533ea4df3a7e0b0525ea7c20e10ea70440d19c6dfa29d407862f4d188973",
+      "bytes": 92460,
       "dimensions": [
         390,
         664
       ],
-      "sourceSHA": "fcc4a77519feec7fa58bd72eac3ab3b96172b27aa52662714c46a3f7bc7222d2",
-      "captureRun": 52386871509,
-      "artifactId": 18087462908
+      "sourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26",
+      "captureRun": 52407639528,
+      "artifactId": 18095533826
     },
     {
       "name": "context-26-desktop.png",
@@ -760,5 +766,6 @@
       "artifactId": 18091159401
     }
   ],
-  "latestVisualSourceSHA": "c5647237370dc8c03284d890304703a7b91bce8afdfdda40c16643a5c8f1496c"
+  "latestVisualSourceSHA": "c5647237370dc8c03284d890304703a7b91bce8afdfdda40c16643a5c8f1496c",
+  "handoffVisualSourceSHA": "fed80193602b69059de56d36c862e8608de2a59823462f75eded6cf13bd6ab26"
 }
