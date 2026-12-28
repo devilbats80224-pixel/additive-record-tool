@@ -2325,14 +2325,14 @@ textarea.is-field-error {
 
           <article class="card" style="margin-top:10px;">
             <h2>匯出與備份</h2>
-            <p class="hint">此工具為離線單機資料：主資料儲存在 IndexedDB、LocalStorage 僅做輔助快取/恢復。手機與電腦不會自動同步，請用 JSON 匯出/匯入手動合併。GitHub Pages/一般網域只會發佈工具本身，不會同步你的本機資料。</p>
+            <p class="hint">資料只保存在此裝置。使用 JSON 備份及匯入，即可在手機與電腦手動合併。</p>
             <div class="backup-action-list" aria-label="匯出與備份操作">
               <div class="backup-action-row">
                 <label>匯出報表
                   <select id="report-export-format">
                     <option value="report">現場報表 XLSX（預設）</option>
                     <option value="full">完整備份 XLSX（含原始資料）</option>
-                    <option value="csv">分開 CSV（4 份）</option>
+                    <option value="csv">CSV（4份，ZIP壓縮檔）</option>
                   </select>
                 </label>
                 <button id="export-xlsx-btn" type="button">匯出報表</button>
@@ -2358,7 +2358,7 @@ textarea.is-field-error {
                 <input type="file" id="import-json-file" accept="application/json" />
               </div>
             </div>
-            <p class="hint">報表不受 Dashboard 篩選限制。覆蓋匯入會要求兩次確認。</p>
+            <p class="hint">匯出完整報表，不受目前篩選限制。覆蓋匯入會要求兩次確認。</p>
             <div class="backup-reset-line">
               <button id="reset-local-workspace-btn" type="button" class="secondary">重置本機資料</button>
             </div>
@@ -22209,21 +22209,28 @@ if (typeof module !== 'undefined' && module.exports) {
     return { fallback: false };
   }
 
+  function buildCsvZip(xlsx, entries) {
+    if(!xlsx?.CFB?.utils?.cfb_new||!xlsx.CFB.utils.cfb_add||!xlsx.CFB.write)throw new Error('離線 ZIP 引擎未載入');
+    const zip=xlsx.CFB.utils.cfb_new();
+    const encoder=new TextEncoder();
+    entries.forEach(entry=>xlsx.CFB.utils.cfb_add(zip,entry.filename,encoder.encode(entry.csv)));
+    return xlsx.CFB.write(zip,{fileType:'zip',type:'array',compression:true});
+  }
+
   function exportToCsv() {
     const xlsx = getXlsxApi();
-    if (!xlsx) {
-      throw new Error('XLSX 引擎未載入，無法轉出 CSV');
-    }
-    function downloadCsv(filename, rows) {
-      const sheet = createSheet(rows);
-      const csv = xlsx.utils.sheet_to_csv(sheet);
-      createDownload(filename, csv, 'text/csv;charset=utf-8;');
-    }
-    const date = todayIsoDate();
-    downloadCsv('additive_acid_' + date + '.csv', mapDosingRows(appState.dosingRecords));
-    downloadCsv('additive_inspection_' + date + '.csv', mapInspectionRows(appState.inspections));
-    downloadCsv('additive_inspection_report_' + date + '.csv', mapInspectionReportRows(appState.inspections));
-    downloadCsv('additive_summary_' + date + '.csv', buildSummaryRows());
+    if (!xlsx) throw new Error('XLSX 引擎未載入，無法轉出 CSV');
+    const date=todayIsoDate();
+    // The same four CSV filenames and sheet_to_csv byte strings as before.
+    // One archive download works in mobile browsers that restrict a chain
+    // of downloads from a single user gesture, without changing the reports.
+    const entries=[
+      ['additive_acid_'+date+'.csv',mapDosingRows(appState.dosingRecords)],
+      ['additive_inspection_'+date+'.csv',mapInspectionRows(appState.inspections)],
+      ['additive_inspection_report_'+date+'.csv',mapInspectionReportRows(appState.inspections)],
+      ['additive_summary_'+date+'.csv',buildSummaryRows()]
+    ].map(([filename,rows])=>({filename,csv:xlsx.utils.sheet_to_csv(createSheet(rows))}));
+    createDownload('additive_csv_'+date+'.zip',buildCsvZip(xlsx,entries),'application/zip');
   }
 
   function toLocalDateRange(days) {
@@ -26464,7 +26471,7 @@ if (typeof module !== 'undefined' && module.exports) {
       try {
         if(format==='csv'){
           exportToCsv();markSuccessfulBackup('CSV：'+todayIsoDate());
-          setBackupMessage('已匯出 CSV（加酸/巡檢/巡檢報表/Dashboard）');return;
+          setBackupMessage('已匯出 ZIP（內含 4 份 CSV 報表）');return;
         }
         const result=exportToXlsx(format);
         if(result&&result.fallback){setBackupMessage('XLSX 引擎未載入，已自動改匯出 Excel 相容 .xls');return;}

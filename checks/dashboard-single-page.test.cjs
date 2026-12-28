@@ -32,3 +32,15 @@ test('backup date ranges use the browser local calendar for UTC stored timestamp
   assert.equal(within('2026-12-29','2026-12-29','2026-12-29'),true);
  }finally{if(oldTZ===undefined)delete process.env.TZ;else process.env.TZ=oldTZ;}
 });
+
+test('bundled SheetJS CFB creates a valid ZIP with exact UTF-8 CSV bytes and names',()=>{
+ const vm=require('node:vm'),{execFileSync}=require('node:child_process');
+ const vendor=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gu)].map(m=>m[1]).find(x=>x.includes('cfb_new')&&x.includes('xlsx.js'));
+ assert(vendor);const c={console,Uint8Array,ArrayBuffer,TextEncoder,TextDecoder};c.window=c;vm.createContext(c);vm.runInContext(vendor,c);
+ const start=html.indexOf('  function buildCsvZip('),end=html.indexOf('  function exportToCsv(',start);assert(start>=0&&end>start);
+ const build=new Function(html.slice(start,end)+'\nreturn buildCsvZip;')();
+ const entries=['acid','inspection','inspection_report','summary'].map((n,i)=>({filename:'additive_'+n+'_2026-12-29.csv',csv:'測試欄位,值\n原文,'+i+'\n'}));
+ const zip=Buffer.from(build(c.XLSX,entries));
+ const parsed=JSON.parse(execFileSync('python3',['-c','import zipfile,io,sys,json,hashlib;z=zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()));assert z.testzip() is None;print(json.dumps({n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}))'],{input:zip,encoding:'utf8'}));
+ assert.deepEqual(parsed,Object.fromEntries(entries.map(e=>[e.filename,require("node:crypto").createHash("sha256").update(e.csv).digest("hex")])));
+});
