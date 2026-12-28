@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
@@ -23,7 +24,15 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
-      - name: Actual public HUECL2 template and optional control capture (no records)
+      - name: Actual one-page Dashboard desktop/mobile workflow
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/dashboard-single-page-browser.cjs 2>&1 | tee "$RUNNER_TEMP/additive-dashboard.log" || {
+            printf '### Failed: current one-page Dashboard\nExpected: exact master add, template preview, draft/save/cancel, sticky view and independent filter/scroll.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - name: Historical independently reviewed SOP template capture (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
         run: node checks/additive-public-template-capture.cjs
@@ -33,7 +42,7 @@ jobs:
           path: ${{ runner.temp }}/additive-public-template
           if-no-files-found: error
           retention-days: 2
-      - name: Direct full-context synthetic guide proof
+      - name: Historical independent full-context guide proof
         env:
           ADDITIVE_CONTEXT_ONLY: '1'
           ADDITIVE_SYNTHETIC_SOP_DIR: ${{ runner.temp }}/additive-synthetic-sop

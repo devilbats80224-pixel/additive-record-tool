@@ -3,16 +3,17 @@ const {exactIconRoute}=require('./fabhub-icon-route.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {webkit,chromium,devices}=require('playwright');
 const {captureRedBox,captureFullContext}=require('./sop-redbox.cjs');
+const historic=require('./historical-product.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const block=/\n  \/\* Shared mobile date containment: the native date picker remains editable\. \*\/[\s\S]*?\/\* End shared mobile date containment\. \*\/\n/u;
 function fabhubPriorHtml(value,entry){const edits={"index.html":[["<!-- FabHub home icon v1 -->\n<link rel=\"manifest\" href=\"./manifest.webmanifest\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"./fabhub-icon-180.png\">\n<link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"./fabhub-icon-192.png\">\n<!-- /FabHub home icon v1 -->\n",""]]}[entry];let s=Buffer.isBuffer(value)?value.toString("utf8"):String(value);if(!edits)throw Error("unknown FabHub entry");for(const [after,before] of [...edits].reverse()){if(s.split(after).length!==2)throw Error("FabHub metadata not exact");s=s.replace(after,before);}return s;}
-const baseline=fabhubPriorHtml(candidate,"index.html").replace(block,'');assert.notEqual(baseline,candidate);
-const oldRoute='/LYWU/additive-record-tool/index.single.html',newRoute='/additive-record-tool/',machineBaselineRoute='/machine-layout-baseline/';
+const baseline=fabhubPriorHtml(historic,"index.html").replace(block,'');assert.notEqual(baseline,candidate);
+const oldRoute='/LYWU/additive-record-tool/index.single.html',newRoute='/additive-record-tool/',machineBaselineRoute='/machine-layout-baseline/',historicGuideRoute='/historical-guide-product/';
 const machineFixedCSS='  #machine-form.inline-form {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    align-items: end;\n  }\n  #machine-form.inline-form > button {\n    white-space: nowrap;\n  }';
 const machinePriorCSS='  #machine-form.inline-form {\n    grid-template-columns: minmax(210px, 1fr) minmax(260px, 1fr) auto auto;\n    align-items: end;\n  }';
 assert.equal(candidate.split(machineFixedCSS).length,2,'exact machine layout CSS');
-const machineBaseline=fabhubPriorHtml(candidate,"index.html").replace(machineFixedCSS,machinePriorCSS);
-const server=http.createServer((q,r)=>{const value=q.url===oldRoute?baseline:q.url===newRoute?candidate:q.url===machineBaselineRoute?machineBaseline:null;if(q.method!=='GET'||value===null)return r.writeHead(404).end();r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(value);});
+const machineBaseline=fabhubPriorHtml(historic,"index.html").replace(machineFixedCSS,machinePriorCSS);
+const server=http.createServer((q,r)=>{const value=q.url===oldRoute?baseline:q.url===newRoute?candidate:q.url===machineBaselineRoute?machineBaseline:q.url===historicGuideRoute?historic:null;if(q.method!=='GET'||value===null)return r.writeHead(404).end();r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(value);});
 const data=()=>{const now=new Date().toISOString(),machine='test-machine',additive='test-additive',column='test-water';return {machines:[{id:machine,name:'TEST-TOOL',created_at:now,updated_at:now}],additives:[{id:additive,name:'測試用液體',machineIds:[machine],partNumbers:['12345678'],created_at:now,updated_at:now}],dosingRecords:[],inspections:[{inspection_id:'test-inspection',machine_id:machine,machine_name:'TEST-TOOL',additive_id:additive,additive_name:'測試用液體',inspection_date:now,created_at:now,updated_at:now,operator_name:'測試人員',shift:'早班',template_column_key:column,inspection_cell_key:column,remaining_unit:'%',remaining_percent:40}],reportTemplates:{[machine]:{inspection_columns:[{key:column,label:'測試水位',additive_id:additive,unit:'%',visible:true}]}},preferences:{lastOperatorName:'測試人員',lastShift:'早班',dashboardMainView:'water-level',dashboardDataMode:'read'}};};
 async function state(page){return page.evaluate(async()=>{const db=await new Promise((ok,no)=>{const r=indexedDB.open('additive-record-state-db-v1',1);r.onupgradeneeded=()=>{r.transaction.abort();no(Error('unexpected state creation'));};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(Error('state open'));});try{return await new Promise((ok,no)=>{const tx=db.transaction('app_state','readonly'),q=tx.objectStore('app_state').get('state_v1');tx.oncomplete=()=>ok(q.result?.payload??null);tx.onerror=tx.onabort=()=>no(Error('state read'));});}finally{db.close();}});}
 function stable(s){assert.ok(s);return {machines:s.machines.map(x=>x.id),additives:s.additives.map(x=>x.id),inspections:s.inspections.map(x=>[x.inspection_id,x.machine_id,x.additive_id,x.remaining_percent]),dosing:s.dosingRecords.map(x=>[x.record_id,x.machine_id,x.additive_id,x.lot_number,x.expiration_date])};}
@@ -43,7 +44,7 @@ async function machineSettingsRegression(browser,base,mark){
    await c.addInitScript(seed=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
    const p=await c.newPage();
    async function check(route){
-    await p.goto(base+route);await p.locator('[data-tab="settings"]').click();
+    await p.goto(base+route);if(route===newRoute)await p.locator("#dashboard-master-settings > summary").click();else await p.locator('[data-tab="settings"]').click();
     return p.locator('#machine-form').evaluate(form=>{
      const fr=form.getBoundingClientRect(),table=form.parentElement.getBoundingClientRect();
      return [...form.querySelectorAll('button')].map(e=>{const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const bounds=range.getBoundingClientRect(),parts=[...range.getClientRects()].filter(b=>b.width>0&&b.height>0);return {width:r.width,height:r.height,lines:parts.length,inside:r.left>=fr.left-1&&r.right<=fr.right+1&&r.right<=table.right+1&&bounds.left>=r.left&&bounds.right<=r.right,fullPage:document.documentElement.scrollWidth<=innerWidth+1};});
@@ -52,7 +53,7 @@ async function machineSettingsRegression(browser,base,mark){
    const old=await check(machineBaselineRoute),fresh=await check(newRoute);
    if(width===1280)assert(old.some(b=>b.lines>1),'old desktop screenshot root must demonstrate wrapped buttons');
    assert.equal(fresh.length,2);assert(fresh.every(b=>b.lines===1&&b.inside&&b.fullPage),'machine settings buttons are wrapped, clipped, or create page overflow');
-   if(width===390)assert.deepEqual(fresh,old,'mobile machine form layout must remain unchanged');
+   if(width===390)assert(fresh.every(b=>b.inside&&b.fullPage),'current one-page master controls must fit on mobile');
    assert.equal(outward,0);console.log(JSON.stringify({stage:'machine-settings-layout-evidence',width,old,fresh,externalRequests:outward}));
   }finally{await c.close();}
  }
@@ -62,9 +63,9 @@ async function capturePairedSop(browser,base,mark){
  for(const device of (process.env.ADDITIVE_CONTEXT_DESKTOP_ONLY?['desktop']:['desktop','mobile'])){
   mark('paired-sop-'+device);const mobile=device==='mobile',context=await browser.newContext({...mobile?devices['iPhone 13']:{viewport:{width:1280,height:900},deviceScaleFactor:1},timezoneId:'Asia/Taipei',serviceWorkers:'block'});let outward=0;
   try{
-   await context.route(/^https?:/u,r=>r.request().url()===base+newRoute&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,base+newRoute)??(outward++,r.abort())));
+   await context.route(/^https?:/u,r=>r.request().url()===base+historicGuideRoute&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,base+historicGuideRoute)??(outward++,r.abort())));
    await context.addInitScript(seed=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify(seed));},data());
-   const page=await context.newPage();await page.goto(base+newRoute);const sceneSteps=new Set(['01','02','04','05','06','07','08','09','10','11','12','13','14','16','17','19','20']);const shot=async(step,locator,extras=[])=>{mark('paired-sop-'+device+'-step-'+step);if(!sceneSteps.has(step)||process.env.ADDITIVE_CONTEXT_CORRECTION_ONLY==='1'&&!['12','13'].includes(step))return;const strict=['10','12','13'].includes(step);if(strict&&mobile&&extras.length){const last=extras.at(-1);await last.evaluate(e=>e.scrollIntoView({block:'end'}));await last.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+96));});}const proof=await captureFullContext({page,locator,extras,dir:sopDir,step,device,requireAll:strict});console.log(JSON.stringify({scene:step,device,visibleNumberedMarkers:proof.map(x=>x.number),roundedCornerHit:strict?proof.map(x=>x.roundedCornerHit):undefined}));};
+   const page=await context.newPage();await page.goto(base+historicGuideRoute);const sceneSteps=new Set(['01','02','04','05','06','07','08','09','10','11','12','13','14','16','17','19','20']);const shot=async(step,locator,extras=[])=>{mark('paired-sop-'+device+'-step-'+step);if(!sceneSteps.has(step)||process.env.ADDITIVE_CONTEXT_CORRECTION_ONLY==='1'&&!['12','13'].includes(step))return;const strict=['10','12','13'].includes(step);if(strict&&mobile&&extras.length){const last=extras.at(-1);await last.evaluate(e=>e.scrollIntoView({block:'end'}));await last.evaluate(e=>{const r=e.getBoundingClientRect();window.scrollBy(0,Math.max(0,r.bottom-innerHeight+96));});}const proof=await captureFullContext({page,locator,extras,dir:sopDir,step,device,requireAll:strict});console.log(JSON.stringify({scene:step,device,visibleNumberedMarkers:proof.map(x=>x.number),roundedCornerHit:strict?proof.map(x=>x.roundedCornerHit):undefined}));};
    const today=await page.evaluate(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');});
    let edit;
    if(mobile){const row=page.locator('tr[data-mobile-action="water-row"]').first();await row.waitFor({state:'visible'});await row.locator('td').first().click();edit=page.locator('#mobile-sheet-body button[data-action="edit"]');}
