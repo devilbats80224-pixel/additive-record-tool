@@ -18473,10 +18473,23 @@ if (typeof module !== 'undefined' && module.exports) {
       return column;
     }
 
+    function legacyLocatedColumn(record,slot,cell) {
+      const unit=normalizeInspectionUnit(record.remaining_unit),identity=String(record.additive_id||'unknown'),known=Boolean(slot&&cell),label=String(record.inspection_display_name||record.additive_name||'添加劑');
+      const key='legacy_loc_'+identity+'_'+(known?slot+'_'+cell:'unknown')+'_'+unit;
+      if(!columnMap.has(key))columnMap.set(key,sanitizeInspectionTemplateColumn({key,label:known?label:label+'（未指定 Loc）',additive_id:record.additive_id,unit,slot_key:known?slot:'',cell_key:known?cell:'',visible:true},columnMap.size));
+      return columnMap.get(key);
+    }
     function resolveColumn(record) {
       const recordDirectKey = String(record.template_column_key || record.inspection_cell_key || '').trim();
       const recordSlotKey = normalizeText(record.inspection_slot_key || '');
       const hasTemplateHints = Boolean(recordDirectKey || recordSlotKey);
+      if(isHuecl2BathMachineName(findMachine(machineId))){
+        const slot=String(record.inspection_slot_key||''),cell=String(record.inspection_cell_key||'');
+        const known=['BATH1','BATH5'].includes(normalizeText(slot))&&['BTL1','BTL2'].includes(normalizeText(cell));
+        if(!known)return legacyLocatedColumn(record,'','');
+        const existing=columnMap.get(recordDirectKey);
+        if(!existing||existing.additive_id!==record.additive_id||normalizeText(existing.slot_key)!==normalizeText(slot)||normalizeText(existing.cell_key)!==normalizeText(cell)||normalizeInspectionUnit(existing.unit)!==normalizeInspectionUnit(record.remaining_unit))return legacyLocatedColumn(record,slot,cell);
+      }
       const matched = findTemplateColumnByRecord(record);
       if (matched && matched.visible === false) {
         return null;
@@ -19169,7 +19182,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (!additiveMatched) {
           th.classList.add('is-filter-dim');
         }
-        if (dashboardEditMode && isKnownMachine) {
+        if (dashboardEditMode && isKnownMachine && template.inspection_columns.some(c=>c.key===column.key)) {
           th.draggable = true;
           th.dataset.inspectionColKey = column.key;
           th.dataset.machineId = machineId;
