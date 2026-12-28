@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium,webkit,devices}=require('playwright'),{captureFullContext}=require('./sop-redbox.cjs'),{exactIconRoute}=require('./fabhub-icon-route.cjs');
 const candidate=fs.readFileSync(path.join(__dirname,'../index.html')),out=process.env.ADDITIVE_PUBLIC_TEMPLATE_DIR;
+const requested=process.env.ADDITIVE_GUIDE_STEPS?new Set(process.env.ADDITIVE_GUIDE_STEPS.split(",")):null;
 const H=b=>crypto.createHash('sha256').update(b).digest('hex');
 assert(out);fs.mkdirSync(out,{recursive:true});assert.deepEqual(fs.readdirSync(out),[]);
 const machine='HUECL2',material='HSL-A',preset='inspection-preset:huecl2-bath',labels=['Bath1 btl1','Bath1 btl2','Bath5 btl1','Bath5 btl2'];
@@ -18,7 +19,7 @@ let stage='setup',device='';const receipts=[];
    await context.route(/^https?:/u,r=>r.request().url()===origin+'/'&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,origin+'/')??(outward++,r.abort())));
    const p=await context.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await waitState(p,s=>s.machines.length===0);
    const sw=v=>p.locator('#dashboard-edit-floating-bar [data-dashboard-view="'+v+'"]'),flash=()=>p.locator('#global-flash.is-show').waitFor({state:'hidden'}),master=p.locator('#dashboard-master-dialog'),template=p.locator('#dashboard-template-dialog');
-   const shot=async(step,l,extras=[])=>{stage=step;await l.waitFor({state:'visible'});await l.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const proof=await captureFullContext({page:p,locator:l,extras,dir:out,step,device,requireAll:true,omitSingleBadge:true});markerCount[step]=proof.length;console.log(JSON.stringify({step,device,markers:proof.length}));};
+   const shot=async(step,l,extras=[])=>{if(requested&&!requested.has(step))return;stage=step;await l.waitFor({state:'visible'});await l.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const proof=await captureFullContext({page:p,locator:l,extras,dir:out,step,device,requireAll:true,omitSingleBadge:true,verifyMarkerPixels:true});markerCount[step]=proof.length;console.log(JSON.stringify({step,device,markers:proof.length}));};
    assert.equal(await p.locator('[data-tab="settings"]').count(),0);
    const newMachine=p.locator('#dashboard-water-level-view [data-action="add-dashboard-machine"]');await shot('11',newMachine);await newMachine.click();
    const machineName=master.locator('#machine-name'),choose=master.locator('#machine-template-source');await machineName.fill(machine);await choose.selectOption(preset);await shot('12',machineName,[choose]);await master.locator('#machine-form button[type="submit"]').click();
@@ -41,11 +42,11 @@ let stage='setup',device='';const receipts=[];
    await p.locator('#dashboard-roi-settings > summary').click();assert.equal(await p.locator('#roi-additive-select').inputValue(),'');assert.equal(await p.locator('#dashboard-roi-controls').isVisible(),false);await shot('24',p.locator('#roi-additive-select'));await p.locator('#dashboard-roi-settings > summary').click();
    await p.locator('#dashboard-filter-toggle-btn').click();await shot('16',p.locator('#history-keyword'));await shot('17',p.locator('#copy-today-handoff-btn'));
    p.once('dialog',d=>d.accept());await p.locator('#switch-to-write-mode-btn').click();await flash();await shot('25',p.locator('#connect-shared-folder-btn'));await shot('19',p.locator('#open-handoff-import-modal-btn'));await p.locator('#open-handoff-import-modal-btn').click();await shot('20',p.locator('#handoff-import-text'),[p.locator('#parse-handoff-string-btn')]);await p.locator('#close-handoff-import-modal-btn').click();
-   const final=await state(p);assert.equal(final.machines.length,1);assert.equal(final.additives.length,0);assert.equal(final.inspections.length,0);assert.equal(final.dosingRecords.length,0);assert.equal(outward,0);assert.deepEqual(errors,[]);assert.equal(Object.keys(markerCount).length,25);
+   const final=await state(p);assert.equal(final.machines.length,1);assert.equal(final.additives.length,0);assert.equal(final.inspections.length,0);assert.equal(final.dosingRecords.length,0);assert.equal(outward,0);assert.deepEqual(errors,[]);assert.equal(Object.keys(markerCount).length,requested?requested.size:25);
    receipts.push({device,preset,actualPublicTemplate:true,partNumberBlank:true,zeroRecords:true,outward,markerCount});
   }finally{await context.close();await browser.close();}
  }
- const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return{name,sha256:H(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,50);
+ const captures=fs.readdirSync(out).sort().map(name=>{const b=fs.readFileSync(path.join(out,name));return{name,sha256:H(b),bytes:b.length,dimensions:[b.readUInt32BE(16),b.readUInt32BE(20)]};});assert.equal(captures.length,requested?requested.size*2:50);
  fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify({schema:'additive-current-one-page-guide-v1',sourceSHA:H(candidate),actualPublicTemplate:true,noActualRecords:true,receipts,captures},null,2)+'\n');
  console.log(JSON.stringify({stage:'guide-capture-green',devices:receipts.length,captures:captures.length,outward:0,zeroRecords:true}));
 }catch(e){console.log(JSON.stringify({stage,device,error:e.name,detail:String(e.message).split('\n')[0].slice(0,180)}));process.exitCode=1;}finally{server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}})();

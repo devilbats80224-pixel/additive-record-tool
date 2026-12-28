@@ -36,7 +36,7 @@ module.exports={captureRedBox};
 // Entire actual viewport; show meaningful context with numbered markers on
 // currently visible controls. Auxiliary controls outside this viewport never
 // acquire a marker; each primary control must be fully visible.
-async function captureFullContext({page,dir,step,device,locator,extras=[],requireAll=false,omitSingleBadge=false}){
+async function captureFullContext({page,dir,step,device,locator,extras=[],requireAll=false,omitSingleBadge=false,verifyMarkerPixels=false}){
  assert.ok(dir&&/^\d{2}$/u.test(step)&&['desktop','mobile'].includes(device));
  await locator.waitFor({state:'visible'});await locator.scrollIntoViewIfNeeded();
  const targetList=[locator,...extras],elements=await Promise.all(targetList.map(async(l,i)=>i===0||await l.count()===1?await l.elementHandle():null));
@@ -52,11 +52,23 @@ async function captureFullContext({page,dir,step,device,locator,extras=[],requir
     roundedCornerHit=[[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3]].every(own);
     if(!testPoints.every(own))continue;}
    const marker=document.createElement('div');marker.className='synthetic-guide-context-marker';Object.assign(marker.style,{position:'fixed',left:Math.max(0,r.left-2)+'px',top:Math.max(0,r.top-2)+'px',width:Math.min(innerWidth-r.left+2,r.width+4)+'px',height:Math.min(innerHeight-r.top+2,r.height+4)+'px',boxSizing:'border-box',border:'3px solid #dc0000',borderRadius:'5px',zIndex:'2147483647',pointerEvents:'none'});
-   const badge=document.createElement('span');badge.textContent=String(i+1);Object.assign(badge.style,{position:'absolute',top:'-3px',...(useRightBadge?{right:'-3px'}:{left:'-3px'}),background:'#dc0000',color:'#fff',padding:'2px 5px',font:'bold 13px system-ui',borderRadius:'50%',lineHeight:'16px'});if(!omitSingleBadge||els.length!==1)marker.appendChild(badge);document.body.appendChild(marker);
-   result.push({number:i+1,width:r.width,height:r.height,roundedCornerHit});
+   const badge=document.createElement('span');badge.textContent=String(i+1);Object.assign(badge.style,{position:'absolute',top:'-3px',...(useRightBadge?{right:'-3px'}:{left:'-3px'}),background:'#dc0000',color:'#fff',padding:'2px 5px',font:'bold 13px system-ui',borderRadius:'50%',lineHeight:'16px'});if(!omitSingleBadge||els.length!==1)marker.appendChild(badge);(e.closest("dialog[open]")||document.body).appendChild(marker);
+   const box=marker.getBoundingClientRect();result.push({number:i+1,width:r.width,height:r.height,roundedCornerHit,box:{left:box.left,top:box.top,right:box.right,bottom:box.bottom}});
   }return result;
  },{els:elements,requireAll,useRightBadge:['12','13'].includes(step),omitSingleBadge});if(requireAll&&markers.length!==elements.length){await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));assert.fail('required red marker target not fully visible/unobscured: '+step+' '+device+' '+markers.map(m=>m.number).join(','));}assert.ok(markers.some(m=>m.number===1),'primary not completely visible');
- fs.mkdirSync(dir,{recursive:true});try{await page.screenshot({path:path.join(dir,'context-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});}finally{await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));}
+ fs.mkdirSync(dir,{recursive:true});try{
+  const png=await page.screenshot({path:path.join(dir,'context-'+step+'-'+device+'.png'),animations:'disabled',scale:'css'});
+  if(verifyMarkerPixels){const visible=await page.evaluate(async({data,boxes})=>{
+    const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+    const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+    const red=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=c.width||y>=c.height)return false;const i=4*(y*c.width+x);return pixels[i]===220&&pixels[i+1]===0&&pixels[i+2]===0;};
+    return boxes.map(b=>{const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;
+      const edge=(px,py)=>[-1,0,1].some(dx=>[-1,0,1].some(dy=>red(px+dx,py+dy)));
+      return [edge(x,b.top+1),edge(x,b.bottom-2),edge(b.left+1,y),edge(b.right-2,y)].every(Boolean);
+    });
+  },{data:png.toString('base64'),boxes:markers.map(m=>m.box)});
+  assert.ok(visible.every(Boolean),'actual screenshot red marker missing: '+step+' '+device+' '+visible.join(','));}
+ }finally{await page.locator('.synthetic-guide-context-marker').evaluateAll(es=>es.forEach(e=>e.remove()));}
  assert.equal(await page.locator('.synthetic-guide-context-marker').count(),0);return markers;
 }
 module.exports.captureFullContext=captureFullContext;
