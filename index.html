@@ -1346,6 +1346,8 @@ body.mobile-sheet-open .dashboard-edit-floating-bar {
 }
 .dashboard-inline-columns label {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .dashboard-inline-form .form-actions {
   margin: 0;
@@ -15313,7 +15315,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const cellData = row.values[column.key];
       const latestRecord = cellData ? getLatestInspectionRecord(cellData.records) : null;
       const label = document.createElement('label');
-      label.textContent=getInspectionColumnDisplayLabel(column,findMachine(context.machineId));
+      label.textContent=getInspectionColumnUiLabel(column,findMachine(context.machineId),true);
       const input = document.createElement('input');
       input.type = 'number';
       input.min = '0';
@@ -15773,6 +15775,26 @@ if (typeof module !== 'undefined' && module.exports) {
     const positionCode=isHuecl2EciMachineName(machine)?'':getInspectionColumnPositionCode(column);
     const suffix=positionCode&&normalizeText(positionCode)!==normalizeText(label)?('｜'+positionCode):'';
     return label + suffix + ' (' + normalizeInspectionUnit(column.unit) + ')';
+  }
+
+  // Current visible configuration supplies the name; historical synthetic columns keep their original labels.
+  function getInspectionColumnUiLabel(column, machine, showUnassigned) {
+    if (!machine || !column) return getInspectionColumnDisplayLabel(column, machine);
+    const configured = getInspectionTemplateColumnsForMachine(machine.id, true).find(item =>
+      item.key === column.key && item.additive_id === column.additive_id &&
+      normalizeInspectionUnit(item.unit) === normalizeInspectionUnit(column.unit) &&
+      getInspectionColumnPositionCode(item) === getInspectionColumnPositionCode(column)
+    );
+    if (!configured) return getInspectionColumnDisplayLabel(column, machine);
+    const type = String(column.label || '欄位').trim() || '欄位';
+    const additive = getAdditivesByMachine(machine.id).find(item => item.id === configured.additive_id);
+    const name = String(additive?.name || '').trim();
+    const parts = [type];
+    if (name && normalizeText(name) !== normalizeText(type)) parts.push(name);
+    else if (!name && showUnassigned) parts.push('未指定添加劑');
+    const position = isHuecl2EciMachineName(machine) ? '' : getInspectionColumnPositionCode(column);
+    if (position && !parts.some(part => normalizeText(part) === normalizeText(position))) parts.push(position);
+    return parts.join('｜') + ' (' + normalizeInspectionUnit(column.unit) + ')';
   }
 
   function findTemplateColumnByRecord(record) {
@@ -18593,7 +18615,7 @@ if (typeof module !== 'undefined' && module.exports) {
       ? cols.map(function (column) {
         const unit = normalizeInspectionUnit(column.unit);
         const bound=getAdditivesByMachine(machineId).some(item=>item.id===column.additive_id);
-        const label=escapeHtml(getInspectionColumnDisplayLabel(column,findMachine(machineId))+(bound?'':'｜未指定添加劑'));
+        const label=escapeHtml(getInspectionColumnUiLabel(column,findMachine(machineId),true));
         const placeholder = !bound?'未指定添加劑':unit==='%'?'必填・0–100':'必填・0 以上';
         const maxAttr = unit === '%' ? ' max="100"' : '';
         const stepAttr = unit === '%' ? ' step="1"' : ' step="0.1"';
@@ -19221,7 +19243,7 @@ if (typeof module !== 'undefined' && module.exports) {
           editor.appendChild(actions);
           th.appendChild(editor);
         } else {
-          th.textContent=getInspectionColumnDisplayLabel(column,machine);
+          th.textContent=getInspectionColumnUiLabel(column,machine,false);
           th.style.color = pickChemicalColor(column.additive_id || column.key);
         }
         headRow.appendChild(th);
@@ -19377,7 +19399,7 @@ if (typeof module !== 'undefined' && module.exports) {
         miniHeaderTd.colSpan = 2 + matrix.columns.length + (matrix.showRemark ? 1 : 0) + (includeActions ? 1 : 0);
         const miniHeaderLabels = ['日期', '班別', '巡檢者'].concat(
           matrix.columns.map(function (column) {
-            return getInspectionColumnDisplayLabel(column);
+            return getInspectionColumnUiLabel(column,machine,true);
           })
         );
         if (matrix.showRemark) {
