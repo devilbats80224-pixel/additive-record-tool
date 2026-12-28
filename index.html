@@ -12024,7 +12024,7 @@ if (typeof module !== 'undefined' && module.exports) {
         const conflict=state.inspections.some(r=>r.machine_id===machine.id&&(r.template_column_key||r.inspection_cell_key)===c.key&&r.additive_id&&r.additive_id!==expected.id);
         if(conflict)continue;
         if(!c.additive_id){c.additive_id=expected.id;changed=true;}
-        const displayRole=role==='AGNO3'?'AgNo3':role;if(c.label!==displayRole){c.label=displayRole;changed=true;}
+        const displayRole=role==='AGNO3'?c.label:role;if(c.label!==displayRole){c.label=displayRole;changed=true;}
       }
       if(changed)template.inspection_chemical_order=template.inspection_columns.map(c=>c.additive_id).filter(Boolean);
     }
@@ -16083,7 +16083,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     if (isHuecl2EciMachineName(machine)) {
-      return ['ACC','SUP','AgNo3'].map((role,index)=>sanitizeInspectionTemplateColumn({key:role.toLowerCase(),label:role,additive_id:confirmedHuecl2Additive(additives,role)?.id||'',unit:'%',visible:true},index));
+      return ['ACC','SUP','AgNO3'].map((role,index)=>sanitizeInspectionTemplateColumn({key:role.toLowerCase(),label:role,additive_id:confirmedHuecl2Additive(additives,role)?.id||'',unit:'%',visible:true},index));
     }
     if (classifyMachineIdentity(machine).machine_role==='eci') {
       const usedAdditives = new Set();
