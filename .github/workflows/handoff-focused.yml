@@ -1,0 +1,35 @@
+name: Handoff focused current
+on:
+  push:
+    branches: [qa/additive-direct-handoff-20261229]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps webkit chromium
+      - name: Real direct handoff and exact old RED
+        run: node checks/direct-handoff-browser.cjs
+      - name: Current affected guide frames only
+        if: always()
+        env:
+          ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/handoff-current-guide
+          ADDITIVE_GUIDE_STEPS: '17,19,20,25'
+        run: node checks/additive-current-guide-capture.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: handoff-current-guide
+          path: ${{ runner.temp }}/handoff-current-guide
+          if-no-files-found: error
+          retention-days: 2
