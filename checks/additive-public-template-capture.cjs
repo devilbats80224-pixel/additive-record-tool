@@ -1,3 +1,4 @@
+const {exactIconRoute}=require('./fabhub-icon-route.cjs');
 // Actual public built-in template UI; no imported records, no fabricated material/lot/quantity.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium,webkit,devices}=require('playwright');
@@ -17,7 +18,7 @@ const receipts=[];
    const browser=await engine.launch(),mobile=device==='mobile',context=await browser.newContext({...mobile?devices['iPhone 13']:{viewport:{width:1280,height:900},deviceScaleFactor:1},serviceWorkers:'block',timezoneId:'Asia/Taipei'});
    let outward=0;const errors=[];
    try{
-    await context.route(/^https?:/u,r=>r.request().url()===origin+'/'&&r.request().isNavigationRequest()?r.continue():(outward++,r.abort()));
+    await context.route(/^https?:/u,r=>r.request().url()===origin+'/'&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,origin+"/")??(outward++,r.abort())));
     const page=await context.newPage();page.on('pageerror',e=>errors.push(e.name));await page.goto(origin+'/');await page.locator('[data-tab="settings"]').click();
     const input=page.locator('#machine-name'),choose=page.locator('#machine-template-source'),submit=page.locator('#machine-form button[type="submit"]');
     await input.fill(machine);await choose.selectOption(preset);assert.equal(await choose.locator('option:checked').innerText(),'套用內建：HUECL2 Bath ml 表');
