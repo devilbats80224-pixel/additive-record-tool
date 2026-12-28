@@ -26,5 +26,9 @@ test('backup date ranges use the browser local calendar for UTC stored timestamp
   assert.equal(within('2026-12-28T20:00:00.000Z','2026-12-29','2026-12-29'),true,'UTC evening is today on Taipei calendar');
   assert.equal(within('2026-12-28T15:59:59.000Z','2026-12-29','2026-12-29'),false);
   assert.equal(within('2026-12-29','2026-12-29','2026-12-29'),true);
+  process.env.TZ='America/Los_Angeles';
+  assert.equal(within('2026-12-29T07:59:59.000Z','2026-12-29','2026-12-29'),false,'prior local day must not be included');
+  assert.equal(within('2026-12-29T08:00:00.000Z','2026-12-29','2026-12-29'),true,'exact local midnight is included');
+  assert.equal(within('2026-12-29','2026-12-29','2026-12-29'),true);
  }finally{if(oldTZ===undefined)delete process.env.TZ;else process.env.TZ=oldTZ;}
 });
