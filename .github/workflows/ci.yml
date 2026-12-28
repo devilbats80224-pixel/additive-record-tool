@@ -24,6 +24,8 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
+      - name: Actual old live RED and fixed durable snapshot
+        run: node checks/draft-persistence-browser.cjs
       - name: Actual one-page Dashboard desktop/mobile workflow
         env:
           ADDITIVE_DASHBOARD_CAPTURE_DIR: ${{ runner.temp }}/additive-dashboard-current
