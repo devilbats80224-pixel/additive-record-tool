@@ -40,6 +40,14 @@ jobs:
           path: ${{ runner.temp }}/additive-dashboard-current
           if-no-files-found: error
           retention-days: 2
+      - name: Actual compact export backup and import workflow
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/compact-backup-browser.cjs 2>&1 | tee "$RUNNER_TEMP/additive-compact-backup.log" || {
+            printf '### Failed: compact export and backup workflow\nExpected: actual XLSX/CSV/JSON file content, scope/images, merge/replace confirmation and mobile geometry.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
       - name: Historical independently reviewed SOP template capture (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template

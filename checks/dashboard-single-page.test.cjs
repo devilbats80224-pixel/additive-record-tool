@@ -14,3 +14,8 @@ test('template source categories and explicit chemical mappings are not guessed'
 });
 
 test('only contextual management and explicitly chosen photo template expand',()=>{assert.match(html,/button\('manage-dashboard-machine'/u);assert.doesNotMatch(html,/button\('edit-dashboard-additive'/u);assert.match(html,/id="dashboard-roi-controls" class="roi-grid is-hidden"/u);assert.match(html,/function openDashboardRoi\(/u);assert.match(html,/function setDashboardRoiControls\(/u);assert.match(html,/position: sticky;[\s\S]*?dashboard-work-actions/u);});
+test('export/backup/import use one clear action per purpose, preserve all options',()=>{
+ assert.match(html,/id="report-export-format"/u);assert.match(html,/id="backup-export-scope"/u);
+ assert.doesNotMatch(html,/id="(?:export-xlsx-full-btn|export-csv-btn|export-json-today-btn|export-json-7days-btn|export-json-all-btn)"/u);
+ assert.match(html,/id="backup-data-management"/u);assert.match(html,/id="data-management-action"/u);
+});

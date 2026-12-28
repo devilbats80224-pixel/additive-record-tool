@@ -589,6 +589,13 @@ th {
   grid-template-columns: 1fr;
 }
 
+.backup-action-list { display:grid; gap:8px; }
+.backup-action-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; min-width:0; }
+.backup-action-row > label { min-width:0; }
+.backup-action-row select { width:100%; min-width:0; max-width:100%; }
+.backup-action-row .file-picker,.backup-action-row button { white-space:nowrap; min-height:36px; align-self:end; }
+.backup-data-management { margin-top:12px; border-top:1px solid var(--border); padding-top:10px; }
+.backup-data-management > summary { cursor:pointer; font-weight:700; }
 .import-row {
   margin-top: 10px;
   display: grid;
@@ -2019,13 +2026,8 @@ textarea.is-field-error {
   .mobile-sheet-card .batch-inline-table td select {
     min-height: 34px;
   }
-  #load-embedded-merge-btn,
-  #load-embedded-reset-btn {
-    display: none !important;
-  }
-  #open-data-management-btn {
-    width: 100%;
-  }
+  .backup-action-row { gap:6px; }
+  .backup-action-row .file-picker,.backup-action-row button { font-size:0.82rem; padding:8px 10px; }
   .mobile-dosing-sheet-form {
     margin-top: 0;
     border-radius: 12px;
@@ -2324,30 +2326,54 @@ textarea.is-field-error {
           <article class="card" style="margin-top:10px;">
             <h2>匯出與備份</h2>
             <p class="hint">此工具為離線單機資料：主資料儲存在 IndexedDB、LocalStorage 僅做輔助快取/恢復。手機與電腦不會自動同步，請用 JSON 匯出/匯入手動合併。GitHub Pages/一般網域只會發佈工具本身，不會同步你的本機資料。</p>
-            <div class="button-group">
-              <button id="export-xlsx-btn" type="button">匯出現場報表 XLSX</button>
-              <button id="export-xlsx-full-btn" type="button" class="secondary">匯出完整備份 XLSX（含 raw）</button>
-              <button id="export-csv-btn" type="button" class="secondary">匯出 CSV（分開）</button>
-              <button id="export-json-btn" type="button" class="secondary">匯出 JSON 備份（含圖片）</button>
+            <div class="backup-action-list" aria-label="匯出與備份操作">
+              <div class="backup-action-row">
+                <label>匯出報表
+                  <select id="report-export-format">
+                    <option value="report">現場報表 XLSX（預設）</option>
+                    <option value="full">完整備份 XLSX（含原始資料）</option>
+                    <option value="csv">分開 CSV（4 份）</option>
+                  </select>
+                </label>
+                <button id="export-xlsx-btn" type="button">匯出報表</button>
+              </div>
+              <div class="backup-action-row">
+                <label>備份資料（JSON 含圖片）
+                  <select id="backup-export-scope">
+                    <option value="all">完整備份／全部紀錄（預設）</option>
+                    <option value="today">今日新增／修改</option>
+                    <option value="7days">近 7 天新增／修改</option>
+                  </select>
+                </label>
+                <button id="export-json-btn" type="button">備份資料</button>
+              </div>
+              <div class="backup-action-row">
+                <label>匯入備份
+                  <select id="import-mode">
+                    <option value="merge">合併匯入（保留現有）</option>
+                    <option value="replace">覆蓋匯入（全部替換）</option>
+                  </select>
+                </label>
+                <label for="import-json-file" class="file-picker">選擇備份檔</label>
+                <input type="file" id="import-json-file" accept="application/json" />
+              </div>
             </div>
-            <div class="button-group" style="margin-top:8px;">
-              <button id="export-json-today-btn" type="button" class="secondary">匯出今日新增/修改 JSON</button>
-              <button id="export-json-7days-btn" type="button" class="secondary">匯出近 7 天新增/修改 JSON</button>
-              <button id="export-json-all-btn" type="button" class="secondary">匯出全部 JSON</button>
-            </div>
-            <div class="import-row">
-              <label for="import-json-file" class="file-picker">匯入 JSON 備份</label>
-              <input type="file" id="import-json-file" accept="application/json" />
-              <select id="import-mode">
-                <option value="merge">合併匯入（保留現有）</option>
-                <option value="replace">覆蓋匯入（全部替換）</option>
-              </select>
-            </div>
-            <div class="button-group" style="margin-top:8px;">
-              <button id="load-embedded-merge-btn" type="button" class="secondary">載入內嵌基準資料（合併）</button>
-              <button id="load-embedded-reset-btn" type="button" class="danger">重置為內嵌基準資料（覆蓋）</button>
-              <button id="open-data-management-btn" type="button" class="secondary">資料管理</button>
-            </div>
+            <p class="hint">報表不受 Dashboard 篩選限制。覆蓋匯入會要求兩次確認。</p>
+            <details id="backup-data-management" class="backup-data-management">
+              <summary>資料管理（本機）</summary>
+              <p class="hint">本機儲存狀態與最近備份顯示在頁首。僅管理此瀏覽器，不會同步其他裝置或寫回共用主資料。</p>
+              <div class="backup-action-row">
+                <label>進階操作
+                  <select id="data-management-action">
+                    <option value="">請選擇</option>
+                    <option value="embedded-merge">載入內嵌基準資料（合併）</option>
+                    <option value="embedded-reset">重置為內嵌基準資料（覆蓋）</option>
+                    <option value="embedded-clear-load">清除本機資料後載入（手機）</option>
+                  </select>
+                </label>
+                <button id="open-data-management-btn" type="button" class="secondary">執行</button>
+              </div>
+            </details>
             <p id="backup-message" class="hint"></p>
           </article>
 
@@ -14458,15 +14484,11 @@ if (typeof module !== 'undefined' && module.exports) {
     historyInspectionBody: document.getElementById('history-inspection-body'),
 
     exportXlsxBtn: document.getElementById('export-xlsx-btn'),
-    exportXlsxFullBtn: document.getElementById('export-xlsx-full-btn'),
-    exportCsvBtn: document.getElementById('export-csv-btn'),
+    reportExportFormat: document.getElementById('report-export-format'),
     exportJsonBtn: document.getElementById('export-json-btn'),
-    exportJsonTodayBtn: document.getElementById('export-json-today-btn'),
-    exportJson7daysBtn: document.getElementById('export-json-7days-btn'),
-    exportJsonAllBtn: document.getElementById('export-json-all-btn'),
+    backupExportScope: document.getElementById('backup-export-scope'),
     openDataManagementBtn: document.getElementById('open-data-management-btn'),
-    loadEmbeddedMergeBtn: document.getElementById('load-embedded-merge-btn'),
-    loadEmbeddedResetBtn: document.getElementById('load-embedded-reset-btn'),
+    dataManagementAction: document.getElementById('data-management-action'),
     importJsonFile: document.getElementById('import-json-file'),
     importMode: document.getElementById('import-mode'),
     backupMessage: document.getElementById('backup-message'),
@@ -15100,80 +15122,25 @@ if (typeof module !== 'undefined' && module.exports) {
     return true;
   }
 
-  function openDataManagementSheet() {
-    if (!isMobileViewport()) {
-      showFlash('資料管理可在此區按鈕直接操作；手機版會提供底部抽屜。', 'ok', 2200);
-      return;
-    }
-    const wrap = document.createElement('div');
-    wrap.className = 'mobile-sheet-menu';
-    const hint = document.createElement('p');
-    hint.className = 'mobile-sheet-alert';
-    hint.textContent = '管理此手機瀏覽器本機資料：可合併/重置內嵌基準、清除後重載，或匯出目前本機 JSON。';
-    wrap.appendChild(hint);
-    wrap.appendChild(createSheetButton('載入內嵌基準資料（合併）', 'secondary', 'embedded-merge'));
-    wrap.appendChild(createSheetButton('重置為內嵌基準資料（覆蓋）', 'danger', 'embedded-reset'));
-    wrap.appendChild(createSheetButton('清除本機資料後載入內嵌基準資料', 'danger', 'embedded-clear-load'));
-    wrap.appendChild(createSheetButton('匯出目前本機 JSON', 'secondary', 'export-json-all'));
-    wrap.appendChild(createSheetButton('關閉', 'secondary', 'close'));
+  function backupCurrentSettingsReady() {
+    if(!dashboardEditMode)return true;
+    setBackupMessage('表格設定尚未儲存，請先儲存或取消，再操作匯出、備份或匯入。');return false;
+  }
 
-    wrap.addEventListener('click', async function (event) {
-      const target = event.target;
-      if (!(target instanceof HTMLElement)) {
-        return;
-      }
-      const button = target.closest('button[data-action]');
-      if (!(button instanceof HTMLButtonElement)) {
-        return;
-      }
-      const action = String(button.dataset.action || '').trim();
-      if (!action) {
-        return;
-      }
-      if (action === 'close') {
-        closeMobileSheet();
-        return;
-      }
-      button.disabled = true;
-      try {
-        if (action === 'embedded-merge') {
-          await applyEmbeddedBaseline('merge');
-          closeMobileSheet();
-          return;
-        }
-        if (action === 'embedded-reset') {
-          const ok = await handleMobileEmbeddedReset('replace');
-          if (ok) {
-            closeMobileSheet();
-          } else {
-            button.disabled = false;
-          }
-          return;
-        }
-        if (action === 'embedded-clear-load') {
-          const ok = await handleMobileEmbeddedReset('clear-and-load');
-          if (ok) {
-            closeMobileSheet();
-          } else {
-            button.disabled = false;
-          }
-          return;
-        }
-        if (action === 'export-json-all') {
-          const result = await exportToJsonBackup('all');
-          markSuccessfulBackup('JSON 全部：' + result.filename);
-          setBackupMessage('已匯出目前本機 JSON（含圖片）');
-          closeMobileSheet();
-          return;
-        }
-      } catch (error) {
-        showFlash(error && error.message ? error.message : '資料管理操作失敗', 'warn', 3200);
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    openMobileSheet('資料管理', wrap, null);
+  async function runDataManagementAction() {
+    if(!backupCurrentSettingsReady())return;
+    const action=dom.dataManagementAction.value;
+    if(!action){setBackupMessage('請先選擇資料管理操作');return;}
+    const button=dom.openDataManagementBtn;if(button.disabled)return;button.disabled=true;
+    try{
+      if(action==='embedded-merge')await applyEmbeddedBaseline('merge');
+      else if(action==='embedded-reset')await applyEmbeddedBaseline('replace');
+      else if(action==='embedded-clear-load'){
+        if(!isMobileViewport()){setBackupMessage('清除後載入是手機版的既有本機功能。');return;}
+        await handleMobileEmbeddedReset('clear-and-load');
+      }else{setBackupMessage('無效的資料管理操作');return;}
+    }catch(error){setBackupMessage('資料管理操作失敗：'+(error.message||'未知錯誤'));}
+    finally{button.disabled=false;dom.dataManagementAction.value='';}
   }
 
   function bindMobileQuickDosingFormActions(form) {
@@ -26477,93 +26444,39 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     dom.exportXlsxBtn.addEventListener('click', function () {
+      if(!backupCurrentSettingsReady())return;
+      const format=dom.reportExportFormat.value;
+      if(!['report','full','csv'].includes(format)){setBackupMessage('請選擇有效報表格式');return;}
       try {
-        const result = exportToXlsx('report');
-        if (result && result.fallback) {
-          setBackupMessage('XLSX 引擎未載入，已自動改匯出 Excel 相容 .xls');
-        } else {
-          const filename = 'additive_report_' + todayIsoDate() + '.xlsx';
-          markSuccessfulBackup('XLSX 報表：' + filename);
-          setBackupMessage('已匯出現場報表 XLSX');
+        if(format==='csv'){
+          exportToCsv();markSuccessfulBackup('CSV：'+todayIsoDate());
+          setBackupMessage('已匯出 CSV（加酸/巡檢/巡檢報表/Dashboard）');return;
         }
-      } catch (error) {
-        setBackupMessage('XLSX 匯出失敗：' + (error.message || '未知錯誤'));
-      }
-    });
-
-    if (dom.exportXlsxFullBtn) {
-      dom.exportXlsxFullBtn.addEventListener('click', function () {
-        try {
-          const result = exportToXlsx('full');
-          if (result && result.fallback) {
-            setBackupMessage('XLSX 引擎未載入，已自動改匯出 Excel 相容 .xls');
-          } else {
-            const filename = 'additive_backup_full_' + todayIsoDate() + '.xlsx';
-            markSuccessfulBackup('XLSX 完整備份：' + filename);
-            setBackupMessage('已匯出完整備份 XLSX（含原始資料）');
-          }
-        } catch (error) {
-          setBackupMessage('完整 XLSX 匯出失敗：' + (error.message || '未知錯誤'));
-        }
-      });
-    }
-
-    dom.exportCsvBtn.addEventListener('click', function () {
-      try {
-        exportToCsv();
-        markSuccessfulBackup('CSV：' + todayIsoDate());
-        setBackupMessage('已匯出 CSV（加酸/巡檢/巡檢報表/Dashboard）');
-      } catch (error) {
-        setBackupMessage('CSV 匯出失敗：' + (error.message || '未知錯誤'));
-      }
+        const result=exportToXlsx(format);
+        if(result&&result.fallback){setBackupMessage('XLSX 引擎未載入，已自動改匯出 Excel 相容 .xls');return;}
+        const full=format==='full',filename=(full?'additive_backup_full_':'additive_report_')+todayIsoDate()+'.xlsx';
+        markSuccessfulBackup((full?'XLSX 完整備份：':'XLSX 報表：')+filename);
+        setBackupMessage(full?'已匯出完整備份 XLSX（含原始資料）':'已匯出現場報表 XLSX');
+      }catch(error){setBackupMessage('報表匯出失敗：'+(error.message||'未知錯誤'));}
     });
 
     dom.exportJsonBtn.addEventListener('click', async function () {
-      try {
-        const result = await exportToJsonBackup('all');
-        markSuccessfulBackup('JSON 全部：' + result.filename);
-        setBackupMessage('已匯出 JSON（全部，含圖片）');
-      } catch (error) {
-        setBackupMessage('JSON 匯出失敗：' + (error.message || '未知錯誤'));
-      }
+      if(!backupCurrentSettingsReady()||dom.exportJsonBtn.disabled)return;
+      const scope=dom.backupExportScope.value;
+      if(!['all','today','7days'].includes(scope)){setBackupMessage('請選擇有效備份範圍');return;}
+      dom.exportJsonBtn.disabled=true;
+      try{
+        const result=await exportToJsonBackup(scope);
+        const label=scope==='all'?'全部':scope==='today'?'今日':'近7天';
+        markSuccessfulBackup('JSON '+label+'：'+result.filename);
+        setBackupMessage(scope==='all'?'已匯出 JSON（全部，含圖片）':'已匯出'+(scope==='today'?'今日':'近 7 天')+'新增/修改 JSON（加酸 '+result.dosingCount+'、巡檢 '+result.inspectionCount+'）');
+      }catch(error){setBackupMessage('JSON 備份失敗：'+(error.message||'未知錯誤'));}
+      finally{dom.exportJsonBtn.disabled=false;}
     });
-
-    if (dom.exportJsonTodayBtn) {
-      dom.exportJsonTodayBtn.addEventListener('click', async function () {
-        try {
-          const result = await exportToJsonBackup('today');
-          markSuccessfulBackup('JSON 今日：' + result.filename);
-          setBackupMessage('已匯出今日新增/修改 JSON（加酸 ' + result.dosingCount + '、巡檢 ' + result.inspectionCount + '）');
-        } catch (error) {
-          setBackupMessage('今日 JSON 匯出失敗：' + (error.message || '未知錯誤'));
-        }
-      });
-    }
-    if (dom.exportJson7daysBtn) {
-      dom.exportJson7daysBtn.addEventListener('click', async function () {
-        try {
-          const result = await exportToJsonBackup('7days');
-          markSuccessfulBackup('JSON 近7天：' + result.filename);
-          setBackupMessage('已匯出近 7 天新增/修改 JSON（加酸 ' + result.dosingCount + '、巡檢 ' + result.inspectionCount + '）');
-        } catch (error) {
-          setBackupMessage('近 7 天 JSON 匯出失敗：' + (error.message || '未知錯誤'));
-        }
-      });
-    }
-    if (dom.exportJsonAllBtn) {
-      dom.exportJsonAllBtn.addEventListener('click', async function () {
-        try {
-          const result = await exportToJsonBackup('all');
-          markSuccessfulBackup('JSON 全部：' + result.filename);
-          setBackupMessage('已匯出全部 JSON（含圖片）');
-        } catch (error) {
-          setBackupMessage('全部 JSON 匯出失敗：' + (error.message || '未知錯誤'));
-        }
-      });
-    }
 
     dom.importJsonFile.addEventListener('change', async function () {
       const file = dom.importJsonFile.files && dom.importJsonFile.files[0];
+      if(!backupCurrentSettingsReady()){dom.importJsonFile.value='';return;}
       if (!file) {
         return;
       }
@@ -26620,29 +26533,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     });
 
-    if (dom.loadEmbeddedMergeBtn) {
-      dom.loadEmbeddedMergeBtn.addEventListener('click', async function () {
-        try {
-          await applyEmbeddedBaseline('merge');
-        } catch (error) {
-          setBackupMessage('內嵌基準資料合併失敗：' + (error.message || '未知錯誤'));
-        }
-      });
-    }
-    if (dom.openDataManagementBtn) {
-      dom.openDataManagementBtn.addEventListener('click', function () {
-        openDataManagementSheet();
-      });
-    }
-    if (dom.loadEmbeddedResetBtn) {
-      dom.loadEmbeddedResetBtn.addEventListener('click', async function () {
-        try {
-          await applyEmbeddedBaseline('replace');
-        } catch (error) {
-          setBackupMessage('內嵌基準資料重置失敗：' + (error.message || '未知錯誤'));
-        }
-      });
-    }
+    dom.openDataManagementBtn.addEventListener('click',runDataManagementAction);
 
     dom.closePreviewBtn.addEventListener('click', closeImagePreview);
     dom.imagePreviewModal.addEventListener('click', function (event) {
