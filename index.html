@@ -593,7 +593,7 @@ th {
 .backup-action-list > button { min-width:0; min-height:44px; white-space:normal; }
 #backup-message:empty { display:none; }
 .backup-reset-line { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
-.backup-reset-line button { color:var(--danger); border-color:#dbb4b4; background:#fff; }
+.backup-reset-line > #reset-local-workspace-btn { color:var(--danger); border-color:#dbb4b4; background:#fff; }
 .import-row {
   margin-top: 10px;
   display: grid;
@@ -2822,7 +2822,7 @@ textarea.is-field-error {
       </div>
     </div>
 
-    <script id="embedded-initial-backup" type="application/json">{"state":{"machines":[{"id":"master-machine-1","name":"HUECL1","model_type":"NEXT","machine_role":"main","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-2","name":"HUECL1 ECI","model_type":"NEXT","machine_role":"eci","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-3","name":"KUECL1","model_type":"NEXT","machine_role":"main","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-4","name":"KUECL1 ECI","model_type":"NEXT","machine_role":"eci","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-5","name":"HUECL2","model_type":"3D","machine_role":"main","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-6","name":"HUECL2 ECI","model_type":"3D","machine_role":"eci","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"}],"additives":[{"id":"master-additive-1","name":"Trameca-A","partNumbers":["L118281"],"machineIds":["master-machine-1","master-machine-2","master-machine-3","master-machine-4"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-2","name":"Trameca-SC","partNumbers":["L118283"],"machineIds":["master-machine-1","master-machine-2","master-machine-3","master-machine-4"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-3","name":"FIL-L","partNumbers":["L118294"],"machineIds":["master-machine-1","master-machine-2","master-machine-3","master-machine-4"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-4","name":"AgNo3","partNumbers":["L118183"],"machineIds":["master-machine-2","master-machine-4","master-machine-6"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-5","name":"HSL-A","partNumbers":["L1182086"],"machineIds":["master-machine-5","master-machine-6"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-6","name":"HSL-B","partNumbers":["L1182085"],"machineIds":["master-machine-5","master-machine-6"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"}],"reportTemplates":{"master-machine-1":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"lev","label":"LEV","unit":"%","additive_id":"master-additive-3","visible":true},{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true}],"inspection_chemical_order":["master-additive-3","master-additive-1","master-additive-2"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-2":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true},{"key":"agno3","label":"AgNO3","unit":"%","additive_id":"master-additive-4","visible":true}],"inspection_chemical_order":["master-additive-1","master-additive-2","master-additive-4"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-3":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"lev","label":"LEV","unit":"%","additive_id":"master-additive-3","visible":true},{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true}],"inspection_chemical_order":["master-additive-3","master-additive-1","master-additive-2"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-4":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true},{"key":"agno3","label":"AgNO3","unit":"%","additive_id":"master-additive-4","visible":true}],"inspection_chemical_order":["master-additive-1","master-additive-2","master-additive-4"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-5":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","bath","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"bath1_btl1","label":"待確認","unit":"ml","slot_key":"Bath1","cell_key":"btl1","position_code":"Bath1 btl1","additive_id":"","visible":true},{"key":"bath1_btl2","label":"待確認","unit":"ml","slot_key":"Bath1","cell_key":"btl2","position_code":"Bath1 btl2","additive_id":"","visible":true},{"key":"bath5_btl1","label":"待確認","unit":"ml","slot_key":"Bath5","cell_key":"btl1","position_code":"Bath5 btl1","additive_id":"","visible":true},{"key":"bath5_btl2","label":"待確認","unit":"ml","slot_key":"Bath5","cell_key":"btl2","position_code":"Bath5 btl2","additive_id":"","visible":true}],"inspection_chemical_order":[],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7,"inspection_threshold":"請先依現場確認 Bath1／Bath5 各瓶的種類及品名。"},"master-machine-6":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-5","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-6","visible":true},{"key":"agno3","label":"AgNO3","unit":"%","additive_id":"master-additive-4","visible":true}],"inspection_chemical_order":["master-additive-5","master-additive-6","master-additive-4"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7}},"dosingRecords":[],"inspections":[],"preferences":{"machineDisplayOrder":["master-machine-1","master-machine-2","master-machine-3","master-machine-4","master-machine-5","master-machine-6"]}},"images":[]}</script>
+    <script id="embedded-initial-backup" type="application/json">{"state":{"machines":[{"id":"master-machine-1","name":"HUECL1","model_type":"NEXT","machine_role":"main","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-2","name":"HUECL1 ECI","model_type":"NEXT","machine_role":"eci","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-3","name":"KUECL1","model_type":"NEXT","machine_role":"main","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-4","name":"KUECL1 ECI","model_type":"NEXT","machine_role":"eci","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-5","name":"HUECL2","model_type":"3D","machine_role":"main","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-machine-6","name":"HUECL2 ECI","model_type":"3D","machine_role":"eci","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"}],"additives":[{"id":"master-additive-1","name":"Trameca-A","partNumbers":["L118281"],"machineIds":["master-machine-1","master-machine-2","master-machine-3","master-machine-4"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-2","name":"Trameca-SC","partNumbers":["L118283"],"machineIds":["master-machine-1","master-machine-2","master-machine-3","master-machine-4"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-3","name":"FIL-L","partNumbers":["L118294"],"machineIds":["master-machine-1","master-machine-2","master-machine-3","master-machine-4"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-4","name":"AgNo3","partNumbers":["L118183"],"machineIds":["master-machine-2","master-machine-4","master-machine-6"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-5","name":"HSL-A","partNumbers":["L1182086"],"machineIds":["master-machine-5","master-machine-6"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"},{"id":"master-additive-6","name":"HSL-B","partNumbers":["L1182085"],"machineIds":["master-machine-5","master-machine-6"],"note":"","created_at":"2026-12-15T00:00:00.000Z","updated_at":"2026-12-15T00:00:00.000Z"}],"reportTemplates":{"master-machine-1":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"lev","label":"LEV","unit":"%","additive_id":"master-additive-3","visible":true},{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true}],"inspection_chemical_order":["master-additive-3","master-additive-1","master-additive-2"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-2":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true},{"key":"agno3","label":"AgNO3","unit":"%","additive_id":"master-additive-4","visible":true}],"inspection_chemical_order":["master-additive-1","master-additive-2","master-additive-4"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-3":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"lev","label":"LEV","unit":"%","additive_id":"master-additive-3","visible":true},{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true}],"inspection_chemical_order":["master-additive-3","master-additive-1","master-additive-2"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-4":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-1","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-2","visible":true},{"key":"agno3","label":"AgNO3","unit":"%","additive_id":"master-additive-4","visible":true}],"inspection_chemical_order":["master-additive-1","master-additive-2","master-additive-4"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7},"master-machine-5":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","bath","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"bath1_btl1","label":"待確認","unit":"ml","slot_key":"Bath1","cell_key":"btl1","position_code":"Bath1 btl1","additive_id":"","visible":true},{"key":"bath1_btl2","label":"待確認","unit":"ml","slot_key":"Bath1","cell_key":"btl2","position_code":"Bath1 btl2","additive_id":"","visible":true},{"key":"bath5_btl1","label":"待確認","unit":"ml","slot_key":"Bath5","cell_key":"btl1","position_code":"Bath5 btl1","additive_id":"","visible":true},{"key":"bath5_btl2","label":"待確認","unit":"ml","slot_key":"Bath5","cell_key":"btl2","position_code":"Bath5 btl2","additive_id":"","visible":true}],"inspection_chemical_order":[],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7,"inspection_threshold":""},"master-machine-6":{"dosing_title":"加酸報表","inspection_title":"巡檢報表","dosing_columns":["dosing_date","chemical_name","part_number","lot_number","expiration_date","operator_name"],"inspection_columns":[{"key":"acc","label":"ACC","unit":"%","additive_id":"master-additive-5","visible":true},{"key":"sup","label":"SUP","unit":"%","additive_id":"master-additive-6","visible":true},{"key":"agno3","label":"AgNO3","unit":"%","additive_id":"master-additive-4","visible":true}],"inspection_chemical_order":["master-additive-5","master-additive-6","master-additive-4"],"inspection_mapping_explicit":true,"inspection_show_remark":true,"inspection_default_days":7}},"dosingRecords":[],"inspections":[],"preferences":{"machineDisplayOrder":["master-machine-1","master-machine-2","master-machine-3","master-machine-4","master-machine-5","master-machine-6"]}},"images":[]}</script>
 
     <script>
 /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -12083,8 +12083,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const at=new Date(Math.max(Date.now(),(old?Date.parse(old.at):0)+1)).toISOString();
     appState.recycleEntries=sanitizeRecycleEntries([...entries,{kind,id,status,at,...(payload?{payload}:{} )}]);
   }
-  function recycleRecord(kind,item) {
-    recyclePut(kind,kind==='dosing'?item.record_id:item.inspection_id,'deleted',{item:JSON.parse(JSON.stringify(item))});
+  function recycleRecord(kind,item,groupId='') {
+    recyclePut(kind,kind==='dosing'?item.record_id:item.inspection_id,'deleted',{item:JSON.parse(JSON.stringify(item)),groupId});
   }
   function recycleImageIds(state) {
     return uniqueStrings([...state.dosingRecords.map(r=>r.image_id),...(state.recycleEntries||[]).filter(e=>e.kind==='dosing'&&e.status==='deleted').map(e=>e.payload?.item?.image_id)].filter(Boolean));
@@ -12095,9 +12095,12 @@ if (typeof module !== 'undefined' && module.exports) {
     const button=document.getElementById('open-recycle-bin-btn');button.textContent='回收區'+(entries.length?' ('+entries.length+')':'');
     if(!entries.length){const p=document.createElement('p');p.className='hint';p.textContent='沒有已刪除資料';list.append(p);return;}
     const titles={machine:'機台',additive:'添加劑',inspection:'巡檢',dosing:'加酸'};
+    const shownGroups=new Set();
     for(const e of entries){
+      const group=e.payload.groupId;if(group&&shownGroups.has(group))continue;if(group)shownGroups.add(group);
+      const count=group?entries.filter(q=>q.kind===e.kind&&q.payload.groupId===group).length:1;
       const card=document.createElement('div');card.className='item-card';const text=document.createElement('div'),item=e.payload.item;
-      text.textContent=titles[e.kind]+'｜'+(item.name||[item.machine_name,item.additive_name,(item.inspection_date||item.work_date||'').slice(0,10)].filter(Boolean).join('｜'));
+      text.textContent=titles[e.kind]+'｜'+(item.name||[item.machine_name,group?'水位列':item.additive_name,(item.inspection_date||item.work_date||'').slice(0,10)].filter(Boolean).join('｜'))+(count>1?'（'+count+'欄）':'');
       const actions=document.createElement('div');actions.className='item-actions';
       for(const [label,action] of [['還原','restore'],['永久刪除','purge']]){const b=document.createElement('button');b.type='button';b.className=action==='purge'?'danger':'secondary';b.textContent=label;b.dataset.recycleAction=action;b.dataset.kind=e.kind;b.dataset.id=e.id;actions.append(b);}
       card.append(text,actions);list.append(card);
@@ -12107,9 +12110,10 @@ if (typeof module !== 'undefined' && module.exports) {
     const entry=sanitizeRecycleEntries(appState.recycleEntries).find(e=>e.kind===kind&&e.id===id&&e.status==='deleted');if(!entry)return;
     if(dashboardEditMode){showFlash('請先儲存或取消表格變更再操作回收區','warn');return;}
     const q=entry.payload,item=q.item;
+    const group=kind==='inspection'&&q.groupId?sanitizeRecycleEntries(appState.recycleEntries).filter(e=>e.kind==='inspection'&&e.status==='deleted'&&e.payload.groupId===q.groupId):[entry];
     if(action==='purge'){
       if(!window.confirm('確定永久刪除此項資料？此操作無法復原。'+(['machine','additive'].includes(kind)?'既有歷史紀錄不會刪除。':'')))return;
-      recyclePut(kind,id,'permanent');
+      for(const e of group)recyclePut(kind,e.id,'permanent');
       await persistState({source:'recycle-purge'});
       if(!persistLastError&&kind==='dosing'&&item.image_id&&!recycleImageIds(appState).includes(item.image_id))await imageStore.remove(item.image_id);
     }else{
@@ -12121,8 +12125,8 @@ if (typeof module !== 'undefined' && module.exports) {
         if(appState.additives.some(a=>a.id===id||normalizeText(a.name)===normalizeText(item.name))){showFlash('同名添加劑已存在，請先處理名稱衝突','warn');return;}
         appState.additives.push({...item,machineIds:(item.machineIds||[]).filter(v=>findMachine(v))});
       }else if(kind==='dosing'){if(!appState.dosingRecords.some(r=>r.record_id===id))appState.dosingRecords.push(item);}
-      else {if(!appState.inspections.some(r=>r.inspection_id===id))appState.inspections.push(item);}
-      recyclePut(kind,id,'restored');
+      else {for(const e of group){if(!appState.inspections.some(r=>r.inspection_id===e.id))appState.inspections.push(e.payload.item);}}
+      for(const e of group)recyclePut(kind,e.id,'restored');
       await persistState({source:'recycle-restore'});
     }
     renderAll();renderRecycleBin();if(!persistLastError)showFlash(action==='purge'?'已永久刪除':'已還原','ok');
@@ -12369,9 +12373,41 @@ if (typeof module !== 'undefined' && module.exports) {
   function mergeStateWithReport(current, incoming) {
     const a = sanitizeState(current);
     const b = sanitizeState(incoming);
+    // A new device already has confirmed master IDs. The same older names may
+    // have different IDs in a genuine backup; preserve all linked records and
+    // column IDs when coalescing the two master lists.
+    const machineAliases=new Map(),additiveAliases=new Map();
+    const alias=(list,existing,embedded,kind,map)=>{
+      const dead=new Set(a.recycleEntries.filter(e=>e.kind===kind&&e.status!=='restored').map(e=>e.id));
+      for(const item of list){
+        if(existing.some(x=>x.id===item.id))continue;
+        const name=normalizeText(item.name),matches=existing.filter(x=>normalizeText(x.name)===name);
+        if(matches.length>1)throw new Error('本機有重複主檔名稱，請先核對再匯入。');
+        const target=matches[0]||(embedded||[]).find(x=>normalizeText(x.name)===name&&dead.has(x.id));
+        if(target){if(kind==='machine'&&(target.model_type!==item.model_type||target.machine_role!==item.machine_role))throw new Error('同名機台的機型或類型不同，請先核對。');map.set(item.id,target.id);}
+      }
+    };
+    alias(b.machines,a.machines,EMBEDDED_INITIAL_BACKUP?.state?.machines,'machine',machineAliases);
+    alias(b.additives,a.additives,EMBEDDED_INITIAL_BACKUP?.state?.additives,'additive',additiveAliases);
+    const mid=id=>machineAliases.get(id)||id,aid=id=>additiveAliases.get(id)||id;
+    b.machines=b.machines.map(m=>({...m,id:mid(m.id)}));
+    b.additives=b.additives.map(x=>({...x,id:aid(x.id),machineIds:x.machineIds.map(mid)}));
+    const mapRecord=x=>({...x,machine_id:mid(x.machine_id),additive_id:aid(x.additive_id)});
+    b.dosingRecords=b.dosingRecords.map(mapRecord);b.inspections=b.inspections.map(mapRecord);
+    const mapTemplate=t=>({...t,inspection_columns:t.inspection_columns.map(c=>({...c,additive_id:aid(c.additive_id)})),inspection_chemical_order:t.inspection_chemical_order.map(aid)});
+    b.reportTemplates=Object.fromEntries(Object.entries(b.reportTemplates).map(([id,t])=>[mid(id),mapTemplate(t)]));
+    b.preferences.machineDisplayOrder=b.preferences.machineDisplayOrder.map(mid);
+    b.recycleEntries=b.recycleEntries.map(e=>{
+      const id=e.kind==='machine'?mid(e.id):e.kind==='additive'?aid(e.id):e.id;
+      if(e.status!=='deleted')return {...e,id};
+      const q=e.payload,item=q.item;
+      if(e.kind==='machine')return {...e,id,payload:{...q,item:{...item,id},template:q.template?mapTemplate(sanitizeReportTemplateEntry(q.template)):null,additiveIds:(q.additiveIds||[]).map(aid)}};
+      if(e.kind==='additive')return {...e,id,payload:{...q,item:{...item,id,machineIds:(item.machineIds||[]).map(mid)}}};
+      return {...e,payload:{...q,item:mapRecord(item)}};
+    });
     const report = {
-      machines: { added: 0, updated: 0, skipped: 0, dedupByName: 0 },
-      additives: { added: 0, updated: 0, skipped: 0, dedupByName: 0 },
+      machines: { added: 0, updated: 0, skipped: 0, dedupByName: machineAliases.size },
+      additives: { added: 0, updated: 0, skipped: 0, dedupByName: additiveAliases.size },
       dosingRecords: { added: 0, updated: 0, skipped: 0 },
       inspections: { added: 0, updated: 0, skipped: 0 },
       reportTemplates: { updated: 0, skipped: 0 },
@@ -18811,7 +18847,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function populateDosingPositionSelect(select,positions,value,legacyLabel='') {
     if(!(select instanceof HTMLSelectElement))return;
     select.replaceChildren();const blank=document.createElement('option');blank.value='';blank.textContent=legacyLabel||'請選擇 Loc';select.appendChild(blank);
-    for(const p of positions){const opt=document.createElement('option');opt.value=p.key;opt.textContent=p.huecl2?(p.slot_key||p.label):p.label;select.appendChild(opt);}
+    for(const p of positions){const opt=document.createElement('option');opt.value=p.key;opt.textContent=p.huecl2&&positions.filter(q=>q.slot_key===p.slot_key).length===1?(p.slot_key||p.label):p.label;select.appendChild(opt);}
     select.value=positions.some(p=>p.key===value)?value:'';
   }
   function createDashboardDosingQuickForm(machineId, machineName, dosingColumns, options) {
@@ -19243,9 +19279,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
       const meta = document.createElement('p');
       meta.className = 'excel-block-meta';
-      meta.textContent = template.inspection_threshold
-        ? ('門檻說明：' + template.inspection_threshold)
-        : '門檻說明：未設定';
+      const pendingLocations=isHuecl2BathMachineName(machine)&&template.inspection_columns.some(c=>c.label==='待確認'||!c.additive_id);
+      meta.textContent=pendingLocations?'請確認瓶位與品名':template.inspection_threshold?'門檻說明：'+template.inspection_threshold:'';
       if(dashboardEditMode&&isKnownMachine){
         const input=document.createElement('input');input.type='text';input.value=template.inspection_threshold||'';input.dataset.action='inline-inspection-threshold';input.dataset.machineId=machineId;input.placeholder='未設定（選填）';input.setAttribute('aria-label','門檻說明');input.className='inline-table-threshold';meta.replaceChildren(document.createTextNode('門檻說明：'),input);
       }
@@ -20804,8 +20839,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if(lease.kind==='machine')resetMachineForm();else resetAdditiveForm();
     if(lease.returnFocus?.isConnected)lease.returnFocus.focus();
   }
-  function renderMachineCopyPreview(plan) {
-    const box=document.getElementById('dashboard-master-copy-preview');box.replaceChildren();box.classList.remove('is-hidden');
+  function renderMachineCopyPreview(plan,box=document.getElementById('dashboard-master-copy-preview')) {
+    box.replaceChildren();box.classList.remove('is-hidden');
     const table=(title,columns)=>{const caption=document.createElement('p');caption.className='template-preview-caption';caption.textContent=title;const wrap=document.createElement('div');wrap.className='template-preview-scroll';const t=document.createElement('table');t.className='template-preview-table';const h=t.createTHead().insertRow(),r=t.createTBody().insertRow();for(const c of columns){const th=document.createElement('th');th.textContent=c.label;h.appendChild(th);r.insertCell().textContent=c.detail||'—';}wrap.appendChild(t);box.append(caption,wrap);};
     table('水位表（欄位／適用添加劑）',plan.configuration.inspection_columns.map(c=>({label:getInspectionColumnDisplayLabel(c),detail:findAdditive(c.additive_id)?.name||'未指定'})));
     table('加酸紀錄表（欄位）',plan.configuration.dosing_columns.map(k=>({label:getDosingColumnLabel(plan.source,k),detail:''})));
@@ -20941,7 +20976,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const signature=x=>JSON.stringify({configuration:x.plan.configuration,additiveIds:[...x.plan.additiveIds].sort()});
     const unique=new Set(candidates.map(signature)).size;
     if(unique>1){option('','請選擇同型機台或空白');source.required=true;}
-    option('__blank__','不複製（自行設定）');
+    option('__blank__',['NEXT','3D'].includes(model)?'不複製（使用內建欄位）':'不複製（自行設定）');
     for(const x of candidates)option(x.machine.id,x.machine.name);
     if(candidates.length&&unique===1)source.value=candidates[0].machine.id;
     updateMachineRolePreview();
@@ -20950,9 +20985,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const source=document.getElementById('machine-role-source'),preview=document.getElementById('machine-role-source-preview');
     const plan=currentTableCopyPlan(source.value);
     if(!plan){preview.textContent=source.value==='__blank__'?'建立後可直接編輯表格欄位。':'';return;}
-    const cells=plan.configuration.inspection_columns.map(c=>getInspectionColumnDisplayLabel(c)+(findAdditive(c.additive_id)?'｜'+findAdditive(c.additive_id).name:''));
-    const dosing=plan.configuration.dosing_columns.map(k=>getDosingColumnLabel(plan.source,k));
-    preview.textContent='水位：'+(cells.join('、')||'無欄位')+'；加酸：'+dosing.join('、')+'。只複製欄位及添加劑關聯，不複製紀錄。';
+    renderMachineCopyPreview(plan,preview);
+    const note=document.createElement('p');note.textContent='只複製欄位及關聯，不複製紀錄。';preview.append(note);
   }
   function setMachineIdentityFields(machine) {
     const kind=classifyMachineIdentity(machine);renderMachineModelOptions(kind.model_type);dom.machineRole.value=kind.machine_role;
@@ -22353,6 +22387,7 @@ if (typeof module !== 'undefined' && module.exports) {
         return {
           id: item.id,
           name: item.name,
+          ...classifyMachineIdentity(item),
           updated_at: item.updated_at || item.created_at || ''
         };
       });
@@ -22854,6 +22889,7 @@ if (typeof module !== 'undefined' && module.exports) {
       incomingMachines.push({
         id: targetId,
         name: target ? target.name : name,
+        ...classifyMachineIdentity(machine),
         created_at: machine && machine.created_at ? machine.created_at : nowIso,
         updated_at: machine && machine.updated_at ? machine.updated_at : nowIso
       });
@@ -23472,7 +23508,8 @@ if (typeof module !== 'undefined' && module.exports) {
       return false;
     }
     const removeIds = new Set(context.row.record_ids);
-    appState.inspections.filter(item=>removeIds.has(item.inspection_id)).forEach(item=>recycleRecord('inspection',item));
+    const recycleGroup=generateId('recycle');
+    appState.inspections.filter(item=>removeIds.has(item.inspection_id)).forEach(item=>recycleRecord('inspection',item,recycleGroup));
     appState.inspections = appState.inspections.filter(function (item) {
       return !removeIds.has(item.inspection_id);
     });
@@ -25613,6 +25650,10 @@ if (typeof module !== 'undefined' && module.exports) {
         targetMachineId = machineId;
         const defaults=getDefaultReportTemplate(machineId);const typed=['NEXT','3D'].includes(identity.model_type);
         const baseline={...defaults,...(!typed?{inspection_columns:[],inspection_chemical_order:[]}:{}),inspection_mapping_explicit:true};
+        if(identity.model_type==='3D'&&identity.machine_role==='main'){
+          baseline.inspection_columns=baseline.inspection_columns.map(c=>({...c,label:'待確認',additive_id:''}));
+          baseline.inspection_chemical_order=[];
+        }
         appState.reportTemplates[machineId]=sanitizeReportTemplateEntry(plan?plan.configuration:baseline);
         if(plan){for(const a of appState.additives){if(plan.additiveIds.includes(a.id))a.machineIds=[...new Set([...a.machineIds,machineId])];}}
         if(dashboardEditSnapshot)dashboardEditSnapshot.reportTemplates[machineId]=JSON.parse(JSON.stringify(appState.reportTemplates[machineId]));
@@ -25654,7 +25695,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (!window.confirm('確定刪除機台「' + machine.name + '」及其表格設定？既有巡檢與加酸歷史紀錄保留；不會自動重新建立。')) {
           return;
         }
-        recyclePut('machine',id,'deleted',{item:JSON.parse(JSON.stringify(machine)),template:appState.reportTemplates[id]||null,additiveIds:getAdditivesByMachine(id).map(a=>a.id)});
+        recyclePut('machine',id,'deleted',{item:JSON.parse(JSON.stringify(machine)),template:appState.reportTemplates[id]||null,additiveIds:[...new Set([...getAdditivesByMachine(id).map(a=>a.id),...sanitizeRecycleEntries(appState.recycleEntries).filter(e=>e.kind==='additive'&&e.status==='deleted'&&e.payload.item.machineIds?.includes(id)).map(e=>e.id)])]});
         appState.machines = appState.machines.filter(function (item) { return item.id !== id; });
         appState.additives = appState.additives.map(function (item) {
           return {
@@ -25767,7 +25808,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (!window.confirm('確定刪除添加劑「' + additive.name + '」主檔？既有巡檢與加酸歷史紀錄保留；不會自動重新建立。')) {
           return;
         }
-        recyclePut('additive',id,'deleted',{item:JSON.parse(JSON.stringify(additive))});
+        recyclePut('additive',id,'deleted',{item:{...JSON.parse(JSON.stringify(additive)),machineIds:[...new Set([...(additive.machineIds||[]),...sanitizeRecycleEntries(appState.recycleEntries).filter(e=>e.kind==='machine'&&e.status==='deleted'&&e.payload.additiveIds?.includes(id)).map(e=>e.id)])]}});
         appState.additives = appState.additives.filter(function (item) { return item.id !== id; });
         persistState();
         renderAll();
@@ -26231,9 +26272,9 @@ if (typeof module !== 'undefined' && module.exports) {
         const parsed = JSON.parse(text);
         const payload = parseImportStatePayload(parsed);
         const importedState = payload.importedState;
-        const imageList = payload.images;
-
         const preview = mergeStateWithReport(appState, importedState);
+        const referencedImages=new Set(recycleImageIds(preview.mergedState));
+        const imageList = payload.images.filter(image=>referencedImages.has(image.id||image.image_id));
         const imageReport = buildImageMergePreview(imageList);
         const ok = window.confirm(formatMergeReportText(preview.report, imageReport, '合併匯入'));
         if (!ok) {
