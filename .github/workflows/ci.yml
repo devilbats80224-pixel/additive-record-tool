@@ -24,6 +24,14 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
+      - name: Actual legacy to released to repaired preset master migration
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/preset-master-migration-browser.cjs 2>&1 | tee "$RUNNER_TEMP/preset-master-migration.log" || {
+            printf '### Failed: preset master migration\nExpected: old empty device offered one non-destructive migration; current records and deletions retained.\nActual first failure: see stage above.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
       - name: Actual custom machine roles, embedded masters and recycle
         env:
           ADDITIVE_MODELS_CAPTURE_DIR: ${{ runner.temp }}/additive-model-captures

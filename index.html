@@ -2283,6 +2283,10 @@ textarea.is-field-error {
           </article>
 
           <article class="card is-hidden" id="dashboard-editor-panel" style="display:none !important;"></article>
+          <article class="card is-hidden" id="preset-master-offer" style="margin-top:10px;">
+            <p class="hint" id="preset-master-offer-text">舊版尚未載入預設機台與添加劑；不會覆寫現有資料。</p>
+            <button type="button" id="load-preset-masters-btn">載入預設主檔（保留現有）</button>
+          </article>
 
           <div id="dashboard-water-level-view" class="history-view-pane">
             <article class="card" style="margin-top:10px;">
@@ -14888,6 +14892,66 @@ if (typeof module !== 'undefined' && module.exports) {
     return persistPromiseChain;
   }
 
+  // A prior release could persist an empty workspace before presets existed.
+  // Old empty state cannot establish whether it was intentional; offer an
+  // explicit additive-only migration, never automatically resurrect data.
+  function planMissingPresetMasters(current) {
+    if(!EMBEDDED_INITIAL_BACKUP?.state||current.preferences?.presetMasterDecision||
+      (current.recycleEntries||[]).some(e=>['machine','additive'].includes(e.kind)&&e.status!=='restored'))return null;
+    const state=JSON.parse(JSON.stringify(current)),preset=EMBEDDED_INITIAL_BACKUP.state;
+    const machineMap=new Map(),additiveMap=new Map(),newMachineIds=new Set();
+    let machines=0,additives=0;
+    for(const item of preset.machines){
+      const same=state.machines.filter(m=>normalizeText(m.name)===normalizeText(item.name));
+      if(same.length){if(same.length===1&&same[0].model_type===item.model_type&&same[0].machine_role===item.machine_role)machineMap.set(item.id,same[0].id);continue;}
+      if(state.machines.some(m=>m.id===item.id))continue;
+      state.machines.push(JSON.parse(JSON.stringify(item)));machineMap.set(item.id,item.id);newMachineIds.add(item.id);machines++;
+    }
+    for(const item of preset.additives){
+      const related=(item.machineIds||[]).map(id=>machineMap.get(id)).filter(Boolean);
+      const same=state.additives.filter(a=>normalizeText(a.name)===normalizeText(item.name));
+      if(same.length){
+        const existing=same[0];
+        if(same.length===1&&(item.partNumbers||[]).every(n=>(existing.partNumbers||[]).includes(n))){
+          additiveMap.set(item.id,existing.id);
+          existing.machineIds=uniqueStrings([...existing.machineIds,...related.filter(id=>newMachineIds.has(id))]);
+        }
+        continue;
+      }
+      if(state.additives.some(a=>a.id===item.id))continue;
+      state.additives.push({...JSON.parse(JSON.stringify(item)),machineIds:related});additiveMap.set(item.id,item.id);additives++;
+    }
+    for(const id of newMachineIds){
+      const template=JSON.parse(JSON.stringify(preset.reportTemplates[id]));
+      if(!template)continue;
+      template.inspection_columns=template.inspection_columns.map(c=>({...c,additive_id:additiveMap.get(c.additive_id)||''}));
+      template.inspection_chemical_order=template.inspection_chemical_order.map(id=>additiveMap.get(id)).filter(Boolean);
+      state.reportTemplates[id]=template;
+    }
+    if(!machines&&!additives)return null;
+    state.preferences.presetMasterDecision='loaded';
+    state.preferences.machineDisplayOrder=uniqueStrings([...(state.preferences.machineDisplayOrder||[]),...newMachineIds]);
+    return {state,machines,additives};
+  }
+  function renderPresetMasterOffer() {
+    const offer=document.getElementById('preset-master-offer'),plan=planMissingPresetMasters(appState);
+    offer.classList.toggle('is-hidden',!plan);
+    if(plan)document.getElementById('preset-master-offer-text').textContent='可補入預設機台 '+plan.machines+' 台、添加劑 '+plan.additives+' 種；保留現有設定、紀錄和照片。';
+  }
+  async function loadMissingPresetMasters() {
+    if(dashboardEditMode){showFlash('請先儲存或取消表格變更','warn');return;}
+    const plan=planMissingPresetMasters(appState);if(!plan)return;
+    const button=document.getElementById('load-preset-masters-btn');
+    if(button.disabled)return;button.disabled=true;
+    try{
+      appState=sanitizeState(plan.state);
+      await persistState({source:'preset-master-migration'});
+      renderAll();
+      if(!persistLastError)showFlash('已補入預設主檔，保留現有資料','ok',3200);
+      else showFlash('本機儲存尚未確認，請先備份資料','warn',3200);
+    }finally{button.disabled=false;}
+  }
+
   async function initializeStateFromStores() {
     const embeddedState = EMBEDDED_INITIAL_BACKUP && EMBEDDED_INITIAL_BACKUP.state
       ? ensureImportedIdentifiers(sanitizeState(EMBEDDED_INITIAL_BACKUP.state))
@@ -14954,6 +15018,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     appState = sanitizeState(loaded || fallbackState);
+    if(source.indexOf('embedded-baseline')===0&&embeddedState)appState.preferences.presetMasterDecision='loaded';
     const summary = buildStateSummary(appState);
     storageRuntime.lastRevision = summary.revision;
     storageRuntime.lastLoadSource = source;
@@ -15182,6 +15247,7 @@ if (typeof module !== 'undefined' && module.exports) {
     clearLocalRuntimeState({ includeImageFallback: true });
 
     appState = embeddedState;
+    appState.preferences.presetMasterDecision=hasBaseline?'loaded':'reset-empty';
     if (embeddedImages.length) {
       await imageStore.importImages(embeddedImages);
     }
@@ -21426,6 +21492,7 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function renderAll() {
+    renderPresetMasterOffer();
     renderRecycleBin();
     if(!dashboardMasterLease){renderMachineModelOptions(dom.machineModelType.value);refreshMachineRoleSource();}
     renderMachineAndAdditiveSelectors();
@@ -25618,6 +25685,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
 
+    document.getElementById('load-preset-masters-btn').addEventListener('click',()=>void loadMissingPresetMasters());
     document.getElementById('open-recycle-bin-btn').addEventListener('click',()=>{renderRecycleBin();document.getElementById('recycle-bin-dialog').showModal();});
     document.getElementById('recycle-bin-close').addEventListener('click',()=>document.getElementById('recycle-bin-dialog').close());
     document.getElementById('recycle-bin-list').addEventListener('click',e=>{const b=e.target.closest('button[data-recycle-action]');if(b)void restoreOrPurgeRecycle(b.dataset.kind,b.dataset.id,b.dataset.recycleAction);});
