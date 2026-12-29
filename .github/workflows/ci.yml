@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Verify historical Git source in this ephemeral checkout
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse --verify HEAD
       - name: Exact locked browser dependencies
         run: npm ci --ignore-scripts
       - name: Static clean-source regression
