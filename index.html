@@ -11701,7 +11701,8 @@ if (typeof module !== 'undefined' && module.exports) {
       cell_key: cellKey,
       position_code: buildInspectionPositionCode(slotKey, cellKey),
       unit: unit === 'ml' ? 'ml' : '%',
-      visible: source.visible === undefined ? true : Boolean(source.visible)
+      visible: source.visible === undefined ? true : Boolean(source.visible),
+      ...(source.user_configured===true?{user_configured:true}:{})
     };
   }
 
@@ -12035,6 +12036,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const template=state.reportTemplates[machine.id];if(!template)continue;
       const applicable=state.additives.filter(a=>a.machineIds.includes(machine.id));let changed=false;
       for(const c of template.inspection_columns){
+        if(c.user_configured||(!c.additive_id&&template.inspection_mapping_explicit))continue;
         const pos=getInspectionColumnPositionCode(c),slot=normalizeText(c.slot_key),cell=normalizeText(c.cell_key),label=normalizeText(c.label);
         let role=eci?(['ACC','SUP','AGNO3'].includes(label)?label:confirmedHuecl2Role(c.label)):(['BATH1','BATH5'].includes(slot)?(cell==='BTL1'?'ACC':cell==='BTL2'?'SUP':''):'');
         if(!role)continue;
@@ -17741,6 +17743,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       const column = draft.inspectionColumns[idx];
       updater(column, idx, draft);
+      column.user_configured=true;
       draft.inspectionColumns = sanitizeInspectionTemplateColumns(draft.inspectionColumns);
     }, true);
     if (ok) {
@@ -21407,6 +21410,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function renderAll() {
     renderRecycleBin();
+    if(!dashboardMasterLease){renderMachineModelOptions(dom.machineModelType.value);refreshMachineRoleSource();}
     renderMachineAndAdditiveSelectors();
     refreshHistoryFilterOptions();
     renderDashboard();
@@ -22639,7 +22643,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     let imageImportResult = { added: 0, skipped: 0 };
     if (imageList.length > 0) {
-      imageImportResult = await imageStore.importImages(imageList);
+      imageImportResult = await imageStore.importImages(imageList.filter(image=>recycleImageIds(appState).includes(image.id)));
     }
     await persistState({ source: mode === 'replace' ? 'master-read-replace' : 'master-read-merge' });
     renderAll();
@@ -22760,7 +22764,7 @@ if (typeof module !== 'undefined' && module.exports) {
         mergedReport.reportTemplates.updated += preview.report.reportTemplates.updated;
         mergedReport.reportTemplates.skipped += preview.report.reportTemplates.skipped;
         if (Array.isArray(payload.images) && payload.images.length) {
-          const imageResult = await imageStore.importImages(payload.images);
+          const imageResult = await imageStore.importImages(payload.images.filter(image=>recycleImageIds(workingState).includes(image.id)));
           imageAdded += Number(imageResult.added || 0);
           imageSkipped += Number(imageResult.skipped || 0);
         }
@@ -26055,6 +26059,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (!column) {
           return;
         }
+        column.user_configured=true;
         if (action === 'inspection-column-label') {
           column.label = String(target.value || '').trim();
         } else if (action === 'inspection-column-position') {
