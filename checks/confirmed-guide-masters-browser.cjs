@@ -10,7 +10,7 @@ let stage='launch',device='';(async()=>{try{
  for(const [name,engine] of [['desktop',chromium],['mobile',webkit]]){
   device=name;const browser=await engine.launch(),ctx=await browser.newContext({...name==='mobile'?devices['iPhone 13']:{viewport:{width:1280,height:900}},serviceWorkers:'block',timezoneId:'Asia/Taipei'});
   try{let outward=0;const errors=[];await ctx.route(/^https?:/u,r=>r.request().url()===origin+'/'&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,origin+'/')??(outward++,r.abort())));
-   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await wait(p,s=>s.machines.length===0);
+   await ctx.addInitScript(()=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify({machines:[],additives:[],inspections:[],dosingRecords:[]}));});const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await wait(p,s=>s.machines.length===0);
    const m=p.locator('#dashboard-master-dialog');
    for(const [i,x] of data.machines.entries()){
     stage='machine-'+x.name;

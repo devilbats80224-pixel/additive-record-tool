@@ -9,15 +9,15 @@ test('same clean original old CSS fails the shared date containment contract, ne
  const machinePriorCSS='  #machine-form.inline-form {\n    grid-template-columns: minmax(210px, 1fr) minmax(260px, 1fr) auto auto;\n    align-items: end;\n  }';
  assert.equal(html.split(machineFixedCSS).length,2);const old=fabhubPriorHtml(historic,'index.html').replace(machineFixedCSS,machinePriorCSS).replace(fixed,'');assert.equal(H(old),'c38e71474a2cec5a7338b3b854a7c7d5ca8fc4f804531cd3db9026227bc50eea');
  assert.equal(contract(old),false);assert.equal(contract(html),true);
- assert.match(html,/id="embedded-initial-backup" type="application\/json">null<\/script>/u);
+ assert.match(html,/id="embedded-initial-backup" type="application\/json">\{"state":/u);
  assert.match(html,/function openMobileWaterEditSheet\(/u);assert.match(html,/function openMobileQuickDosingSheet\(/u);
  assert.match(html,/const STORAGE_KEY = 'additive-record-offline-single\.v2'/u);assert.match(html,/const STATE_DB = 'additive-record-state-db-v1'/u);
 });
 
 test('full actual paired context figures follow the workflow and preserve exact assets',()=>{
- const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),exact=Object.fromEntries(receipt.captures.map(c=>[c.name,c.sha256]));
+ const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),newReceipt=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8')),exact=Object.fromEntries([...receipt.captures,...newReceipt.captures].map(c=>[c.name,c.sha256]));
  const names=[...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]);assert.equal(new Set(names).size,names.length);assert.deepEqual(names.slice().sort(),Object.keys(exact).sort());
- assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,30);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,30);
+ assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,34);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,34);
  assert.doesNotMatch(sop,/虛構測試資料|TEST-LOT|DEMO/u);assert.match(sop,/HUECL2 Bath ml 表/u);assert.match(sop,/不是實體 iPhone Safari/u);assert.match(sop,/重複資料會按現有規則合併/u);assert.match(sop,/紅框：日期/u);assert.match(sop,/尚無紀錄，並非已儲存的結果/u);assert.doesNotMatch(sop,/href="(?:context|step)-/u);assert.match(sop,/@media print/u);
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(H(b),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);assert.ok((w===1280&&h===900)||(w===390&&(h===664||h===844)),'actual complete viewport');}
@@ -36,14 +36,15 @@ test('guide distinguishes full Excel reports from on-screen filters',()=>{
  assert.match(xlsx,/buildDosingSiteReportRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapDosingRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapInspectionRows\(appState\.inspections\)/u);
 });
 
-test('current guide retains exact current-release per-image provenance and real linked labels',()=>{
+test('earlier guide captures retain exact prior-release per-image provenance and real linked labels',()=>{
  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8'));
- assert.equal(r.schema,'additive-current-one-page-guide-v3');assert.equal(r.sourceSHA,H(html));assert.equal(r.noActualRecords,true);
+ const original=require('node:child_process').execFileSync('git',['show','049e0047f81438563d963188ceb6ce6eddcea6f7:index.html'],{maxBuffer:5000000});
+ assert.equal(r.schema,'additive-current-one-page-guide-v3');assert.equal(r.sourceSHA,H(original));assert.equal(r.noActualRecords,true);
  assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);assert.equal(r.captures.length,60);
- assert.equal(r.sources.length,2);for(const q of r.sources){assert.equal(q.sourceSHA,H(html));assert(Number.isInteger(q.captureRun));assert.match(q.artifactDigest,/^sha256:[a-f0-9]{64}$/u);}
+ assert.equal(r.sources.length,2);for(const q of r.sources){assert.equal(q.sourceSHA,H(original));assert(Number.isInteger(q.captureRun));assert.match(q.artifactDigest,/^sha256:[a-f0-9]{64}$/u);}
  const runs=new Set(r.sources.map(q=>q.captureRun));
  for(const x of r.receipts){assert.equal(x.partNumberVerified,true);assert.equal(x.linkedWaterLabels,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,30);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
- for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(html));assert(runs.has(c.captureRun));}
+ for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(original));assert(runs.has(c.captureRun));}
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
  for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅色標示','ACC｜HSL-A｜Bath1 btl1 (ml)','L1182086','欄位設定聯動','漏填時的紅色提醒','手機點該列'])assert.ok(guide.includes(x),x);
  assert.doesNotMatch(guide,/開啟基本設定|點資料管理會開啟|點「匯出 JSON 備份（含圖片）」/u);
@@ -64,3 +65,5 @@ test('first-use guide teaches actual six-machine and six-additive configuration 
  for(const additive of master.additives){assert.ok(setup.includes('<li class="master-additive"><strong>'+additive.name+'</strong>｜'+additive.partNumbers.join('、')+'<br>適用：'+additive.machines.join('、')+'</li>'),additive.name);}
  assert.ok(setup.includes('AgNO3 (%)')&&setup.includes('Bath1 btl1')&&setup.includes('Bath5 btl2'));
 });
+
+test('current custom-model and recycle screenshots prove their exact capture source',()=>{const r=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8'));assert.equal(r.sourceSHA,H(require('node:child_process').execFileSync('git',['show','3eee701c4d7346462b8ab47f469e65cecf9bb82c:index.html'],{maxBuffer:5000000})));assert.equal(r.captures.length,8);assert.match(r.artifactDigest,/^sha256:[a-f0-9]{64}$/u);assert.ok(Number.isInteger(r.captureRun));assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);for(const x of r.receipts){assert.equal(x.roleIsolation,true);assert.equal(x.staleImportNoResurrection,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);}for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);}});

@@ -17,7 +17,7 @@ let stage='setup',device='';const receipts=[];
   let outward=0;const errors=[],markerCount={};
   try{
    await context.route(/^https?:/u,r=>r.request().url()===origin+'/'&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,origin+'/')??(outward++,r.abort())));
-   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await waitState(p,s=>s.machines.length===0);
+   await context.addInitScript(()=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify({machines:[],additives:[],inspections:[],dosingRecords:[]}));});const p=await context.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await waitState(p,s=>s.machines.length===0);
    const sw=v=>p.locator('#dashboard-edit-floating-bar [data-dashboard-view="'+v+'"]'),flash=()=>p.locator('#global-flash.is-show').waitFor({state:'hidden'}),master=p.locator('#dashboard-master-dialog');
    const shot=async(step,l,extras=[])=>{if(requested&&!requested.has(step))return;stage=step;await l.waitFor({state:'visible'});await l.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const proof=await captureFullContext({page:p,locator:l,extras,dir:out,step,device,requireAll:true,omitSingleBadge:true,verifyMarkerPixels:true});markerCount[step]=proof.length;console.log(JSON.stringify({step,device,markers:proof.length}));};
    assert.equal(await p.locator('[data-tab="settings"]').count(),0);await flash();
@@ -36,7 +36,7 @@ let stage='setup',device='';const receipts=[];
    const masterState=await state(p);const [a,b]=masters.map(([name])=>masterState.additives.find(x=>x.name===name).id);
    await p.locator('#dashboard-floating-edit-toggle').click();const editWater=p.locator('#history-inspection-report-sections .excel-block');
    assert.deepEqual(await editWater.locator('.inline-column-field > span').evaluateAll(es=>es.slice(0,4).map(e=>e.textContent)),['添加劑種類','水位單位','添加劑品名','Loc 位置']);await shot('14',editWater.locator('[data-action="add-inline-inspection-column"]'));
-   for(let i=0;i<4;i++)await editWater.locator('[data-action="inline-inspection-col-additive"]').nth(i).selectOption([a,b,a,b][i]);
+   for(let i=0;i<4;i++){const field=editWater.locator('[data-action="inline-inspection-col-label"]').nth(i);await field.fill(labels[i]);await field.press('Tab');await editWater.locator('[data-action="inline-inspection-col-additive"]').nth(i).selectOption([a,b,a,b][i]);}
    await shot('28',editWater.locator('[data-action="inline-inspection-col-additive"]').first());
    const title=editWater.locator('[data-action="inline-inspection-title"]');await title.fill('HUECL2 Bath ml 表');await title.press('Tab');await p.locator('#dashboard-floating-save').click();
    const saved=await waitState(p,s=>s.machines.length===1&&s.reportTemplates[s.machines[0].id]?.inspection_title==='HUECL2 Bath ml 表');const m=saved.machines[0].id;
