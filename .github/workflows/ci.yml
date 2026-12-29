@@ -25,6 +25,8 @@ jobs:
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
       - name: Actual legacy to released to repaired preset master migration
+        env:
+          PRESET_CAPTURE_DIR: ${{ runner.temp }}/preset-migration-captures
         shell: bash
         run: |
           set -o pipefail
@@ -32,6 +34,11 @@ jobs:
             printf '### Failed: preset master migration\nExpected: old empty device offered one non-destructive migration; current records and deletions retained.\nActual first failure: see stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preset-master-migration-captures
+          path: ${{ runner.temp }}/preset-migration-captures
+          if-no-files-found: error
       - name: Actual custom machine roles, embedded masters and recycle
         env:
           ADDITIVE_MODELS_CAPTURE_DIR: ${{ runner.temp }}/additive-model-captures
