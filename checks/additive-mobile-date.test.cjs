@@ -15,9 +15,10 @@ test('same clean original old CSS fails the shared date containment contract, ne
 });
 
 test('full actual paired context figures follow the workflow and preserve exact assets',()=>{
- const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),newReceipt=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8')),exact=Object.fromEntries([...receipt.captures,...newReceipt.captures].map(c=>[c.name,c.sha256]));
+ const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),newReceipt=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8')),tableReceipt=JSON.parse(fs.readFileSync(path.join(__dirname,'inspection-table-guide-receipt.json'),'utf8')),exact=Object.fromEntries([...receipt.captures,...newReceipt.captures,...tableReceipt.captures].map(c=>[c.name,c.sha256]));
+ assert.equal(tableReceipt.sourceSHA,H(html));assert.equal(tableReceipt.syntheticRecordsOnly,true);assert.ok(tableReceipt.captures.some(c=>c.name==='context-37-mobile.png'));
  const names=[...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]);assert.equal(new Set(names).size,names.length);assert.deepEqual(names.slice().sort(),Object.keys(exact).sort());
- assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,34);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,34);
+ assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,40);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,40);
  assert.doesNotMatch(sop,/虛構測試資料|TEST-LOT|DEMO/u);assert.match(sop,/HUECL2 Bath ml 表/u);assert.match(sop,/不是實體 iPhone Safari/u);assert.match(sop,/重複資料會按現有規則合併/u);assert.match(sop,/紅框：日期/u);assert.match(sop,/尚無紀錄，並非已儲存的結果/u);assert.doesNotMatch(sop,/href="(?:context|step)-/u);assert.match(sop,/@media print/u);
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(H(b),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);assert.ok((w===1280&&h===900)||(w===390&&(h===664||h===844)),'actual complete viewport');}
@@ -44,7 +45,7 @@ test('earlier guide captures retain exact prior-release per-image provenance and
  assert.equal(r.sources.length,2);for(const q of r.sources){assert.equal(q.sourceSHA,H(original));assert(Number.isInteger(q.captureRun));assert.match(q.artifactDigest,/^sha256:[a-f0-9]{64}$/u);}
  const runs=new Set(r.sources.map(q=>q.captureRun));
  for(const x of r.receipts){assert.equal(x.partNumberVerified,true);assert.equal(x.linkedWaterLabels,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,30);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
- for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(original));assert(runs.has(c.captureRun));}
+ const current=JSON.parse(fs.readFileSync(path.join(__dirname,'inspection-table-guide-receipt.json'),'utf8'));const replaced=new Set(current.captures.map(c=>c.name));for(const c of r.captures){const b=replaced.has(c.name)?require('node:child_process').execFileSync('git',['show','1a2212e50c5ca4fc98c47ffb9b3e16cbe74802a1:sop/'+c.name],{maxBuffer:5000000}):fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(original));assert(runs.has(c.captureRun));}
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
  for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅色標示','ACC｜HSL-A｜Bath1 btl1 (ml)','L1182086','欄位設定聯動','漏填時的紅色提醒','手機點該列'])assert.ok(guide.includes(x),x);
  assert.doesNotMatch(guide,/開啟基本設定|點資料管理會開啟|點「匯出 JSON 備份（含圖片）」/u);
