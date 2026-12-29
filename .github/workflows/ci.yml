@@ -63,7 +63,7 @@ jobs:
       - name: Current public guide modal marker regression (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
-          ADDITIVE_GUIDE_STEPS: "12,13,14,27"
+          ADDITIVE_GUIDE_STEPS: "12,13,14,27,28,29,30"
         run: node checks/additive-current-guide-capture.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
