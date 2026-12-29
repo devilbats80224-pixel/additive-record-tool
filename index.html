@@ -18599,7 +18599,24 @@ if (typeof module !== 'undefined' && module.exports) {
       if(!columnMap.has(key))columnMap.set(key,sanitizeInspectionTemplateColumn({key,label:known?label:label+'（未指定 Loc）',additive_id:record.additive_id,unit,slot_key:known?slot:'',cell_key:known?cell:'',visible:true},columnMap.size));
       return columnMap.get(key);
     }
+    const historicalColumns=new Map();
+    function preservedHistoryColumn(record) {
+      const label=String(record.inspection_display_name||record.additive_name||record.template_column_key||'未識別欄位');
+      const additive=String(record.additive_name||'');
+      const name=additive&&!normalizeText(label).includes(normalizeText(additive))?label+'｜'+additive:label;
+      const slot=String(record.inspection_slot_key||''),cell=String(record.inspection_cell_key||'');
+      const unit=normalizeInspectionUnit(record.remaining_unit);
+      const signature=JSON.stringify([record.template_column_key,record.additive_id,name,slot,cell,unit]);
+      if(historicalColumns.has(signature))return historicalColumns.get(signature);
+      let key='history_snapshot_'+historicalColumns.size;while(columnMap.has(key))key+='_';
+      const column=sanitizeInspectionTemplateColumn({key,label:name,additive_id:record.additive_id||'',unit,slot_key:slot,cell_key:cell,visible:true},columnMap.size);
+      historicalColumns.set(signature,column);columnMap.set(column.key,column);return column;
+    }
     function resolveColumn(record) {
+      // Removed master data must not remove historical rows from the report.
+      // Use only the stored snapshot (including an original raw column key when
+      // older records had no label); never infer a current bottle or material.
+      if(!findMachine(record.machine_id)||(record.additive_id&&!findAdditive(record.additive_id)))return preservedHistoryColumn(record);
       const recordDirectKey = String(record.template_column_key || record.inspection_cell_key || '').trim();
       const recordSlotKey = normalizeText(record.inspection_slot_key || '');
       const hasTemplateHints = Boolean(recordDirectKey || recordSlotKey);
@@ -22142,6 +22159,12 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       xlsx.utils.book_append_sheet(workbook, sheet, title);
     });
+    const orphanGroups=new Map();
+    for(const row of appState.inspections){if(findMachine(row.machine_id))continue;const key=row.machine_id||('name::'+(row.machine_name||'未知機台'));if(!orphanGroups.has(key))orphanGroups.set(key,[]);orphanGroups.get(key).push(row);}
+    for(const rows of orphanGroups.values()){
+      const title=sanitizeSheetName((rows[0].machine_name||'未知機台')+'（歷史）','歷史巡檢',workbook.SheetNames);
+      xlsx.utils.book_append_sheet(workbook,createSheet(mapInspectionReportRows(rows)),title);
+    }
   }
 
   function appendRawDataSheets(workbook) {
