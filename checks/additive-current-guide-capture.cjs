@@ -17,7 +17,7 @@ let stage='setup',device='';const receipts=[];
   let outward=0;const errors=[],markerCount={};
   try{
    await context.route(/^https?:/u,r=>r.request().url()===origin+'/'&&r.request().isNavigationRequest()?r.continue():(exactIconRoute(r,origin+'/')??(outward++,r.abort())));
-   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await waitState(p,s=>s.machines.length===0);
+   await context.addInitScript(()=>{if(!localStorage.getItem('additive-record-offline-single.v2'))localStorage.setItem('additive-record-offline-single.v2',JSON.stringify({machines:[],additives:[],inspections:[],dosingRecords:[]}));});const p=await context.newPage();p.on('pageerror',e=>errors.push(e.name));await p.goto(origin+'/');await waitState(p,s=>s.machines.length===0);
    const sw=v=>p.locator('#dashboard-edit-floating-bar [data-dashboard-view="'+v+'"]'),flash=()=>p.locator('#global-flash.is-show').waitFor({state:'hidden'}),master=p.locator('#dashboard-master-dialog');
    const shot=async(step,l,extras=[])=>{if(requested&&!requested.has(step))return;stage=step;await l.waitFor({state:'visible'});await l.evaluate(e=>e.scrollIntoView({block:'center',inline:'nearest'}));await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const proof=await captureFullContext({page:p,locator:l,extras,dir:out,step,device,requireAll:true,omitSingleBadge:true,verifyMarkerPixels:true});markerCount[step]=proof.length;console.log(JSON.stringify({step,device,markers:proof.length}));};
    assert.equal(await p.locator('[data-tab="settings"]').count(),0);await flash();

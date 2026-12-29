@@ -24,7 +24,7 @@ dosingRecords.push({record_id:'synthetic-dosing-'+i+'-'+j,machine_id:machine,mac
   try{
    let c=await isolated(browser,base,opt);context=c.context;let p=await context.newPage();await p.goto(base+'/old');
    mark('actual-old-red');assert.equal(await p.locator('[data-tab="settings"]').count(),1);assert.equal(await p.locator('#dashboard-edit-mode-toggle').count(),1);assert.equal(await p.locator('[data-action="add-dashboard-machine"]').count(),0);c.check();await context.close();
-   c=await isolated(browser,base,opt);context=c.context;p=await context.newPage();await p.goto(base+'/current');await waitState(p,s=>s.machines.length===0);
+   c=await isolated(browser,base,opt,{machines:[],additives:[],inspections:[],dosingRecords:[]});context=c.context;p=await context.newPage();await p.goto(base+'/current');await waitState(p,s=>s.machines.length===0);
    mark('fresh-one-page');assert.equal(await p.locator('[data-tab="settings"]').count(),0);assert.equal(await p.locator('#dashboard-edit-floating-bar').count(),1);
    await p.locator('#dashboard-water-level-view [data-action="add-dashboard-machine"]').click();await master(p).waitFor({state:'visible'});
    await master(p).locator('#machine-name').fill('SYNTHETIC A');await master(p).locator('#machine-form button[type="submit"]').click();await master(p).waitFor({state:'hidden'});let s=await waitState(p,s=>s.machines.length===1);const machine=s.machines[0].id;

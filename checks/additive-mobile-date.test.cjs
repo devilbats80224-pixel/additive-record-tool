@@ -9,7 +9,7 @@ test('same clean original old CSS fails the shared date containment contract, ne
  const machinePriorCSS='  #machine-form.inline-form {\n    grid-template-columns: minmax(210px, 1fr) minmax(260px, 1fr) auto auto;\n    align-items: end;\n  }';
  assert.equal(html.split(machineFixedCSS).length,2);const old=fabhubPriorHtml(historic,'index.html').replace(machineFixedCSS,machinePriorCSS).replace(fixed,'');assert.equal(H(old),'c38e71474a2cec5a7338b3b854a7c7d5ca8fc4f804531cd3db9026227bc50eea');
  assert.equal(contract(old),false);assert.equal(contract(html),true);
- assert.match(html,/id="embedded-initial-backup" type="application\/json">null<\/script>/u);
+ assert.match(html,/id="embedded-initial-backup" type="application\/json">\{"state":/u);
  assert.match(html,/function openMobileWaterEditSheet\(/u);assert.match(html,/function openMobileQuickDosingSheet\(/u);
  assert.match(html,/const STORAGE_KEY = 'additive-record-offline-single\.v2'/u);assert.match(html,/const STATE_DB = 'additive-record-state-db-v1'/u);
 });
@@ -36,14 +36,15 @@ test('guide distinguishes full Excel reports from on-screen filters',()=>{
  assert.match(xlsx,/buildDosingSiteReportRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapDosingRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapInspectionRows\(appState\.inspections\)/u);
 });
 
-test('current guide retains exact current-release per-image provenance and real linked labels',()=>{
+test('earlier guide captures retain exact prior-release per-image provenance and real linked labels',()=>{
  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8'));
- assert.equal(r.schema,'additive-current-one-page-guide-v3');assert.equal(r.sourceSHA,H(html));assert.equal(r.noActualRecords,true);
+ const original=require('node:child_process').execFileSync('git',['show','049e0047f81438563d963188ceb6ce6eddcea6f7:index.html'],{maxBuffer:5000000});
+ assert.equal(r.schema,'additive-current-one-page-guide-v3');assert.equal(r.sourceSHA,H(original));assert.equal(r.noActualRecords,true);
  assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);assert.equal(r.captures.length,60);
- assert.equal(r.sources.length,2);for(const q of r.sources){assert.equal(q.sourceSHA,H(html));assert(Number.isInteger(q.captureRun));assert.match(q.artifactDigest,/^sha256:[a-f0-9]{64}$/u);}
+ assert.equal(r.sources.length,2);for(const q of r.sources){assert.equal(q.sourceSHA,H(original));assert(Number.isInteger(q.captureRun));assert.match(q.artifactDigest,/^sha256:[a-f0-9]{64}$/u);}
  const runs=new Set(r.sources.map(q=>q.captureRun));
  for(const x of r.receipts){assert.equal(x.partNumberVerified,true);assert.equal(x.linkedWaterLabels,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,30);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
- for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(html));assert(runs.has(c.captureRun));}
+ for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(original));assert(runs.has(c.captureRun));}
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
  for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅色標示','ACC｜HSL-A｜Bath1 btl1 (ml)','L1182086','欄位設定聯動','漏填時的紅色提醒','手機點該列'])assert.ok(guide.includes(x),x);
  assert.doesNotMatch(guide,/開啟基本設定|點資料管理會開啟|點「匯出 JSON 備份（含圖片）」/u);

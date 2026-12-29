@@ -24,6 +24,25 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
+      - name: Actual custom machine roles, embedded masters and recycle
+        env:
+          ADDITIVE_MODELS_CAPTURE_DIR: ${{ runner.temp }}/additive-model-captures
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/custom-models-browser.cjs 2>&1 | tee "$RUNNER_TEMP/additive-models.log" || {
+            printf '### Failed: custom machine roles, embedded masters and recycle
+Expected: exact seed, independent roles, reusable settings, restore/purge and stale-merge protection.
+Actual first failed phase: see closed stage above.
+' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: additive-model-captures
+          path: ${{ runner.temp }}/additive-model-captures
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual old live RED and current durable draft persistence
         run: node checks/draft-persistence-browser.cjs
       - name: Actual direct handoff and master integrity
