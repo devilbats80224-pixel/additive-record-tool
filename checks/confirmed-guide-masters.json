@@ -1,0 +1,103 @@
+{
+  "machines": [
+    {
+      "name": "HUECL1",
+      "model": "NEXT",
+      "role": "main"
+    },
+    {
+      "name": "HUECL1 ECI",
+      "model": "NEXT",
+      "role": "eci"
+    },
+    {
+      "name": "KUECL1",
+      "model": "NEXT",
+      "role": "main"
+    },
+    {
+      "name": "KUECL1 ECI",
+      "model": "NEXT",
+      "role": "eci"
+    },
+    {
+      "name": "HUECL2",
+      "model": "3D",
+      "role": "main"
+    },
+    {
+      "name": "HUECL2 ECI",
+      "model": "3D",
+      "role": "eci"
+    }
+  ],
+  "additives": [
+    {
+      "name": "Trameca-A",
+      "partNumbers": [
+        "L118281"
+      ],
+      "machines": [
+        "HUECL1",
+        "HUECL1 ECI",
+        "KUECL1",
+        "KUECL1 ECI"
+      ]
+    },
+    {
+      "name": "Trameca-SC",
+      "partNumbers": [
+        "L118283"
+      ],
+      "machines": [
+        "HUECL1",
+        "HUECL1 ECI",
+        "KUECL1",
+        "KUECL1 ECI"
+      ]
+    },
+    {
+      "name": "FIL-L",
+      "partNumbers": [
+        "L118294"
+      ],
+      "machines": [
+        "HUECL1",
+        "HUECL1 ECI",
+        "KUECL1",
+        "KUECL1 ECI"
+      ]
+    },
+    {
+      "name": "AgNo3",
+      "partNumbers": [
+        "L118183"
+      ],
+      "machines": [
+        "HUECL1 ECI",
+        "KUECL1 ECI",
+        "HUECL2 ECI"
+      ]
+    },
+    {
+      "name": "HSL-A",
+      "partNumbers": [
+        "L1182086"
+      ],
+      "machines": [
+        "HUECL2",
+        "HUECL2 ECI"
+      ]
+    },
+    {
+      "name": "HSL-B",
+      "partNumbers": [
+        "L1182085"
+      ],
+      "machines": [
+        "HUECL2",
+        "HUECL2 ECI"
+      ]
+    }
+  ]
+}
