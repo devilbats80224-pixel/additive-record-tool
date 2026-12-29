@@ -873,6 +873,20 @@ th {
   display: grid;
   gap: 6px;
 }
+
+.record-table-footer {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0 2px;
+}
+.record-table-footer .hint { flex: 1 1 100%; margin: 0; }
+.record-table-footer button { max-width: 100%; white-space: normal; }
+.excel-report-table td.action-col { display: table-cell; min-width: 90px; }
+.excel-report-table td.action-col > button { display: block; width: 100%; margin: 0 0 4px; }
+.excel-report-table td.action-col > button:last-child { margin-bottom: 0; }
 .offline-banner {
   margin-top: 8px;
   background: #eef7ff;
@@ -2200,8 +2214,10 @@ textarea.is-field-error {
             <div class="dashboard-mode-strip" aria-label="交接紀錄">
               <div class="button-group">
                 <button type="button" id="copy-today-handoff-btn" class="secondary">複製今日交接字串</button>
+                <button type="button" id="copy-full-handoff-btn" class="secondary">複製完整交接字串</button>
                 <button type="button" id="open-handoff-import-modal-btn">貼上交接字串匯入</button>
               </div>
+              <p class="hint">交接字串不含照片；含照片請使用完整 JSON 備份。</p>
               <details id="shared-folder-controls" class="is-hidden">
                 <summary>共用資料夾</summary>
                 <div id="dashboard-write-tools" class="dashboard-write-tools">
@@ -14561,6 +14577,7 @@ if (typeof module !== 'undefined' && module.exports) {
     dashboardMainView: document.getElementById('dashboard-main-view'),
     dashboardMainViewButtons: Array.from(document.querySelectorAll('[data-dashboard-view]')),
     sharedFolderControls: document.getElementById('shared-folder-controls'),
+    copyFullHandoffBtn: document.getElementById('copy-full-handoff-btn'),
     copyTodayHandoffBtn: document.getElementById('copy-today-handoff-btn'),
     dashboardWriteTools: document.getElementById('dashboard-write-tools'),
     openHandoffImportModalBtn: document.getElementById('open-handoff-import-modal-btn'),
@@ -19059,6 +19076,8 @@ if (typeof module !== 'undefined' && module.exports) {
       const columns = getDosingColumnOrderForMachine(machineId);
       const dosingColumnLabels = sanitizeDosingColumnLabels(template.dosing_column_labels);
       const includeActions = Boolean(opts.includeActions);
+      const inlineAddOpened = !isMobileViewport() && dashboardInlineDosingAddSet.has(machineId);
+      const hasActionColumn = includeActions && limitedRows.length > 0;
       const machine = findMachine(machineId);
       const isKnownMachine = Boolean(machine);
       const machineAdditives = getAdditivesByMachine(machineId);
@@ -19137,24 +19156,16 @@ if (typeof module !== 'undefined' && module.exports) {
         }
         headRow.appendChild(th);
       });
-      if (includeActions) {
+      if (hasActionColumn) {
         const th = document.createElement('th');
-        th.textContent = '操作';
+        th.textContent = '紀錄管理';
         headRow.appendChild(th);
       }
       thead.appendChild(headRow);
       table.appendChild(thead);
 
       const tbody = document.createElement('tbody');
-      if (!limitedRows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = columns.length + (includeActions ? 1 : 0);
-        td.className = 'hint';
-        td.textContent = '目前尚無紀錄';
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-      } else {
+      if (limitedRows.length) {
         limitedRows.forEach(function (record) {
           const editing = dashboardInlineDosingEditSet.has(record.record_id);
           const tr = document.createElement('tr');
@@ -19229,8 +19240,8 @@ if (typeof module !== 'undefined' && module.exports) {
                 + '<button type="button" class="danger mini-btn" data-action="delete-dosing" data-id="' + escapeHtml(record.record_id) + '">刪除</button>';
             } else {
               actionTd.innerHTML = ''
-                + '<button type="button" class="secondary mini-btn" data-action="start-inline-edit-dosing" data-id="' + escapeHtml(record.record_id) + '">編輯列</button>'
-                + '<button type="button" class="secondary mini-btn" data-action="view-image" data-id="' + escapeHtml(record.record_id) + '"' + (record.image_id ? '' : ' disabled') + '>照片</button>'
+                + '<button type="button" class="secondary mini-btn" data-action="start-inline-edit-dosing" data-id="' + escapeHtml(record.record_id) + '">編輯</button>'
+                + (record.image_id ? '<button type="button" class="secondary mini-btn" data-action="view-image" data-id="' + escapeHtml(record.record_id) + '">查看照片</button>' : '')
                 + '<button type="button" class="danger mini-btn" data-action="delete-dosing" data-id="' + escapeHtml(record.record_id) + '">刪除</button>';
             }
             tr.appendChild(actionTd);
@@ -19239,22 +19250,27 @@ if (typeof module !== 'undefined' && module.exports) {
         });
       }
 
-      const inlineAddOpened = !isMobileViewport() && dashboardInlineDosingAddSet.has(machineId);
-      const triggerTr = document.createElement('tr');
-      triggerTr.className = 'inline-add-trigger-row';
-      const triggerTd = document.createElement('td');
-      triggerTd.colSpan = columns.length + (includeActions ? 1 : 0);
-      triggerTd.innerHTML = '<button type="button" class="secondary mini-btn" data-action="toggle-inline-add-dosing" data-machine-id="' + escapeHtml(machineId) + '">'
-        + (inlineAddOpened ? '取消新增' : '+ 新增本機台加酸紀錄')
-        + '</button>';
-      triggerTr.appendChild(triggerTd);
-      tbody.appendChild(triggerTr);
+      const footer = document.createElement('div');
+      footer.className = 'record-table-footer';
+      if (!limitedRows.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = '目前尚無紀錄';
+        footer.appendChild(empty);
+      }
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'secondary mini-btn';
+      trigger.dataset.action = 'toggle-inline-add-dosing';
+      trigger.dataset.machineId = machineId;
+      trigger.textContent = inlineAddOpened ? '取消新增' : '+ 新增本機台加酸紀錄';
+      footer.appendChild(trigger);
 
       if (inlineAddOpened) {
         const editorTr = document.createElement('tr');
         editorTr.className = 'inline-add-row';
         const editorTd = document.createElement('td');
-        editorTd.colSpan = columns.length + (includeActions ? 1 : 0);
+        editorTd.colSpan = columns.length + (hasActionColumn ? 1 : 0);
         const form = createDashboardDosingQuickForm(machineId, machineName, columns, { inlineMode: true });
         form.classList.remove('is-hidden');
         form.classList.add('table-inline-form');
@@ -19267,6 +19283,7 @@ if (typeof module !== 'undefined' && module.exports) {
       table.appendChild(tbody);
       wrap.appendChild(table);
       block.appendChild(wrap);
+      block.appendChild(footer);
       container.appendChild(block);
     });
   }
@@ -19337,11 +19354,16 @@ if (typeof module !== 'undefined' && module.exports) {
       const machineRows = machineInfo.rows;
       const template = getMachineReportTemplate(machineId);
       const includeActions = Boolean(opts.includeActions);
+      const inlineAddOpened = !isMobileViewport() && dashboardInlineWaterAddSet.has(machineId);
       const matrix = buildInspectionReportMatrix(machineRows, {
         machineId: machineId,
         columns: template.inspection_columns,
         showRemark: template.inspection_show_remark
       });
+      const lineRows = Number.isFinite(Number(opts.maxRowsPerMachine))
+        ? matrix.rows.slice(0, Math.max(1, Math.round(Number(opts.maxRowsPerMachine))))
+        : matrix.rows;
+      const hasActionColumn = includeActions && (lineRows.length > 0 || inlineAddOpened);
       const machine = findMachine(machineId);
       const isKnownMachine = Boolean(machine);
       const machineAdditives = getAdditivesByMachine(machineId);
@@ -19385,6 +19407,9 @@ if (typeof module !== 'undefined' && module.exports) {
       const shiftTh = document.createElement('th');
       shiftTh.textContent = 'Shift';
       headRow.appendChild(shiftTh);
+      const inspectorTh = document.createElement('th');
+      inspectorTh.textContent = '巡檢者';
+      headRow.appendChild(inspectorTh);
 
       matrix.columns.forEach(function (column, columnIndex) {
         const th = document.createElement('th');
@@ -19475,28 +19500,16 @@ if (typeof module !== 'undefined' && module.exports) {
         th.textContent = 'Remark';
         headRow.appendChild(th);
       }
-      if (includeActions) {
+      if (hasActionColumn) {
         const th = document.createElement('th');
-        th.textContent = '操作';
+        th.textContent = lineRows.length ? '紀錄管理' : '新增';
         headRow.appendChild(th);
       }
       thead.appendChild(headRow);
       table.appendChild(thead);
 
       const tbody = document.createElement('tbody');
-      const lineRows = Number.isFinite(Number(opts.maxRowsPerMachine))
-        ? matrix.rows.slice(0, Math.max(1, Math.round(Number(opts.maxRowsPerMachine))))
-        : matrix.rows;
-
-      if (!lineRows.length) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 2 + matrix.columns.length + (matrix.showRemark ? 1 : 0) + (includeActions ? 1 : 0);
-        td.className = 'hint';
-        td.textContent = '目前尚無紀錄';
-        tr.appendChild(td);
-        tbody.appendChild(tr);
-      } else {
+      if (lineRows.length) {
         lineRows.forEach(function (row) {
           const rowKey = String(row.row_key || '').trim();
           const editing = dashboardInlineWaterEditSet.has(rowKey);
@@ -19518,10 +19531,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
           if (editing) {
             const dateTd = document.createElement('td');
-            dateTd.innerHTML = '<div class="inline-cell-stack">'
-              + '<input class="inline-cell-input" type="date" data-field="inline-date" value="' + escapeHtml(row.date || localDateInputValue(new Date())) + '" />'
-              + '<input class="inline-cell-input" type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(row.operator_name || '') + '" />'
-              + '</div>';
+            dateTd.innerHTML = '<input class="inline-cell-input" type="date" data-field="inline-date" value="' + escapeHtml(row.date || localDateInputValue(new Date())) + '" />';
             tr.appendChild(dateTd);
 
             const shiftTd = document.createElement('td');
@@ -19537,6 +19547,9 @@ if (typeof module !== 'undefined' && module.exports) {
             shiftSelect.value = row.shift || SHIFT_OPTIONS[0];
             shiftTd.appendChild(shiftSelect);
             tr.appendChild(shiftTd);
+            const inspectorTd = document.createElement('td');
+            inspectorTd.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-operator" aria-label="巡檢者" placeholder="必填" value="' + escapeHtml(row.operator_name || '') + '" required />';
+            tr.appendChild(inspectorTd);
 
             matrix.columns.forEach(function (column) {
               const td = document.createElement('td');
@@ -19564,11 +19577,11 @@ if (typeof module !== 'undefined' && module.exports) {
               actionTd.innerHTML = ''
                 + '<button type="button" class="secondary mini-btn" data-action="save-inline-edit-water" data-row-key="' + escapeHtml(rowKey) + '">儲存</button>'
                 + '<button type="button" class="secondary mini-btn" data-action="cancel-inline-edit-water" data-row-key="' + escapeHtml(rowKey) + '">取消</button>'
-                + '<button type="button" class="danger mini-btn" data-action="delete-water-row" data-row-key="' + escapeHtml(rowKey) + '">刪除列</button>';
+                + '<button type="button" class="danger mini-btn" data-action="delete-water-row" data-row-key="' + escapeHtml(rowKey) + '">刪除</button>';
               tr.appendChild(actionTd);
             }
           } else {
-            [row.date || '-', row.shift || '-'].forEach(function (value) {
+            [row.date || '-', row.shift || '-', row.operator_name || ''].forEach(function (value) {
               const td = document.createElement('td');
               td.textContent = value;
               tr.appendChild(td);
@@ -19594,8 +19607,8 @@ if (typeof module !== 'undefined' && module.exports) {
               const actionTd = document.createElement('td');
               actionTd.className = 'action-col';
               actionTd.innerHTML = ''
-                + '<button type="button" class="secondary mini-btn" data-action="edit-water-row" data-row-key="' + escapeHtml(rowKey) + '">編輯列</button>'
-                + '<button type="button" class="danger mini-btn" data-action="delete-water-row" data-row-key="' + escapeHtml(rowKey) + '">刪除列</button>';
+                + '<button type="button" class="secondary mini-btn" data-action="edit-water-row" data-row-key="' + escapeHtml(rowKey) + '">編輯</button>'
+                + '<button type="button" class="danger mini-btn" data-action="delete-water-row" data-row-key="' + escapeHtml(rowKey) + '">刪除</button>';
               tr.appendChild(actionTd);
             }
           }
@@ -19603,22 +19616,27 @@ if (typeof module !== 'undefined' && module.exports) {
         });
       }
 
-      const inlineAddOpened = !isMobileViewport() && dashboardInlineWaterAddSet.has(machineId);
-      const triggerTr = document.createElement('tr');
-      triggerTr.className = 'inline-add-trigger-row';
-      const triggerTd = document.createElement('td');
-      triggerTd.colSpan = 2 + matrix.columns.length + (matrix.showRemark ? 1 : 0) + (includeActions ? 1 : 0);
-      triggerTd.innerHTML = '<button type="button" class="secondary mini-btn" data-action="toggle-inline-add-water" data-machine-id="' + escapeHtml(machineId) + '">'
-        + (inlineAddOpened ? '取消新增' : '+ 新增本機台水位紀錄')
-        + '</button>';
-      triggerTr.appendChild(triggerTd);
-      tbody.appendChild(triggerTr);
+      const footer = document.createElement('div');
+      footer.className = 'record-table-footer';
+      if (!lineRows.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = '目前尚無紀錄';
+        footer.appendChild(empty);
+      }
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'secondary mini-btn';
+      trigger.dataset.action = 'toggle-inline-add-water';
+      trigger.dataset.machineId = machineId;
+      trigger.textContent = inlineAddOpened ? '取消新增' : '+ 新增本機台水位紀錄';
+      footer.appendChild(trigger);
 
       if (inlineAddOpened) {
         const miniHeaderTr = document.createElement('tr');
         miniHeaderTr.className = 'inline-mini-header-row';
         const miniHeaderTd = document.createElement('td');
-        miniHeaderTd.colSpan = 2 + matrix.columns.length + (matrix.showRemark ? 1 : 0) + (includeActions ? 1 : 0);
+        miniHeaderTd.colSpan = 3 + matrix.columns.length + (matrix.showRemark ? 1 : 0) + (hasActionColumn ? 1 : 0);
         const miniHeaderLabels = ['日期', '班別', '巡檢者'].concat(
           matrix.columns.map(function (column) {
             return getInspectionColumnUiLabel(column,machine,true);
@@ -19637,10 +19655,7 @@ if (typeof module !== 'undefined' && module.exports) {
         addTr.className = 'inline-add-row';
         addTr.dataset.machineId = machineId;
         const dateTd = document.createElement('td');
-        dateTd.innerHTML = '<div class="inline-cell-stack">'
-          + '<input class="inline-cell-input" type="date" data-field="inline-date" value="' + escapeHtml(localDateInputValue(new Date())) + '" />'
-          + '<input class="inline-cell-input" type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(String(appState.preferences.lastOperatorName || '')) + '" />'
-          + '</div>';
+        dateTd.innerHTML = '<input class="inline-cell-input" type="date" data-field="inline-date" value="' + escapeHtml(localDateInputValue(new Date())) + '" />';
         addTr.appendChild(dateTd);
 
         const shiftTd = document.createElement('td');
@@ -19651,6 +19666,9 @@ if (typeof module !== 'undefined' && module.exports) {
           }).join('')
           + '</select>';
         addTr.appendChild(shiftTd);
+        const inspectorTd = document.createElement('td');
+        inspectorTd.innerHTML = '<input class="inline-cell-input" type="text" data-field="inline-operator" aria-label="巡檢者" placeholder="必填" value="' + escapeHtml(String(appState.preferences.lastOperatorName || '')) + '" required />';
+        addTr.appendChild(inspectorTd);
 
         matrix.columns.forEach(function (column) {
           const td = document.createElement('td');
@@ -19680,6 +19698,7 @@ if (typeof module !== 'undefined' && module.exports) {
       table.appendChild(tbody);
       wrap.appendChild(table);
       block.appendChild(wrap);
+      block.appendChild(footer);
       container.appendChild(block);
     });
   }
@@ -20928,7 +20947,9 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderMachineCopyPreview(plan,box=document.getElementById('dashboard-master-copy-preview')) {
     box.replaceChildren();box.classList.remove('is-hidden');
     const table=(title,columns)=>{const caption=document.createElement('p');caption.className='template-preview-caption';caption.textContent=title;const wrap=document.createElement('div');wrap.className='template-preview-scroll';const t=document.createElement('table');t.className='template-preview-table';const h=t.createTHead().insertRow(),r=t.createTBody().insertRow();for(const c of columns){const th=document.createElement('th');th.textContent=c.label;h.appendChild(th);r.insertCell().textContent=c.detail||'—';}wrap.appendChild(t);box.append(caption,wrap);};
-    table('水位表（欄位／適用添加劑）',plan.configuration.inspection_columns.map(c=>({label:getInspectionColumnDisplayLabel(c),detail:findAdditive(c.additive_id)?.name||'未指定'})));
+    const waterPreview=[{label:'DATE'},{label:'Shift'},{label:'巡檢者'},...plan.configuration.inspection_columns.map(c=>({label:getInspectionColumnDisplayLabel(c),detail:findAdditive(c.additive_id)?.name||'未指定'}))];
+    if(plan.configuration.inspection_show_remark!==false)waterPreview.push({label:'Remark'});
+    table('水位表（欄位／適用添加劑）',waterPreview);
     table('加酸紀錄表（欄位）',plan.configuration.dosing_columns.map(k=>({label:getDosingColumnLabel(plan.source,k),detail:''})));
   }
   function openDashboardMaster(kind,{machineId='',editId='',quick=null,returnFocus=null,tableCopy=null}={}){
@@ -21943,7 +21964,8 @@ if (typeof module !== 'undefined' && module.exports) {
     return matrix.rows.map(function (row) {
       const output = {
         DATE: row.date || '',
-        Shift: row.shift || ''
+        Shift: row.shift || '',
+        巡檢者: row.operator_name || ''
       };
       matrix.columns.forEach(function (column) {
         const header = getInspectionColumnDisplayLabel(column);
@@ -21993,7 +22015,8 @@ if (typeof module !== 'undefined' && module.exports) {
         const output = {
           機台: machineName,
           DATE: row.date || '',
-          Shift: row.shift || ''
+          Shift: row.shift || '',
+        巡檢者: row.operator_name || ''
         };
         matrix.columns.forEach(function (column) {
           const header = getInspectionColumnDisplayLabel(column);
@@ -22216,11 +22239,9 @@ if (typeof module !== 'undefined' && module.exports) {
         machine.id
       );
       const title = sanitizeSheetName(machine.name, machine.name || '機台報表', workbook.SheetNames);
-      const sheet = createSheet(rows.length ? rows : [{
-        DATE: '',
-        Shift: '',
-        Remark: '目前尚無資料'
-      }]);
+      const emptyMatrix=buildInspectionReportMatrix([], {machineId:machine.id,columns:template.inspection_columns,showRemark:template.inspection_show_remark});
+      const headers=['DATE','Shift','巡檢者',...emptyMatrix.columns.map(column=>getInspectionColumnDisplayLabel(column,machine)),...(emptyMatrix.showRemark?['Remark']:[])];
+      const sheet = rows.length ? createSheet(rows) : createSheetFromRowsWithHeaders([],headers);
       if (template && template.inspection_threshold) {
         xlsx.utils.sheet_add_aoa(sheet, [['報表門檻', template.inspection_threshold]], { origin: 'J1' });
       }
@@ -22447,12 +22468,17 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function createHandoffPayloadForToday() {
+    return createHandoffPayload('today');
+  }
+
+  function createHandoffPayload(scope) {
+    const all = scope === 'all';
     const today = localTodayIsoDate();
     const dosingRows = appState.dosingRecords.filter(function (item) {
-      return dateOnly(item.work_date || item.created_at || '') === today;
+      return all || dateOnly(item.work_date || item.created_at || '') === today;
     });
     const inspectionRows = appState.inspections.filter(function (item) {
-      return dateOnly(item.inspection_date || item.created_at || '') === today;
+      return all || dateOnly(item.inspection_date || item.created_at || '') === today;
     });
     if (!dosingRows.length && !inspectionRows.length) {
       return null;
@@ -22498,6 +22524,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     const payload = {
       version: HANDOFF_PREFIX,
+      scope: all ? 'all' : 'today',
       generated_at: new Date().toISOString(),
       local_date: today,
       producer: appState.preferences.lastOperatorName || '',
@@ -22587,16 +22614,21 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   async function copyTodayHandoffString() {
-    const payload = createHandoffPayloadForToday();
+    return copyHandoffString('today');
+  }
+
+  async function copyHandoffString(scope) {
+    const all = scope === 'all';
+    const payload = all ? createHandoffPayload('all') : createHandoffPayloadForToday();
     if (!payload) {
-      showFlash('今日尚無可交接紀錄。', 'warn', 2600);
+      showFlash(all ? '尚無可交接紀錄。' : '今日尚無可交接紀錄。', 'warn', 2600);
       return;
     }
     const handoffString = encodeHandoffPayload(payload);
     await copyTextToClipboard(handoffString);
     const dosingCount = Array.isArray(payload.dosingRecords) ? payload.dosingRecords.length : 0;
     const inspectionCount = Array.isArray(payload.inspections) ? payload.inspections.length : 0;
-    showFlash('已複製今日交接字串（水位 ' + inspectionCount + ' 筆，加酸 ' + dosingCount + ' 筆），請貼到 Teams。', 'ok', 3200);
+    showFlash((all ? '已複製完整交接字串（水位 ' : '已複製今日交接字串（水位 ') + inspectionCount + ' 筆，加酸 ' + dosingCount + ' 筆），請貼到 Teams。', 'ok', 3200);
   }
 
   function buildTimestampToken(dateLike) {
@@ -23238,6 +23270,7 @@ if (typeof module !== 'undefined' && module.exports) {
     dom.handoffPreview.classList.remove('is-hidden');
     const payload = plan.payload || {};
     const metaLines = [
+      '交接範圍：' + (payload.scope === 'all' ? '全部紀錄' : '今日紀錄'),
       '交接日期：' + (payload.local_date || '-'),
       ...(plan.newDefinitions ? ['有 ' + plan.newDefinitions + ' 個新機台或添加劑定義；僅匯入字串已有的資料，其他表格設定需另核對。'] : []),
       '來源填寫者：' + (payload.producer || '-'),
@@ -24692,6 +24725,15 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.copyTodayHandoffBtn.addEventListener('click', async function () {
         try {
           await copyTodayHandoffString();
+        } catch (error) {
+          showFlash(error && error.message ? error.message : '複製交接字串失敗', 'warn', 3000);
+        }
+      });
+    }
+    if (dom.copyFullHandoffBtn) {
+      dom.copyFullHandoffBtn.addEventListener('click', async function () {
+        try {
+          await copyHandoffString('all');
         } catch (error) {
           showFlash(error && error.message ? error.message : '複製交接字串失敗', 'warn', 3000);
         }

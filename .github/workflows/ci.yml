@@ -10,6 +10,10 @@ jobs:
     name: Additive mobile date and isolated storage regression
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    container:
+      # Same pinned official Playwright 1.58.2 runtime already verified in the
+      # independent gas workflow CI; all actual Chromium and WebKit checks remain.
+      image: mcr.microsoft.com/playwright@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -18,12 +22,32 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Verify historical Git source in this ephemeral checkout
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse --verify HEAD
       - name: Exact locked browser dependencies
         run: npm ci --ignore-scripts
       - name: Static clean-source regression
         run: npm test
-      - name: Install pinned WebKit and Chromium
-        run: npx playwright install --with-deps webkit chromium
+      - name: Verify exact pinned WebKit and Chromium executables
+        run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
+      - name: Actual inspection and dosing table consistency, desktop / WebKit
+        env:
+          INSPECTION_TABLE_CAPTURE_DIR: ${{ runner.temp }}/inspection-table-capture
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/inspection-table-browser.cjs 2>&1 | tee "$RUNNER_TEMP/inspection-table.log" || {
+            printf '### Inspection table consistency failed\nExpected: real inspector/blank legacy, persistent edit, independent scroll footer, acid record controls and XLSX.\nActual first failed stage: see log.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: inspection-table-capture
+          path: ${{ runner.temp }}/inspection-table-capture
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual legacy to released to repaired preset master migration
         env:
           PRESET_CAPTURE_DIR: ${{ runner.temp }}/preset-migration-captures
@@ -59,6 +83,22 @@ jobs:
         run: node checks/draft-persistence-browser.cjs
       - name: Actual direct handoff and master integrity
         run: node checks/direct-handoff-browser.cjs
+      - name: Actual phone and desktop handoff roundtrip through local text
+        env:
+          HANDOFF_ROUNDTRIP_CAPTURE_DIR: ${{ runner.temp }}/handoff-roundtrip-capture
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/handoff-roundtrip-browser.cjs 2>&1 | tee "$RUNNER_TEMP/handoff-roundtrip.log" || {
+            printf '### Cross-device handoff failed\nExpected: phone today -> desktop historical merge -> all dates back to phone, no duplicated or lost records.\nActual first failed stage: see log.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: handoff-roundtrip-capture
+          path: ${{ runner.temp }}/handoff-roundtrip-capture
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual water column labels from current linked additive
         run: node checks/water-linked-label-browser.cjs
       - name: Actual machine model and linked water/dosing location
@@ -96,7 +136,7 @@ jobs:
       - name: Current public guide modal marker regression (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
-          ADDITIVE_GUIDE_STEPS: "12,13,14,27,28,29,30"
+          ADDITIVE_GUIDE_STEPS: "01,02,03,04,08,12,13,14,15,17,19,20,21,27,28,29,30"
         run: node checks/additive-current-guide-capture.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
