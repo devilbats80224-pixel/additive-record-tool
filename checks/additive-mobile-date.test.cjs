@@ -17,7 +17,7 @@ test('same clean original old CSS fails the shared date containment contract, ne
 test('full actual paired context figures follow the workflow and preserve exact assets',()=>{
  const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),exact=Object.fromEntries(receipt.captures.map(c=>[c.name,c.sha256]));
  const names=[...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]);assert.equal(new Set(names).size,names.length);assert.deepEqual(names.slice().sort(),Object.keys(exact).sort());
- assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,27);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,27);
+ assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,30);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,30);
  assert.doesNotMatch(sop,/虛構測試資料|TEST-LOT|DEMO/u);assert.match(sop,/HUECL2 Bath ml 表/u);assert.match(sop,/不是實體 iPhone Safari/u);assert.match(sop,/重複資料會按現有規則合併/u);assert.match(sop,/紅框：日期/u);assert.match(sop,/尚無紀錄，並非已儲存的結果/u);assert.doesNotMatch(sop,/href="(?:context|step)-/u);assert.match(sop,/@media print/u);
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(H(b),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);assert.ok((w===1280&&h===900)||(w===390&&(h===664||h===844)),'actual complete viewport');}
@@ -36,19 +36,16 @@ test('guide distinguishes full Excel reports from on-screen filters',()=>{
  assert.match(xlsx,/buildDosingSiteReportRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapDosingRows\(appState\.dosingRecords\)/u);assert.match(csv,/mapInspectionRows\(appState\.inspections\)/u);
 });
 
-test('current guide retains exact per-image source and actual dual-device capture provenance',()=>{
+test('current guide retains exact current-release per-image provenance and real linked labels',()=>{
  const r=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8'));
- assert.equal(r.schema,'additive-current-one-page-guide-v2');assert.equal(r.sourceSHA,H(html));
- assert.equal(r.noActualRecords,true);assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);
- assert.equal(r.captures.length,54);assert(r.sources.length>=2);
- const sourceIds=new Set(r.sources.map(x=>x.sourceSHA));assert(sourceIds.has(r.latestVisualSourceSHA));const previousVisual=require("node:child_process").execFileSync("git",["show","28d6697d4b1630405db05d1d7e665da67c4db2c5:index.html"],{cwd:path.join(__dirname,".."),encoding:"utf8",maxBuffer:5000000}).replace("const only=['water-level','dosing-log'].includes(options?.view)?options.view:dashboardMainView;","const only=options.view||dashboardMainView;").replace("dom.historyFilter.addEventListener('input', ()=>renderHistoryTables());","dom.historyFilter.addEventListener('input', renderHistoryTables);").replace("dom.historyFilter.addEventListener('change', ()=>renderHistoryTables());","dom.historyFilter.addEventListener('change', renderHistoryTables);");assert.equal(H(previousVisual),r.latestVisualSourceSHA);assert.equal(r.handoffVisualSourceSHA,H(require("node:child_process").execFileSync("git",["show","dc302070db7d218bfe50acca63ca50b7d23be4bc:index.html"],{cwd:path.join(__dirname,".."),encoding:"utf8",maxBuffer:5000000})));assert(sourceIds.has(r.handoffVisualSourceSHA));assert.equal(r.waterVisualSourceSHA,H(html));assert(sourceIds.has(r.waterVisualSourceSHA));
- for(const x of r.receipts){assert.equal(x.partNumberBlank,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,27);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
- for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert(sourceIds.has(c.sourceSHA));assert(Number.isInteger(c.captureRun));}
- for(const c of r.captures.filter(x=>/^context-(02|04|05|06|07|11|12|13|14|15|18|21|22|23)-/u.test(x.name)))assert.equal(c.sourceSHA,r.latestVisualSourceSHA);
- for(const c of r.captures.filter(x=>/^context-(16|17|19|20|25)-/u.test(x.name)))assert.equal(c.sourceSHA,r.handoffVisualSourceSHA);
- for(const c of r.captures.filter(x=>/^context-(01|03|08)-/u.test(x.name)))assert.equal(c.sourceSHA,r.waterVisualSourceSHA);
+ assert.equal(r.schema,'additive-current-one-page-guide-v3');assert.equal(r.sourceSHA,H(html));assert.equal(r.noActualRecords,true);
+ assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);assert.equal(r.captures.length,60);
+ assert.equal(r.sources.length,2);for(const q of r.sources){assert.equal(q.sourceSHA,H(html));assert(Number.isInteger(q.captureRun));assert.match(q.artifactDigest,/^sha256:[a-f0-9]{64}$/u);}
+ const runs=new Set(r.sources.map(q=>q.captureRun));
+ for(const x of r.receipts){assert.equal(x.partNumberVerified,true);assert.equal(x.linkedWaterLabels,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,30);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
+ for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(html));assert(runs.has(c.captureRun));}
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
- for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅框與說明'])assert.ok(guide.includes(x),x);
+ for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅色標示','ACC｜HSL-A｜Bath1 btl1 (ml)','L1182086','欄位設定聯動','漏填時的紅色提醒','手機點該列'])assert.ok(guide.includes(x),x);
  assert.doesNotMatch(guide,/開啟基本設定|點資料管理會開啟|點「匯出 JSON 備份（含圖片）」/u);
 });
 
