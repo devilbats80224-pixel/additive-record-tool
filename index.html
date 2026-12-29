@@ -11045,17 +11045,16 @@ if (typeof module !== 'undefined' && module.exports) {
   ];
   const TEMPLATE_PRESET_DEFINITIONS = INSPECTION_TEMPLATE_PRESET_DEFINITIONS.concat(DOSING_TEMPLATE_PRESET_DEFINITIONS);
   const DASHBOARD_VISIBLE_TABS = ['dashboard'];
+  const DOSING_FIXED_COLUMNS = ['dosing_date', 'shift', 'operator_name'];
   const DOSING_REPORT_COLUMNS_REQUIRED = [
-    'dosing_date',
+    ...DOSING_FIXED_COLUMNS,
     'chemical_name',
     'part_number',
     'lot_number',
-    'expiration_date',
-    'operator_name'
+    'expiration_date'
   ];
   const DOSING_REPORT_COLUMNS_OPTIONAL = [
     'bath',
-    'shift',
     'tool_id',
     'image_reference',
     'operation_group',
@@ -11064,7 +11063,7 @@ if (typeof module !== 'undefined' && module.exports) {
   ];
   const DOSING_CUSTOM_COLUMN_PREFIX = 'custom:';
   const DOSING_REPORT_COLUMN_LABELS = {
-    dosing_date: '添加日期',
+    dosing_date: 'DATE',
     chemical_name: 'Chemical 品名',
     part_number: '台積料號 P/N#',
     lot_number: 'Chemical 批號 Lot',
@@ -11582,7 +11581,11 @@ if (typeof module !== 'undefined' && module.exports) {
     const selected = uniqueStrings(source).filter(function (column) {
       return isDosingColumnAllowed(column);
     });
-    return uniqueStrings(selected);
+    return selected.length ? normalizeFixedDosingColumns(selected) : [];
+  }
+
+  function normalizeFixedDosingColumns(columns) {
+    return [...DOSING_FIXED_COLUMNS, ...columns.filter(c => !DOSING_FIXED_COLUMNS.includes(c))];
   }
 
   function sanitizeDosingColumnLabels(rawLabels) {
@@ -11753,20 +11756,16 @@ if (typeof module !== 'undefined' && module.exports) {
       ? source.dosing_columns
       : (Array.isArray(source.dosingColumns) ? source.dosingColumns : []);
     const normalizedRawIds = rawDosingColumnsSource.map(function (value) { return String(value || '').trim(); });
-    const hasLegacyShiftOnly = normalizedRawIds.includes('shift') && !normalizedRawIds.includes('bath');
-    let dosingColumns = sanitizeDosingReportColumns(rawDosingColumnsSource);
-    if (hasLegacyShiftOnly) {
-      dosingColumns = dosingColumns.map(function (columnId) {
-        return columnId === 'shift' ? 'bath' : columnId;
-      });
-      dosingColumns = sanitizeDosingReportColumns(dosingColumns);
-    }
+    const hasLegacyShiftOnly = normalizedRawIds.includes('shift') && !normalizedRawIds.includes('bath') && !DOSING_FIXED_COLUMNS.every((k,i)=>normalizedRawIds[i]===k);
+    const dosingColumns = sanitizeDosingReportColumns(hasLegacyShiftOnly ? normalizedRawIds.map(k=>k==='shift'?'bath':k) : normalizedRawIds);
+    const dosingLabels = sanitizeDosingColumnLabels(source.dosing_column_labels || source.dosingColumnLabels);
+    if (hasLegacyShiftOnly && dosingLabels.shift && !dosingLabels.bath) dosingLabels.bath = dosingLabels.shift;
     return {
       dosing_title: String(source.dosing_title || source.dosingTitle || '').trim(),
       inspection_title: String(source.inspection_title || source.inspectionTitle || '').trim(),
       inspection_threshold: String(source.inspection_threshold || source.inspectionThreshold || '').trim(),
       dosing_columns: dosingColumns,
-      dosing_column_labels: sanitizeDosingColumnLabels(source.dosing_column_labels || source.dosingColumnLabels),
+      dosing_column_labels: dosingLabels,
       inspection_chemical_order: sanitizeInspectionChemicalOrder(source.inspection_chemical_order || source.inspectionChemicalOrder),
       inspection_columns: sanitizeInspectionTemplateColumns(source.inspection_columns || source.inspectionColumns),
       ...(source.inspection_mapping_explicit === true ? {inspection_mapping_explicit:true} : {}),
@@ -15614,11 +15613,12 @@ if (typeof module !== 'undefined' && module.exports) {
     form.innerHTML = ''
       + '<div class="dashboard-inline-grid">'
       +   '<label>添加日期<input type="datetime-local" data-field="inline-work-date" value="' + escapeHtml(toDateTimeInputValue(record.work_date || record.created_at || new Date())) + '" required /></label>'
+      +   '<label>班別<select data-field="inline-dosing-shift">' + dosingShiftEditOptions(record) + '</select></label>'
+      +   '<label>添加者<input type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(record.operator_name || '') + '" required /></label>'
       +   '<label>Chemical 品名<select data-field="inline-additive"></select></label>'
       +   '<label>台積料號 P/N#<input type="text" data-field="inline-part-number" placeholder="必填" value="' + escapeHtml(record.part_number || '') + '" required /></label>'
       +   '<label>Chemical 批號 Lot<input type="text" data-field="inline-lot-number" placeholder="必填" value="' + escapeHtml(record.lot_number || '') + '" required /></label>'
       +   '<label>使用期限（瓶身標示）<input type="date" data-field="inline-expiration-date" value="' + escapeHtml(parseDateToken(record.expiration_date || '') || '') + '" required /></label>'
-      +   '<label>添加者<input type="text" data-field="inline-operator" placeholder="必填" value="' + escapeHtml(record.operator_name || '') + '" required /></label>'
       +   (requiresPosition
         ? (allowFreeTextPosition
             ? '<label>位置<input type="text" data-field="inline-position-text" placeholder="必填" value="' + escapeHtml(record.dosing_position_label || record.dosing_position_key || record.bath || '') + '" required /></label>'
@@ -16464,12 +16464,13 @@ if (typeof module !== 'undefined' && module.exports) {
   function getDosingColumnOrderForMachine(machineId) {
     const template = getMachineReportTemplate(machineId);
     const selected=sanitizeDosingReportColumns(template.dosing_columns),base=selected.length?selected:DEFAULT_DOSING_REPORT_COLUMNS.slice(),machine=findMachine(machineId);
-    if(isHuecl2EciMachineName(machine))return base.filter(k=>k!=='bath');
+    if(isHuecl2EciMachineName(machine))return normalizeFixedDosingColumns(base.filter(k=>k!=='bath'));
     if((isHuecl2BathMachineName(machine)||(!['NEXT','3D','other'].includes(classifyMachineIdentity(machine).model_type)&&template.inspection_columns.some(c=>c.additive_id&&getInspectionColumnPositionCode(c))))&&!base.includes('bath')){const at=base.indexOf('chemical_name');base.splice(at<0?base.length:at+1,0,'bath');}
-    return base;
+    return normalizeFixedDosingColumns(base);
   }
 
   function getDosingColumnLabel(machineId, columnId) {
+    if (DOSING_FIXED_COLUMNS.includes(columnId)) return DOSING_REPORT_COLUMN_LABELS[columnId];
     const template = getMachineReportTemplate(machineId);
     const customLabels = sanitizeDosingColumnLabels(template.dosing_column_labels);
     if (customLabels[columnId]) {
@@ -16518,7 +16519,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return '-';
     }
     if (columnId === 'shift') {
-      return record.shift || '-';
+      return dosingShiftDisplayValue(record);
     }
     if (columnId === 'tool_id') {
       return record.tool_id || record.machine_name || '-';
@@ -16538,6 +16539,16 @@ if (typeof module !== 'undefined' && module.exports) {
       return record.note || '-';
     }
     return '-';
+  }
+
+  function dosingShiftDisplayValue(record) {
+    const value=String(record?.shift||'').trim();
+    return /^Bath(?:1|5)(?:\s+btl[12])?$/i.test(value) ? '' : value;
+  }
+
+  function dosingShiftEditOptions(record) {
+    const current=dosingShiftDisplayValue(record);
+    return '<option value=""'+(current?'':' selected')+'>未填班別</option>'+shiftOptionsForEdit(current).map(shift=>'<option value="'+escapeHtml(shift)+'"'+(shift===current?' selected':'')+'>'+escapeHtml(shift)+'</option>').join('');
   }
 
   function shiftOptionsForEdit(value) {
@@ -18100,6 +18111,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const positionMap = new Map(positions.map(function (item) { return [item.key, item]; }));
 
     const workDateInput = rowEl.querySelector('input[data-field="inline-work-date"]');
+    const shiftInput = rowEl.querySelector('select[data-field="inline-dosing-shift"]');
+    const shiftValue = shiftInput instanceof HTMLSelectElement ? (shiftInput.value || (dosingShiftDisplayValue(record) ? '' : record.shift || '')) : record.shift || '';
     const additiveSelect = rowEl.querySelector('select[data-field="inline-additive"]');
     const partInput = rowEl.querySelector('input[data-field="inline-part-number"]');
     const lotInput = rowEl.querySelector('input[data-field="inline-lot-number"]');
@@ -18198,7 +18211,8 @@ if (typeof module !== 'undefined' && module.exports) {
     appState.dosingRecords[index] = sanitizeDosingRecordItem({
       ...record,
       updated_at: new Date().toISOString(),
-      work_date: workDate,
+      work_date: workDateInput instanceof HTMLInputElement && workDate === toDateTimeInputValue(record.work_date || record.created_at || new Date()) ? record.work_date : workDate,
+      shift: shiftValue,
       additive_id: additive.id,
       additive_name: additive.name,
       part_number: matchedPart,
@@ -18979,9 +18993,9 @@ if (typeof module !== 'undefined' && module.exports) {
     form.innerHTML = ''
       + '<div class="dashboard-inline-grid">'
       +   '<label>日期時間<input type="datetime-local" data-field="work-date" value="' + escapeHtml(dateDefault) + '" required /></label>'
+      + '<label>班別<select data-field="shift">' + SHIFT_OPTIONS.map(shift=>'<option value="'+escapeHtml(shift)+'"'+(shift===shiftDefault?' selected':'')+'>'+escapeHtml(shift)+'</option>').join('') + '</select></label>'
       +   '<label>添加者<input type="text" data-field="operator" placeholder="必填" value="' + escapeHtml(operatorDefault) + '" required /></label>'
       +   '<label>備註<input type="text" data-field="note" placeholder="選填" /></label>'
-      + '<label>班別<select data-field="shift">' + SHIFT_OPTIONS.map(shift=>'<option value="'+escapeHtml(shift)+'"'+(shift===shiftDefault?' selected':'')+'>'+escapeHtml(shift)+'</option>').join('') + '</select></label>'
       + '</div>'
       + (mobileSheetMode
         ? ''
@@ -19074,7 +19088,6 @@ if (typeof module !== 'undefined' && module.exports) {
         : machineRows;
       const template = getMachineReportTemplate(machineId);
       const columns = getDosingColumnOrderForMachine(machineId);
-      const dosingColumnLabels = sanitizeDosingColumnLabels(template.dosing_column_labels);
       const includeActions = Boolean(opts.includeActions);
       const inlineAddOpened = !isMobileViewport() && dashboardInlineDosingAddSet.has(machineId);
       const hasActionColumn = includeActions && limitedRows.length > 0;
@@ -19116,8 +19129,8 @@ if (typeof module !== 'undefined' && module.exports) {
       const headRow = document.createElement('tr');
       columns.forEach(function (columnId, columnIndex) {
         const th = document.createElement('th');
-        const label = dosingColumnLabels[columnId] || getDosingColumnLabel(machineId, columnId);
-        if (dashboardEditMode && isKnownMachine) {
+        const label = getDosingColumnLabel(machineId, columnId);
+        if (dashboardEditMode && isKnownMachine && !DOSING_FIXED_COLUMNS.includes(columnId)) {
           th.draggable = true;
           th.dataset.dosingColKey = columnId;
           th.dataset.machineId = machineId;
@@ -19146,7 +19159,7 @@ if (typeof module !== 'undefined' && module.exports) {
           const actions = document.createElement('div');
           actions.className = 'inline-header-actions';
           actions.innerHTML = ''
-            + '<button type="button" class="secondary mini-btn" data-action="move-inline-dosing-column-left" data-machine-id="' + escapeHtml(machineId) + '" data-column-id="' + escapeHtml(columnId) + '"' + (columnIndex === 0 ? ' disabled' : '') + '>←</button>'
+            + '<button type="button" class="secondary mini-btn" data-action="move-inline-dosing-column-left" data-machine-id="' + escapeHtml(machineId) + '" data-column-id="' + escapeHtml(columnId) + '"' + (columnIndex === DOSING_FIXED_COLUMNS.length ? ' disabled' : '') + '>←</button>'
             + '<button type="button" class="secondary mini-btn" data-action="move-inline-dosing-column-right" data-machine-id="' + escapeHtml(machineId) + '" data-column-id="' + escapeHtml(columnId) + '"' + (columnIndex === columns.length - 1 ? ' disabled' : '') + '>→</button>'
             + '<button type="button" class="danger mini-btn" data-action="remove-inline-dosing-column" data-machine-id="' + escapeHtml(machineId) + '" data-column-id="' + escapeHtml(columnId) + '"' + (columns.length <= 1 ? ' disabled' : '') + '>刪除</button>';
           editor.appendChild(actions);
@@ -19180,6 +19193,8 @@ if (typeof module !== 'undefined' && module.exports) {
             if (editing) {
               if (columnId === 'dosing_date') {
                 td.innerHTML = '<input class="inline-cell-input" type="datetime-local" data-field="inline-work-date" value="' + escapeHtml(toDateTimeInputValue(record.work_date || record.created_at || new Date())) + '" />';
+              } else if (columnId === 'shift') {
+                td.innerHTML = '<select class="inline-cell-select" data-field="inline-dosing-shift">' + dosingShiftEditOptions(record) + '</select>';
               } else if (columnId === 'chemical_name') {
                 const select = document.createElement('select');
                 select.className = 'inline-cell-select';
@@ -19225,7 +19240,7 @@ if (typeof module !== 'undefined' && module.exports) {
               if (columnId === 'chemical_name') {
                 td.innerHTML = html;
               } else {
-                td.textContent = html === '' ? '-' : String(html);
+                td.textContent = columnId === 'shift' ? String(html || '') : html === '' ? '-' : String(html);
               }
             }
             tr.appendChild(td);
@@ -22157,12 +22172,13 @@ if (typeof module !== 'undefined' && module.exports) {
     });
     return source.map(function (record) {
       return {
-        '添加日期': formatDateTime(record.work_date || record.created_at || ''),
+        'DATE': formatDateTime(record.work_date || record.created_at || ''),
+        'Shift': dosingShiftDisplayValue(record),
+        '添加者': record.operator_name || '',
         'Chemical 品名': record.additive_name || '',
         '台積料號 P/N#': record.part_number || '',
         'Chemical 批號 Lot': record.lot_number || '',
         '使用期限（瓶身標示）': record.expiration_date || '',
-        '添加者': record.operator_name || '',
         '位置': String(record.dosing_position_label || record.bath || '').trim(),
         '備註': record.note || '',
         '照片': record.image_reference || '',
@@ -22290,12 +22306,13 @@ if (typeof module !== 'undefined' && module.exports) {
     const workbook = xlsx.utils.book_new();
 
     const dosingHeaders = [
-      '添加日期',
+      'DATE',
+      'Shift',
+      '添加者',
       'Chemical 品名',
       '台積料號 P/N#',
       'Chemical 批號 Lot',
       '使用期限（瓶身標示）',
-      '添加者',
       '位置',
       '備註',
       '照片',
@@ -23869,11 +23886,11 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.recordEditorDosingFields.classList.remove('is-hidden');
       dom.recordEditorInspectionFields.classList.add('is-hidden');
 
-      populateShiftOptions(dom.editDosingShift, record.shift);
+      dom.editDosingShift.innerHTML = dosingShiftEditOptions(record);
       const machineId = setMachineOptions(dom.editDosingMachine, record.machine_id, '請先建立機台');
       const additiveId = setAdditiveOptions(dom.editDosingAdditive, machineId, record.additive_id, '請先設定添加劑');
       dom.editDosingDate.value = toDateTimeInputValue(record.work_date || record.created_at);
-      dom.editDosingShift.value = record.shift || SHIFT_OPTIONS[0];
+      dom.editDosingShift.value = dosingShiftDisplayValue(record);
       dom.editDosingOperator.value = record.operator_name || '';
       dom.editDosingPartNumber.value = record.part_number || '';
       dom.editDosingLotNumber.value = record.lot_number || '';
@@ -23952,7 +23969,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const lotNumber = String(dom.editDosingLotNumber.value || '').trim();
       const expirationDate = parseDateToken(dom.editDosingExpirationDate.value || '');
       const operatorName = String(dom.editDosingOperator.value || '').trim();
-      const shift = dom.editDosingShift.value;
+      const shift = dom.editDosingShift.value || (dosingShiftDisplayValue(record) ? '' : record.shift || '');
       if (!operatorName) {
         throw new Error('添加者為必填');
       }
@@ -25147,7 +25164,8 @@ if (typeof module !== 'undefined' && module.exports) {
           return;
         }
         const currentColumns = getDosingColumnOrderForMachine(machineId);
-        if (currentColumns.length <= 1) {
+        if (DOSING_FIXED_COLUMNS.includes(columnId)) return;
+        if (currentColumns.length <= DOSING_FIXED_COLUMNS.length) {
           showFlash('至少需保留 1 欄', 'warn', 2000);
           return;
         }
