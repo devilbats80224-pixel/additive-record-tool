@@ -1,0 +1,239 @@
+{
+  "schema": "dosing-shift-guide-v1",
+  "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+  "syntheticRecordsOnly": true,
+  "sources": [
+    {
+      "captureRun": 52507407064,
+      "artifactId": 18137713492,
+      "artifactDigest": "sha256:0528ddd473fa797a8bbc06147659100f4d3086ba6ff4dd9ea5fe13d0fc12396d",
+      "name": "inspection-table-capture",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08"
+    },
+    {
+      "captureRun": 52507407064,
+      "artifactId": 18137419939,
+      "artifactDigest": "sha256:b58c92fe4cec32c4683b4a973cc27115d93108a264d4bbaac394464af61c934b",
+      "name": "handoff-roundtrip-capture",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08"
+    }
+  ],
+  "captures": [
+    {
+      "name": "context-35-desktop.png",
+      "sha256": "ff62a341c7ea8bedfaf466df84868b128c2d32e74f9be968317fc1ace88e1077",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-35-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-35-mobile.png",
+      "sha256": "7cfc4bf2fa377e382dd1cf95949aedd5b9a0a458f0ae48c3e2c5aab0ff12acc7",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-35-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-36-desktop.png",
+      "sha256": "59ea7e7d03b78ba0946d2487303de83407a48702051b7b624785ccca01471953",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-36-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-36-mobile.png",
+      "sha256": "abdf2742b24370836855ef4b032bf18c445a68416d74fe48454757d59d96312d",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-36-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-37-desktop.png",
+      "sha256": "2b7ed2e9103af592e248d37344bf83e328e39edfb85801e9455a300e6f7ddc2b",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-37-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-37-mobile.png",
+      "sha256": "36205fd7a3eb6ad9d2e0f12a8753d1ddb56b4a2c31719ab3dddfe725b90d1769",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-37-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-41-desktop.png",
+      "sha256": "d5ab566e2aa322a929bcc1413543eb22ad6392b01981e824594e5790c60a1d01",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-41-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-41-mobile.png",
+      "sha256": "2ec4e46d18026864b79b8e26093554abd9ead8165bbce5c6964dd46371fe68ed",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-41-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-42-desktop.png",
+      "sha256": "f65dc3b2c5459c231cc1e4b3d38793ba76331a8a07b7646ccaae1679645119ce",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-42-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-42-mobile.png",
+      "sha256": "730312b2a0f6c8dfcc0798329ef52766ee95a5ba533642725a1416a3a49cd116",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-42-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-05-desktop.png",
+      "sha256": "7314cf0df63d87e22a0e661b63c311d0eb5e25af7d1f6441f9b1f2d5825efe51",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-43-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-05-mobile.png",
+      "sha256": "b80d7c02b593bb4a3cf0868305047343adfe8d47c977a22542d59d60fd0158e8",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-43-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137713492
+    },
+    {
+      "name": "context-38-desktop.png",
+      "sha256": "bf069f01b03e997c4ace22ab8c64e2591f6bbd18b127b6fdd61e27fa2c843df2",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-38-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137419939
+    },
+    {
+      "name": "context-38-mobile.png",
+      "sha256": "0b8b8823197c4340087c1d89def66b68317c1840356550d5391e07c7bc931b29",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-38-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137419939
+    },
+    {
+      "name": "context-39-desktop.png",
+      "sha256": "4bf2e332f6d4f5640f8f055349123f62f69e0f731086b3bc520a917172bfd51b",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-39-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137419939
+    },
+    {
+      "name": "context-39-mobile.png",
+      "sha256": "a5ee091467a5a3bb97f04483be396b85eb5b92c4328668892bba881f03b1a527",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-39-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137419939
+    },
+    {
+      "name": "context-40-desktop.png",
+      "sha256": "0c6be29d90170f397e4c6f469b03f35ec05ce63f7b8fee1a7cbefc51eca289e3",
+      "dimensions": [
+        1280,
+        900
+      ],
+      "capturedName": "context-40-desktop.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137419939
+    },
+    {
+      "name": "context-40-mobile.png",
+      "sha256": "9ca535eadd29ef4b0deae31016c9026d195361c8cc29476c445996dd45253960",
+      "dimensions": [
+        390,
+        664
+      ],
+      "capturedName": "context-40-mobile.png",
+      "sourceSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+      "captureRun": 52507407064,
+      "artifactId": 18137419939
+    }
+  ]
+}
