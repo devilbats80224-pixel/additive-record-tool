@@ -24,6 +24,22 @@ jobs:
         run: npm test
       - name: Install pinned WebKit and Chromium
         run: npx playwright install --with-deps webkit chromium
+      - name: Actual inspection and dosing table consistency, desktop / WebKit
+        env:
+          INSPECTION_TABLE_CAPTURE_DIR: ${{ runner.temp }}/inspection-table-capture
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/inspection-table-browser.cjs 2>&1 | tee "$RUNNER_TEMP/inspection-table.log" || {
+            printf '### Inspection table consistency failed\nExpected: real inspector/blank legacy, persistent edit, independent scroll footer, acid record controls and XLSX.\nActual first failed stage: see log.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: inspection-table-capture
+          path: ${{ runner.temp }}/inspection-table-capture
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual legacy to released to repaired preset master migration
         env:
           PRESET_CAPTURE_DIR: ${{ runner.temp }}/preset-migration-captures
