@@ -1,0 +1,70 @@
+{
+  "sourceSHA": "3961862fa59a7aa782f13aeca7f81980556052a449fa6dd0998ca9467aaaa64e",
+  "receipts": [
+    {
+      "device": "desktop",
+      "baseline": 6,
+      "masterConfiguration": true,
+      "roleIsolation": true,
+      "recycleRestorePurge": true,
+      "staleImportNoResurrection": true,
+      "zeroRecords": true,
+      "outward": 0
+    },
+    {
+      "device": "mobile",
+      "baseline": 6,
+      "masterConfiguration": true,
+      "roleIsolation": true,
+      "recycleRestorePurge": true,
+      "staleImportNoResurrection": true,
+      "zeroRecords": true,
+      "outward": 0
+    }
+  ],
+  "schema": "additive-current-custom-model-guide-v1",
+  "captureRun": 52485822901,
+  "artifactDigest": "sha256:f4cc474dca27e0c54d63bb4737679d7ee848c7f436e864d9e87c62bbc5c20545",
+  "captures": [
+    {
+      "name": "context-31-desktop.png",
+      "sha256": "fdd5dc50011584a7f3fda689901d26b43b05b7e9ff0ee95e6ddb85345796f43b",
+      "bytes": 116685
+    },
+    {
+      "name": "context-31-mobile.png",
+      "sha256": "b380fcd286a4d2ba853fe625639beaff76a75fca4269dc998964c8e3da56ff02",
+      "bytes": 69157
+    },
+    {
+      "name": "context-32-desktop.png",
+      "sha256": "65cff16d4f854874fdbb2180d90c0a39346ce121d26c6d570b18d6671ac8d97b",
+      "bytes": 152518
+    },
+    {
+      "name": "context-32-mobile.png",
+      "sha256": "85971a4535ddca3cc1320c2f222d2992577237564c8678e719afa88254ca6f62",
+      "bytes": 67006
+    },
+    {
+      "name": "context-33-desktop.png",
+      "sha256": "b660b78471f91c22ee16cdf3ab3168f4af290adf5830f7732da248d18b5906ec",
+      "bytes": 131937
+    },
+    {
+      "name": "context-33-mobile.png",
+      "sha256": "c62ee5181472a9f2878acd95d7798c9708a38f017113cc15a79fe2aa96971786",
+      "bytes": 59674
+    },
+    {
+      "name": "context-34-desktop.png",
+      "sha256": "c72a76c35ac8f1919dbe41ef602b985270862ffc1249dd398feeb3aab83abd0c",
+      "bytes": 108832
+    },
+    {
+      "name": "context-34-mobile.png",
+      "sha256": "295f48527f3a0c38b836e232271577087bbb24437de531dc1a6a06f75305ddb0",
+      "bytes": 58542
+    }
+  ]
+}

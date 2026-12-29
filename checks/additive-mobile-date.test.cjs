@@ -15,9 +15,9 @@ test('same clean original old CSS fails the shared date containment contract, ne
 });
 
 test('full actual paired context figures follow the workflow and preserve exact assets',()=>{
- const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),exact=Object.fromEntries(receipt.captures.map(c=>[c.name,c.sha256]));
+ const sop=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),receipt=JSON.parse(fs.readFileSync(path.join(__dirname,'current-guide-receipt.json'),'utf8')),newReceipt=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8')),exact=Object.fromEntries([...receipt.captures,...newReceipt.captures].map(c=>[c.name,c.sha256]));
  const names=[...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]);assert.equal(new Set(names).size,names.length);assert.deepEqual(names.slice().sort(),Object.keys(exact).sort());
- assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,30);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,30);
+ assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,34);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,34);
  assert.doesNotMatch(sop,/虛構測試資料|TEST-LOT|DEMO/u);assert.match(sop,/HUECL2 Bath ml 表/u);assert.match(sop,/不是實體 iPhone Safari/u);assert.match(sop,/重複資料會按現有規則合併/u);assert.match(sop,/紅框：日期/u);assert.match(sop,/尚無紀錄，並非已儲存的結果/u);assert.doesNotMatch(sop,/href="(?:context|step)-/u);assert.match(sop,/@media print/u);
  assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact)].sort());
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(H(b),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);assert.ok((w===1280&&h===900)||(w===390&&(h===664||h===844)),'actual complete viewport');}
@@ -65,3 +65,5 @@ test('first-use guide teaches actual six-machine and six-additive configuration 
  for(const additive of master.additives){assert.ok(setup.includes('<li class="master-additive"><strong>'+additive.name+'</strong>｜'+additive.partNumbers.join('、')+'<br>適用：'+additive.machines.join('、')+'</li>'),additive.name);}
  assert.ok(setup.includes('AgNO3 (%)')&&setup.includes('Bath1 btl1')&&setup.includes('Bath5 btl2'));
 });
+
+test('current custom-model and recycle screenshots prove the exact bundled source',()=>{const r=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8'));assert.equal(r.sourceSHA,H(fs.readFileSync(path.join(__dirname,'../index.html'))));assert.equal(r.captures.length,8);assert.match(r.artifactDigest,/^sha256:[a-f0-9]{64}$/u);assert.ok(Number.isInteger(r.captureRun));assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);for(const x of r.receipts){assert.equal(x.roleIsolation,true);assert.equal(x.staleImportNoResurrection,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);}for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);}});
