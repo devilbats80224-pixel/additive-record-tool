@@ -10,6 +10,10 @@ jobs:
     name: Additive mobile date and isolated storage regression
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    container:
+      # Same pinned official Playwright 1.58.2 runtime already verified in the
+      # independent gas workflow CI; all actual Chromium and WebKit checks remain.
+      image: mcr.microsoft.com/playwright@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -22,8 +26,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Static clean-source regression
         run: npm test
-      - name: Install pinned WebKit and Chromium
-        run: npx playwright install --with-deps webkit chromium
+      - name: Verify exact pinned WebKit and Chromium executables
+        run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
       - name: Actual inspection and dosing table consistency, desktop / WebKit
         env:
           INSPECTION_TABLE_CAPTURE_DIR: ${{ runner.temp }}/inspection-table-capture
