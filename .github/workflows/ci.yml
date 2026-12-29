@@ -31,10 +31,7 @@ jobs:
         run: |
           set -o pipefail
           node checks/custom-models-browser.cjs 2>&1 | tee "$RUNNER_TEMP/additive-models.log" || {
-            printf '### Failed: custom machine roles, embedded masters and recycle
-Expected: exact seed, independent roles, reusable settings, restore/purge and stale-merge protection.
-Actual first failed phase: see closed stage above.
-' >> "$GITHUB_STEP_SUMMARY"
+            printf '### Failed: custom machine roles, embedded masters and recycle\nExpected: exact seed, independent roles, reusable settings, restore/purge and stale-merge protection.\nActual first failed phase: see closed stage above.\n' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
