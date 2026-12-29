@@ -106,7 +106,7 @@ async function responsiveMatrix(existing,base,mark){
     const dose=await openDosing(p),work=dose.locator('input[data-field="work-date"]'),expiry=dose.locator('input[data-field="batch-expiration-date"]').first();
     green(await geometry(work),'datetime-local');green(await geometry(expiry),'date');await fillDate(work,'2026-12-27T12:34');await fillDate(expiry,'2027-12-31');await closeSheet(p);
     assert.equal((await state(p)).dosingRecords.length,0);assert.equal(outward,0);
-    await verifyGuide(p,width,27);
+    await verifyGuide(p,width,30);
     console.log(JSON.stringify({stage:'responsive-current-app',engine,width,water:true,dosing:true,expiry:true,guide:true,externalRequests:0}));
    }finally{await c.close();}
   }}finally{if(launcher)await br.close();}
@@ -115,7 +115,7 @@ async function responsiveMatrix(existing,base,mark){
 async function verifyGuide(page,width,count){
  const host='https://guide.test/';
  await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
- await page.goto(host);assert.equal(await page.locator('.pair').count(),count);
+ await page.goto(host);const actualPairCount=await page.locator('.pair').count();assert.equal(actualPairCount,count,'Expected '+count+' actual dual-device guide pairs, got '+actualPairCount);
  await page.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
  await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
  assert.equal(await page.getByText('電腦操作',{exact:true}).count(),count);assert.equal(await page.getByText('手機操作',{exact:true}).count(),count);
@@ -128,7 +128,7 @@ async function fillDate(input,value){await input.fill(value);assert.equal(await 
   await machineSettingsRegression(browser,base,mark);
   await capturePairedSop(browser,base,mark);
   for(const [device,opt,width] of [['desktop',{viewport:{width:1280,height:900},deviceScaleFactor:1},1280],['mobile',devices['iPhone 13'],390]]){
-   mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,27);
+   mark('actual-final-guide-'+device);const c=await browser.newContext({...opt,serviceWorkers:'block'});try{const page=await c.newPage();await verifyGuide(page,width,30);
     const scene=page.locator('figure.'+device).first();await scene.scrollIntoViewIfNeeded();
     const proof=await scene.evaluate(e=>{const img=e.querySelector('img'),r=img.getBoundingClientRect(),pair=e.closest('.pair');return {width:r.width,height:r.height,ratio:Math.abs(r.width/r.height-img.naturalWidth/img.naturalHeight),noLink:!img.closest('a'),order:Number(getComputedStyle(e).order),pairWidth:pair.getBoundingClientRect().width};});
     assert.ok(proof.noLink&&proof.ratio<0.01&&proof.width>=(device==="mobile"?width*0.8:900)&&proof.width<=proof.pairWidth+1,JSON.stringify(proof));if(device==='mobile')assert.equal(proof.order,-1);
