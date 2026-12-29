@@ -2214,8 +2214,10 @@ textarea.is-field-error {
             <div class="dashboard-mode-strip" aria-label="交接紀錄">
               <div class="button-group">
                 <button type="button" id="copy-today-handoff-btn" class="secondary">複製今日交接字串</button>
+                <button type="button" id="copy-full-handoff-btn" class="secondary">複製完整交接字串</button>
                 <button type="button" id="open-handoff-import-modal-btn">貼上交接字串匯入</button>
               </div>
+              <p class="hint">交接字串不含照片；含照片請使用完整 JSON 備份。</p>
               <details id="shared-folder-controls" class="is-hidden">
                 <summary>共用資料夾</summary>
                 <div id="dashboard-write-tools" class="dashboard-write-tools">
@@ -14575,6 +14577,7 @@ if (typeof module !== 'undefined' && module.exports) {
     dashboardMainView: document.getElementById('dashboard-main-view'),
     dashboardMainViewButtons: Array.from(document.querySelectorAll('[data-dashboard-view]')),
     sharedFolderControls: document.getElementById('shared-folder-controls'),
+    copyFullHandoffBtn: document.getElementById('copy-full-handoff-btn'),
     copyTodayHandoffBtn: document.getElementById('copy-today-handoff-btn'),
     dashboardWriteTools: document.getElementById('dashboard-write-tools'),
     openHandoffImportModalBtn: document.getElementById('open-handoff-import-modal-btn'),
@@ -22465,12 +22468,17 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function createHandoffPayloadForToday() {
+    return createHandoffPayload('today');
+  }
+
+  function createHandoffPayload(scope) {
+    const all = scope === 'all';
     const today = localTodayIsoDate();
     const dosingRows = appState.dosingRecords.filter(function (item) {
-      return dateOnly(item.work_date || item.created_at || '') === today;
+      return all || dateOnly(item.work_date || item.created_at || '') === today;
     });
     const inspectionRows = appState.inspections.filter(function (item) {
-      return dateOnly(item.inspection_date || item.created_at || '') === today;
+      return all || dateOnly(item.inspection_date || item.created_at || '') === today;
     });
     if (!dosingRows.length && !inspectionRows.length) {
       return null;
@@ -22516,6 +22524,7 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     const payload = {
       version: HANDOFF_PREFIX,
+      scope: all ? 'all' : 'today',
       generated_at: new Date().toISOString(),
       local_date: today,
       producer: appState.preferences.lastOperatorName || '',
@@ -22605,16 +22614,21 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   async function copyTodayHandoffString() {
-    const payload = createHandoffPayloadForToday();
+    return copyHandoffString('today');
+  }
+
+  async function copyHandoffString(scope) {
+    const all = scope === 'all';
+    const payload = all ? createHandoffPayload('all') : createHandoffPayloadForToday();
     if (!payload) {
-      showFlash('今日尚無可交接紀錄。', 'warn', 2600);
+      showFlash(all ? '尚無可交接紀錄。' : '今日尚無可交接紀錄。', 'warn', 2600);
       return;
     }
     const handoffString = encodeHandoffPayload(payload);
     await copyTextToClipboard(handoffString);
     const dosingCount = Array.isArray(payload.dosingRecords) ? payload.dosingRecords.length : 0;
     const inspectionCount = Array.isArray(payload.inspections) ? payload.inspections.length : 0;
-    showFlash('已複製今日交接字串（水位 ' + inspectionCount + ' 筆，加酸 ' + dosingCount + ' 筆），請貼到 Teams。', 'ok', 3200);
+    showFlash((all ? '已複製完整交接字串（水位 ' : '已複製今日交接字串（水位 ') + inspectionCount + ' 筆，加酸 ' + dosingCount + ' 筆），請貼到 Teams。', 'ok', 3200);
   }
 
   function buildTimestampToken(dateLike) {
@@ -23256,6 +23270,7 @@ if (typeof module !== 'undefined' && module.exports) {
     dom.handoffPreview.classList.remove('is-hidden');
     const payload = plan.payload || {};
     const metaLines = [
+      '交接範圍：' + (payload.scope === 'all' ? '全部紀錄' : '今日紀錄'),
       '交接日期：' + (payload.local_date || '-'),
       ...(plan.newDefinitions ? ['有 ' + plan.newDefinitions + ' 個新機台或添加劑定義；僅匯入字串已有的資料，其他表格設定需另核對。'] : []),
       '來源填寫者：' + (payload.producer || '-'),
@@ -24710,6 +24725,15 @@ if (typeof module !== 'undefined' && module.exports) {
       dom.copyTodayHandoffBtn.addEventListener('click', async function () {
         try {
           await copyTodayHandoffString();
+        } catch (error) {
+          showFlash(error && error.message ? error.message : '複製交接字串失敗', 'warn', 3000);
+        }
+      });
+    }
+    if (dom.copyFullHandoffBtn) {
+      dom.copyFullHandoffBtn.addEventListener('click', async function () {
+        try {
+          await copyHandoffString('all');
         } catch (error) {
           showFlash(error && error.message ? error.message : '複製交接字串失敗', 'warn', 3000);
         }

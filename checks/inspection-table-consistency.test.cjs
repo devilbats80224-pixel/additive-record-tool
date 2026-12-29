@@ -13,3 +13,13 @@ test('both report table footers are outside their horizontally scrolled table, a
  }
  assert.match(html.slice(b,c),/inspectorTh\.textContent = '巡檢者'/);
 });
+
+test('today and full record handoff use one backward-compatible payload and explicit photo limitation',()=>{
+ assert.match(html,/id="copy-full-handoff-btn"/);
+ assert.match(html,/function createHandoffPayloadForToday\(\)\s*\{\s*return createHandoffPayload\('today'\)/);
+ assert.match(html,/function createHandoffPayload\(scope\)/);
+ assert.match(html,/scope === 'all'/);
+ assert.match(html,/copyHandoffString\('all'\)/);
+ assert.match(html,/交接字串不含照片/);
+ assert.match(html,/HANDOFF_PREFIX = 'ADDLOG-V1'/);
+});

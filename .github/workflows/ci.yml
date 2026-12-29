@@ -83,6 +83,22 @@ jobs:
         run: node checks/draft-persistence-browser.cjs
       - name: Actual direct handoff and master integrity
         run: node checks/direct-handoff-browser.cjs
+      - name: Actual phone and desktop handoff roundtrip through local text
+        env:
+          HANDOFF_ROUNDTRIP_CAPTURE_DIR: ${{ runner.temp }}/handoff-roundtrip-capture
+        shell: bash
+        run: |
+          set -o pipefail
+          node checks/handoff-roundtrip-browser.cjs 2>&1 | tee "$RUNNER_TEMP/handoff-roundtrip.log" || {
+            printf '### Cross-device handoff failed\nExpected: phone today -> desktop historical merge -> all dates back to phone, no duplicated or lost records.\nActual first failed stage: see log.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: handoff-roundtrip-capture
+          path: ${{ runner.temp }}/handoff-roundtrip-capture
+          if-no-files-found: error
+          retention-days: 7
       - name: Actual water column labels from current linked additive
         run: node checks/water-linked-label-browser.cjs
       - name: Actual machine model and linked water/dosing location
@@ -120,7 +136,7 @@ jobs:
       - name: Current public guide modal marker regression (no records)
         env:
           ADDITIVE_PUBLIC_TEMPLATE_DIR: ${{ runner.temp }}/additive-public-template
-          ADDITIVE_GUIDE_STEPS: "01,02,03,04,08,12,13,14,15,21,27,28,29,30"
+          ADDITIVE_GUIDE_STEPS: "01,02,03,04,08,12,13,14,15,17,19,20,21,27,28,29,30"
         run: node checks/additive-current-guide-capture.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
