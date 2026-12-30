@@ -3,13 +3,13 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
-test('每張完整實圖後面立即逐項說明，編號與原標記相連',()=>{
+test('兩版各自使用完整實圖，電腦黑色步驟置於圖上，手機保留既有說明',()=>{
  const figs=[...html.matchAll(/<figure class="(?:desktop|mobile)">([\s\S]*?)<\/figure>/g)];
  assert.equal(figs.length,84);
  for(const [,fig] of figs){
   const name=fig.match(/src="context-(\d+)-(desktop|mobile)\.png"/);
   assert.ok(name);
-  assert.match(fig,new RegExp('</div>\\s*<ol class="figure-steps" data-context="'+name[1]+'-'+name[2]+'">'));
+  const stepsIndex=fig.indexOf('<ol class="figure-steps"'),imageIndex=fig.indexOf('<div class="figure-image">');assert.ok(name[2]==='desktop'?stepsIndex<imageIndex:stepsIndex>imageIndex,name[0]+' numbered steps near own panel');
   const labels=[...fig.matchAll(/<span class="adjacent-action" data-number="(\d+)"[^>]*>((?:<span>[^<]+<br>[^<]+<\/span>)|[^<]+)<\/span>/g)].map(x=>[x[0],x[1],x[2].replace(/<[^>]+>/g,"")]);
   assert.ok(labels.length,'每個操作短詞必須直接與同一個源圖紅框相鄰 '+name[0]);assert.doesNotMatch(fig,/class="image-action-strip"/);
   const steps=[...fig.matchAll(/<li><span class="step-number">(\d+)<\/span>\s*([^<]+)<\/li>/g)];
@@ -34,3 +34,5 @@ test('actual native backup chooser, selected valid file, confirmation and restor
 });
 
 test('historical full-guide actual browser admits exact new native capture names only',()=>{const code=fs.readFileSync(path.join(__dirname,'additive-mobile-date-browser.cjs'),'utf8');assert.ok(code.includes('^native-backup-(open|selected|confirm|restored)'));});
+
+ test('two independent guide editions have separate TOC and no cross-device figures',()=>{const check=x=>{const desktop=x.match(/<main id="desktop-guide"[\s\S]*?<\/main>/)?.[0],phone=x.match(/<main id="phone-guide"[\s\S]*?<\/main>/)?.[0];assert.ok(desktop&&phone);assert.match(x,/data-guide-mode="desktop"/);assert.match(x,/data-guide-mode="phone"/);assert.equal((desktop.match(/<figure class="desktop">/g)||[]).length,42);assert.equal((phone.match(/<figure class="mobile">/g)||[]).length,42);assert.doesNotMatch(desktop,/<figure class="mobile">|手機原主畫面圖示換版/);assert.doesNotMatch(phone,/<figure class="desktop">|<figure class="native-picker">|電腦實際選檔、確認、合併結果/);assert.match(desktop,/href="#desktop-setup"/);assert.match(phone,/href="#phone-setup"/);};check(html);const old=require('node:child_process').execFileSync('git',['show','274ac47:sop/index.html'],{encoding:'utf8'});assert.throws(()=>check(old),'old paired guide does not satisfy separate mode contract');});
