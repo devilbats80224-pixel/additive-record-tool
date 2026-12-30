@@ -20,14 +20,14 @@ test('full actual paired context figures follow the workflow and preserve exact 
  const names=[...sop.matchAll(/<img src="([^"]+)"/gu)].map(x=>x[1]);assert.equal(new Set(names).size,names.length);assert.deepEqual(names.filter(n=>!n.startsWith('native-backup-')).sort(),Object.keys(exact).sort());
  assert.equal((sop.match(/電腦操作<\/figcaption>/gu)||[]).length,42);assert.equal((sop.match(/手機操作<\/figcaption>/gu)||[]).length,42);
  assert.doesNotMatch(sop,/虛構測試資料|TEST-LOT|DEMO/u);assert.match(sop,/HUECL2 Bath ml 表/u);assert.match(sop,/不是實體 iPhone Safari/u);assert.match(sop,/重複資料會按現有規則合併/u);assert.match(sop,/紅框：日期/u);assert.match(sop,/尚無紀錄，並非已儲存的結果/u);assert.doesNotMatch(sop,/href="(?:context|step)-/u);assert.match(sop,/@media print/u);
- assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['index.html',...Object.keys(exact),...['open','selected','confirm','restored'].map(x=>'native-backup-'+x+'.png')].sort());
+ assert.deepEqual(fs.readdirSync(path.join(__dirname,'../sop')).sort(),['guide-mode.js','index.html',...Object.keys(exact),...['open','selected','confirm','restored'].map(x=>'native-backup-'+x+'.png')].sort());
  for(const [name,hash] of Object.entries(exact)){const b=fs.readFileSync(path.join(__dirname,'../sop',name));assert.equal(H(b),hash);assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');const w=b.readUInt32BE(16),h=b.readUInt32BE(20);assert.ok((w===1280&&h===900)||(w===390&&(h===664||h===844)),'actual complete viewport');}
 });
 
 test('complete original workflow preserves setup, integrated entry, lookup, handoff and backup rationale',()=>{
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
  const ids=[...guide.matchAll(/<section id="([^"]+)">/gu)].map(m=>m[1]);
- assert.deepEqual(ids,["workflow", "setup", "input", "step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "dashboard", "handoff", "exports", "step-09", "step-10"]);
+ const original=["workflow", "setup", "input", "step-01", "step-02", "step-03", "step-04", "step-05", "step-06", "step-07", "step-08", "dashboard", "handoff", "exports", "step-09", "step-10"];assert.deepEqual(ids,["desktop","phone"].flatMap(mode=>original.map(id=>mode+"-"+id)));
  for(const text of ['範本照片框選辨識','逐項核對辨識結果','貼上交接字串匯入','master_state.json','incoming JSON','Excel 報表','完整 JSON（含圖片）'])assert.ok(guide.includes(text),text);
 });
 
@@ -47,7 +47,7 @@ test('earlier guide captures retain exact prior-release per-image provenance and
  for(const x of r.receipts){assert.equal(x.partNumberVerified,true);assert.equal(x.linkedWaterLabels,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);assert.equal(Object.keys(x.markerCount).length,30);assert.ok(Object.values(x.markerCount).every(n=>n>=1));}
  const current=JSON.parse(fs.readFileSync(path.join(__dirname,'inspection-table-guide-receipt.json'),'utf8'));const revised=JSON.parse(fs.readFileSync(path.join(__dirname,'dosing-shift-guide-receipt.json'),'utf8'));const replaced=new Set([...current.captures,...revised.captures].map(c=>c.name));for(const c of r.captures){const b=replaced.has(c.name)?require('node:child_process').execFileSync('git',['show','1a2212e50c5ca4fc98c47ffb9b3e16cbe74802a1:sop/'+c.name],{maxBuffer:5000000}):fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);assert.equal(c.sourceSHA,H(original));assert(runs.has(c.captureRun));}
  const guide=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
- for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅色標示','ACC｜HSL-A｜Bath1 btl1 (ml)','L1182086','欄位設定聯動','漏填時的紅色提醒','手機點該列'])assert.ok(guide.includes(x),x);
+ for(const x of ['同一筆紀錄有多批次時','核對到期日','目前共 0 筆，並非已儲存','② 解析交接字串','共用資料夾（僅原授權且支援時）','匯出 Excel 報表','框選辨識欄位','本機資料管理（慎用）','固定工作列','＋新增添加劑','備份全部資料','沒有覆蓋匯入選項','日班、小夜班、大夜班、其他','紅色標示','ACC｜HSL-A｜Bath1 btl1 (ml)','L1182086','欄位設定聯動','漏填時的紅色提醒','點該列，再點「編輯此列」'])assert.ok(guide.includes(x),x);
  assert.doesNotMatch(guide,/開啟基本設定|點資料管理會開啟|點「匯出 JSON 備份（含圖片）」/u);
 });
 
@@ -58,8 +58,8 @@ test("FabHub home screen icons match portal, and historical icon-only payload st
 
 test('first-use guide teaches actual six-machine and six-additive configuration before any record entry',()=>{
  const g=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8'),master=require('./confirmed-guide-masters.json');
- const setup=g.slice(g.indexOf('<section id="setup">'),g.indexOf('<section id="input">'));
- assert.match(g,/<nav[^>]*><a href="#setup">/u);
+ const setup=g.slice(g.indexOf('<section id="desktop-setup">'),g.indexOf('<section id="desktop-input">'));
+ assert.match(g,/<nav[^>]*><a href="#desktop-setup">/u);
  const stages=['新增機台','機台名稱','就地新增添加劑','直接編輯表格欄位','欄位設定聯動','快速複製同型機台','排列機台順序','框選辨識欄位'];
  assert.deepEqual([...setup.matchAll(/<h3>\d+｜([^<]+)<\/h3>/gu)].map(m=>m[1]),stages);
  for(const machine of master.machines){const role=machine.role==='eci'?'ECI':'主機台';assert.ok(setup.includes('<li class="master-machine"><strong>'+machine.name+'</strong>｜'+machine.model+'｜'+role+'</li>'),machine.name);}
@@ -68,3 +68,13 @@ test('first-use guide teaches actual six-machine and six-additive configuration 
 });
 
 test('current custom-model and recycle screenshots prove their exact capture source',()=>{const r=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8'));assert.equal(r.sourceSHA,H(require('node:child_process').execFileSync('git',['show','3eee701c4d7346462b8ab47f469e65cecf9bb82c:index.html'],{maxBuffer:5000000})));assert.equal(r.captures.length,8);assert.match(r.artifactDigest,/^sha256:[a-f0-9]{64}$/u);assert.ok(Number.isInteger(r.captureRun));assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);for(const x of r.receipts){assert.equal(x.roleIsolation,true);assert.equal(x.staleImportNoResurrection,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);}for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);}});
+
+test('older handoff real fixture uses local work date not UTC creation timestamp after Taipei midnight',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'custom-models-browser.cjs'),'utf8');
+ const instant=new Date('2026-12-30T16:58:07Z');
+ const workDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(instant);
+ assert.equal(instant.toISOString().slice(0,10),'2026-12-30');
+ assert.equal(workDate,'2026-12-31');
+ assert.match(source,/inspection_date:workDate,remaining_percent:30/);
+ assert.match(source,/created_at:timestamp,updated_at:timestamp,inspection_date:workDate/);
+});

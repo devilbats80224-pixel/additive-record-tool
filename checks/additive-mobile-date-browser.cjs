@@ -114,12 +114,18 @@ async function responsiveMatrix(existing,base,mark){
 }
 async function verifyGuide(page,width,count){
  const host='https://guide.test/';
- await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name)||/^native-backup-(open|selected|confirm|restored)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
- await page.goto(host);const actualPairCount=await page.locator('.pair').count();assert.equal(actualPairCount,count,'Expected '+count+' actual dual-device guide pairs, got '+actualPairCount);
- await page.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
- await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));
- assert.equal(await page.getByText('電腦操作',{exact:true}).count(),count);assert.equal(await page.getByText('手機操作',{exact:true}).count(),count);
- assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&[...document.images].every(i=>i.getBoundingClientRect().width>0&&i.getBoundingClientRect().width<=innerWidth)));
+ await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(name==='guide-mode.js')return r.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(__dirname,'../sop/guide-mode.js'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name)||/^native-backup-(open|selected|confirm|restored)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+ await page.goto(host);const expected=width<=900?'phone':'desktop';await page.locator('html[data-guide-mode="'+expected+'"]').waitFor({state:'attached'});
+ const other=expected==='desktop'?'phone':'desktop';
+ for(const mode of [other,expected]){
+  await page.locator('[data-guide-mode="'+mode+'"]').click();const panel=page.locator('[data-guide-panel="'+mode+'"]');
+  assert.equal(await panel.isVisible(),true);assert.equal(await page.locator('[data-guide-panel="'+(mode==='desktop'?'phone':'desktop')+'"]').isVisible(),false);
+  assert.equal(await panel.locator('.pair').count(),count,'Expected separate '+mode+' guide chapters');
+  await panel.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
+  await panel.locator('img').evaluateAll(es=>Promise.all(es.map(e=>e.decode())));
+  assert.equal(await panel.locator(mode==='desktop'?'figure.desktop':'figure.mobile').count(),count);
+  assert(await panel.evaluate(e=>document.documentElement.scrollWidth<=innerWidth+1&&[...e.querySelectorAll('img')].every(i=>i.getBoundingClientRect().width>0&&i.getBoundingClientRect().width<=innerWidth)));
+ }
 }
 function green(g,type){assert.equal(g.type,type);assert.ok(g.width>0&&g.inside&&g.scrollOK,'date control or modal horizontally overflows');assert.equal(g.appearance,'none');assert.equal(g.min,'0px');assert.equal(g.labelMin,'0px');assert.equal(g.fontSize,'16px');}
 async function fillDate(input,value){await input.fill(value);assert.equal(await input.inputValue(),value);assert.equal(await input.evaluate(e=>e.validity.valid),true);}
