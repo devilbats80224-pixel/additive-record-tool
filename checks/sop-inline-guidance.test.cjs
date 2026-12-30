@@ -32,3 +32,5 @@ test('actual native backup chooser, selected valid file, confirmation and restor
  const native=[...html.matchAll(/<figure class="native-picker">([\s\S]*?)<\/figure>/g)];assert.equal(native.length,4);
  for(const [,f] of native){assert.doesNotMatch(f,/class="image-action-strip"/);assert.equal((f.match(/class="native-red-box"/g)||[]).length,(f.match(/<span class="adjacent-action" data-number="\d+"/g)||[]).length)}
 });
+
+test('historical full-guide actual browser admits exact new native capture names only',()=>{const code=fs.readFileSync(path.join(__dirname,'additive-mobile-date-browser.cjs'),'utf8');assert.ok(code.includes('^native-backup-(open|selected|confirm|restored)'));});
