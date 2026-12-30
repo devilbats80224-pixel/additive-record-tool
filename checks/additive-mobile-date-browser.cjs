@@ -114,7 +114,7 @@ async function responsiveMatrix(existing,base,mark){
 }
 async function verifyGuide(page,width,count){
  const host='https://guide.test/';
- await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
+ await page.route(host+'**',r=>{const name=r.request().url().slice(host.length);if(name==='')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(__dirname,'../sop/index.html'))});if(/^context-\d\d-(desktop|mobile)\.png$/.test(name)||/^native-backup-(open|selected|confirm|restored)\.png$/.test(name))return r.fulfill({contentType:'image/png',body:fs.readFileSync(path.join(__dirname,'../sop',name))});return r.abort();});
  await page.goto(host);const actualPairCount=await page.locator('.pair').count();assert.equal(actualPairCount,count,'Expected '+count+' actual dual-device guide pairs, got '+actualPairCount);
  await page.locator('img').evaluateAll(es=>es.forEach(e=>e.loading='eager'));
  await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));

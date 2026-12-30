@@ -1,0 +1,58 @@
+{
+  "schema": "additive-actual-native-chooser-v1",
+  "appSHA": "1fbafaf4dfbde2a70c85ac73edfc7259e342642b1583b37f7ca78c009d0e1c08",
+  "publicPresetOnly": true,
+  "isolatedHome": true,
+  "noPrivateFiles": true,
+  "captures": [
+    {
+      "name": "native-backup-open.png",
+      "kind": "native-open",
+      "sha256": "c3c0c9543f392cab852369fa0cb8631bd9233b3e8d70dd941c8301256bb4f259",
+      "bytes": 108729,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "Open File",
+      "windowGeometry": "WINDOW=6291463\nX=159\nY=117\nWIDTH=1124\nHEIGHT=822\nSCREEN=0"
+    },
+    {
+      "name": "native-backup-selected.png",
+      "kind": "native-file-path-entered",
+      "sha256": "c45173ab3e82b86c79ee04568d156f02315291c3613c450629f11671c9443812",
+      "bytes": 110365,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "Open File",
+      "windowGeometry": "WINDOW=6291463\nX=159\nY=117\nWIDTH=1124\nHEIGHT=822\nSCREEN=0"
+    },
+    {
+      "name": "native-backup-confirm.png",
+      "kind": "actual-import-confirmation",
+      "sha256": "973cadacc060af7843c31f81d6734be8ccca41e720f3f363e252923703f3fa48",
+      "bytes": 155601,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "添加劑紀錄管理（離線單檔版） - Google Chrome for Testing",
+      "windowGeometry": "WINDOW=4194307\nX=1\nY=1\nWIDTH=1439\nHEIGHT=999\nSCREEN=0"
+    },
+    {
+      "name": "native-backup-restored.png",
+      "kind": "actual-restored-result",
+      "sha256": "d5c8d9a6f3993f1df4f3bad52c3cd8e2aa77a0a3a9b7c41efdf661ab7651030f",
+      "bytes": 147586,
+      "width": 1440,
+      "height": 1000,
+      "windowTitle": "添加劑紀錄管理（離線單檔版） - Google Chrome for Testing",
+      "windowGeometry": "WINDOW=4194307\nX=1\nY=1\nWIDTH=1439\nHEIGHT=999\nSCREEN=0"
+    }
+  ],
+  "actualBackupSHA": "353f70a9cd4f7eac04e2c8e5d603d766f5b7e32bd8f4ed93f6512bd33696eeeb",
+  "actualBackupBytes": 14793,
+  "actualFilename": "additive_backup_2026-12-30_all.json",
+  "realNativeChooser": true,
+  "actualRestored": true,
+  "actualSelected": true,
+  "machines": 6,
+  "additives": 6,
+  "records": 0
+}
