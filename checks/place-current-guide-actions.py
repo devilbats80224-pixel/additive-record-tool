@@ -42,10 +42,10 @@ def fig(m):
  avoid=[]
  # Existing standalone red number was added outside the raw source rectangle.
  badge=re.search(r'class="single-image-number"[^>]*style="left:([\d.]+)%;top:([\d.]+)%',frag)
- if badge:
+ if badge and n!=32:
   W,H=Image.open(path).size;x=round(float(badge[1])*W/100);y=round(float(badge[2])*H/100);avoid=[(x-10,y-10,20,20)]
  out=markup(path,rs,words,avoid)
- if n==32:frag=frag.replace('<li><span class="step-number">1</span> 核對相同機型、相同類型的兩張表格預覽，再決定是否複用。</li>','<li><span class="step-number">1</span> 選擇同型同類的來源機台，此圖選好 HUECL2。</li><li><span class="step-number">2</span> 核對兩張表格預覽，再決定是否複用。</li>')
+ if n==32:frag=re.sub(r'<span class="single-image-number"[^>]*>1</span>','',frag);frag=frag.replace('<li><span class="step-number">1</span> 核對相同機型、相同類型的兩張表格預覽，再決定是否複用。</li>','<li><span class="step-number">1</span> 選擇同型同類的來源機台，此圖選好 HUECL2。</li><li><span class="step-number">2</span> 核對兩張表格預覽，再決定是否複用。</li>')
  return re.sub(r'</div><div class="image-action-strip">.*?</div></div><ol',out+'</div></div><ol',frag,flags=re.S)
 s=re.sub(r'<figure class="(?:desktop|mobile)">.*?</figure>',fig,s,flags=re.S)
 for i,n in enumerate(('open','selected','confirm','restored')):

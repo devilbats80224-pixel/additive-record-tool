@@ -17,6 +17,7 @@ test('每張完整實圖後面立即逐項說明，編號與原標記相連',()=
   assert.deepEqual(steps.map(x=>+x[1]),Array.from({length:steps.length},(_,i)=>i+1),name[0]);
   assert.ok(steps.every(x=>x[2].length>=10),name[0]);
   if(['12','13','20','32','34'].includes(name[1])) assert.equal(steps.length,2,name[0]);
+  if(name[1]==='32')assert.doesNotMatch(fig,/single-image-number/);
   if(name[1]==='37')assert.equal(steps.length,3,name[0]);
  }
  assert.ok(html.indexOf('context-12-desktop.png')<html.indexOf('context-01-desktop.png'));
