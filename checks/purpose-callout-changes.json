@@ -1,0 +1,517 @@
+[
+  {
+    "image": "context-31-desktop.png",
+    "old": "確認瓶位",
+    "new": "核對品名及瓶位"
+  },
+  {
+    "image": "context-31-mobile.png",
+    "old": "瓶位",
+    "new": "核對品名及瓶位"
+  },
+  {
+    "image": "context-11-desktop.png",
+    "old": "新增機台",
+    "new": "建立新機台"
+  },
+  {
+    "image": "context-11-mobile.png",
+    "old": "新增",
+    "new": "建立新機台"
+  },
+  {
+    "image": "context-33-desktop.png",
+    "old": "填新機型",
+    "new": "填寫新機型名稱"
+  },
+  {
+    "image": "context-33-mobile.png",
+    "old": "機型",
+    "new": "填寫新機型名稱"
+  },
+  {
+    "image": "context-32-desktop.png",
+    "old": "選同型機",
+    "new": "選相同機型來源"
+  },
+  {
+    "image": "context-32-desktop.png",
+    "old": "核對表格",
+    "new": "核對複用表格"
+  },
+  {
+    "image": "context-32-mobile.png",
+    "old": "選同型機",
+    "new": "選相同機型來源"
+  },
+  {
+    "image": "context-32-mobile.png",
+    "old": "看表",
+    "new": "核對複用表格"
+  },
+  {
+    "image": "context-12-desktop.png",
+    "old": "填機名",
+    "new": "填寫機台名稱"
+  },
+  {
+    "image": "context-12-desktop.png",
+    "old": "選3D",
+    "new": "選擇3D機型"
+  },
+  {
+    "image": "context-12-mobile.png",
+    "old": "填機名",
+    "new": "填寫機台名稱"
+  },
+  {
+    "image": "context-12-mobile.png",
+    "old": "選3D",
+    "new": "選擇3D機型"
+  },
+  {
+    "image": "context-13-desktop.png",
+    "old": "填品名",
+    "new": "填添加劑品名"
+  },
+  {
+    "image": "context-13-desktop.png",
+    "old": "填料號",
+    "new": "填添加劑料號"
+  },
+  {
+    "image": "context-13-mobile.png",
+    "old": "填品名",
+    "new": "填添加劑品名"
+  },
+  {
+    "image": "context-13-mobile.png",
+    "old": "填料號",
+    "new": "填添加劑料號"
+  },
+  {
+    "image": "context-14-desktop.png",
+    "old": "新增欄位",
+    "new": "加入水位欄位"
+  },
+  {
+    "image": "context-14-mobile.png",
+    "old": "新增",
+    "new": "加入水位欄位"
+  },
+  {
+    "image": "context-28-desktop.png",
+    "old": "關聯品名",
+    "new": "關聯添加劑品名"
+  },
+  {
+    "image": "context-28-mobile.png",
+    "old": "品名",
+    "new": "關聯添加劑品名"
+  },
+  {
+    "image": "context-15-desktop.png",
+    "old": "看複製表",
+    "new": "查看複製表格"
+  },
+  {
+    "image": "context-15-mobile.png",
+    "old": "看表",
+    "new": "查看複製表格"
+  },
+  {
+    "image": "context-18-desktop.png",
+    "old": "拖曳排序",
+    "new": "拖曳調整機台順序"
+  },
+  {
+    "image": "context-18-mobile.png",
+    "old": "排序",
+    "new": "拖曳調整機台順序"
+  },
+  {
+    "image": "context-24-desktop.png",
+    "old": "選添加劑",
+    "new": "選擇添加劑"
+  },
+  {
+    "image": "context-24-mobile.png",
+    "old": "選劑",
+    "new": "選擇添加劑"
+  },
+  {
+    "image": "context-01-desktop.png",
+    "old": "新增水位",
+    "new": "新增水位巡檢"
+  },
+  {
+    "image": "context-01-mobile.png",
+    "old": "新增",
+    "new": "新增水位巡檢"
+  },
+  {
+    "image": "context-02-desktop.png",
+    "old": "選日期",
+    "new": "選巡檢日期"
+  },
+  {
+    "image": "context-02-mobile.png",
+    "old": "選日期",
+    "new": "選巡檢日期"
+  },
+  {
+    "image": "context-03-desktop.png",
+    "old": "點儲存",
+    "new": "儲存水位紀錄"
+  },
+  {
+    "image": "context-03-mobile.png",
+    "old": "點儲存",
+    "new": "儲存水位紀錄"
+  },
+  {
+    "image": "context-29-desktop.png",
+    "old": "補必填",
+    "new": "補齊必填欄位"
+  },
+  {
+    "image": "context-29-mobile.png",
+    "old": "補必填",
+    "new": "補齊必填欄位"
+  },
+  {
+    "image": "context-04-desktop.png",
+    "old": "新增加酸",
+    "new": "新增加酸紀錄"
+  },
+  {
+    "image": "context-04-mobile.png",
+    "old": "新增",
+    "new": "新增加酸紀錄"
+  },
+  {
+    "image": "context-05-desktop.png",
+    "old": "填日期",
+    "new": "填加酸日期"
+  },
+  {
+    "image": "context-05-mobile.png",
+    "old": "填日期",
+    "new": "填加酸日期"
+  },
+  {
+    "image": "context-30-desktop.png",
+    "old": "核對料號",
+    "new": "核對添加劑料號"
+  },
+  {
+    "image": "context-30-mobile.png",
+    "old": "料號",
+    "new": "核對添加劑料號"
+  },
+  {
+    "image": "context-06-desktop.png",
+    "old": "填批號",
+    "new": "填添加劑批號"
+  },
+  {
+    "image": "context-06-mobile.png",
+    "old": "填批號",
+    "new": "填添加劑批號"
+  },
+  {
+    "image": "context-22-desktop.png",
+    "old": "新增批次",
+    "new": "新增添加劑批次"
+  },
+  {
+    "image": "context-22-mobile.png",
+    "old": "新增",
+    "new": "新增添加劑批次"
+  },
+  {
+    "image": "context-23-desktop.png",
+    "old": "填效期",
+    "new": "填批次有效期限"
+  },
+  {
+    "image": "context-23-mobile.png",
+    "old": "填效期",
+    "new": "填批次有效期限"
+  },
+  {
+    "image": "context-07-desktop.png",
+    "old": "點儲存",
+    "new": "儲存加酸紀錄"
+  },
+  {
+    "image": "context-07-mobile.png",
+    "old": "點儲存",
+    "new": "儲存加酸紀錄"
+  },
+  {
+    "image": "context-08-desktop.png",
+    "old": "核對水位",
+    "new": "核對水位紀錄"
+  },
+  {
+    "image": "context-08-mobile.png",
+    "old": "核對",
+    "new": "核對水位紀錄"
+  },
+  {
+    "image": "context-21-desktop.png",
+    "old": "核對加酸",
+    "new": "核對加酸紀錄"
+  },
+  {
+    "image": "context-21-mobile.png",
+    "old": "核對",
+    "new": "核對加酸紀錄"
+  },
+  {
+    "image": "context-35-desktop.png",
+    "old": "新增巡檢",
+    "new": "新增巡檢記錄"
+  },
+  {
+    "image": "context-35-desktop.png",
+    "old": "核對空表",
+    "new": "查看空白表格"
+  },
+  {
+    "image": "context-35-mobile.png",
+    "old": "新增",
+    "new": "新增巡檢記錄"
+  },
+  {
+    "image": "context-35-mobile.png",
+    "old": "空表",
+    "new": "查看空白表格"
+  },
+  {
+    "image": "context-36-desktop.png",
+    "old": "巡檢者欄",
+    "new": "確認巡檢者欄"
+  },
+  {
+    "image": "context-36-desktop.png",
+    "old": "核對人員",
+    "new": "核對巡檢人員"
+  },
+  {
+    "image": "context-36-mobile.png",
+    "old": "巡檢者",
+    "new": "確認巡檢者欄"
+  },
+  {
+    "image": "context-36-mobile.png",
+    "old": "核對",
+    "new": "核對巡檢人員"
+  },
+  {
+    "image": "context-41-desktop.png",
+    "old": "查看班別",
+    "new": "查看既有班別"
+  },
+  {
+    "image": "context-41-mobile.png",
+    "old": "班別",
+    "new": "查看既有班別"
+  },
+  {
+    "image": "context-42-desktop.png",
+    "old": "選班別",
+    "new": "選擇本次班別"
+  },
+  {
+    "image": "context-42-mobile.png",
+    "old": "選班別",
+    "new": "選擇本次班別"
+  },
+  {
+    "image": "context-34-desktop.png",
+    "old": "還原",
+    "new": "還原誤刪資料"
+  },
+  {
+    "image": "context-34-desktop.png",
+    "old": "永久刪除",
+    "new": "永久刪除資料"
+  },
+  {
+    "image": "context-34-mobile.png",
+    "old": "還原",
+    "new": "還原誤刪資料"
+  },
+  {
+    "image": "context-34-mobile.png",
+    "old": "刪除",
+    "new": "永久刪除資料"
+  },
+  {
+    "image": "context-16-desktop.png",
+    "old": "輸入關鍵字",
+    "new": "搜尋紀錄"
+  },
+  {
+    "image": "context-16-mobile.png",
+    "old": "搜尋",
+    "new": "搜尋紀錄"
+  },
+  {
+    "image": "context-17-desktop.png",
+    "old": "複製今日",
+    "new": "複製今日交接"
+  },
+  {
+    "image": "context-17-mobile.png",
+    "old": "複製",
+    "new": "複製今日交接"
+  },
+  {
+    "image": "context-19-desktop.png",
+    "old": "貼上交接",
+    "new": "貼上交接字串"
+  },
+  {
+    "image": "context-19-mobile.png",
+    "old": "貼上",
+    "new": "貼上交接字串"
+  },
+  {
+    "image": "context-20-desktop.png",
+    "old": "貼字串",
+    "new": "貼上交接字串"
+  },
+  {
+    "image": "context-20-desktop.png",
+    "old": "點解析",
+    "new": "解析待匯入資料"
+  },
+  {
+    "image": "context-20-mobile.png",
+    "old": "貼字串",
+    "new": "貼上交接字串"
+  },
+  {
+    "image": "context-20-mobile.png",
+    "old": "點解析",
+    "new": "解析待匯入資料"
+  },
+  {
+    "image": "context-38-desktop.png",
+    "old": "複製交接",
+    "new": "複製交接字串"
+  },
+  {
+    "image": "context-38-mobile.png",
+    "old": "複製",
+    "new": "複製交接字串"
+  },
+  {
+    "image": "context-39-desktop.png",
+    "old": "確認匯入",
+    "new": "確認匯入交接"
+  },
+  {
+    "image": "context-39-mobile.png",
+    "old": "匯入",
+    "new": "確認匯入交接"
+  },
+  {
+    "image": "context-40-desktop.png",
+    "old": "核對合併",
+    "new": "核對合併紀錄"
+  },
+  {
+    "image": "context-40-mobile.png",
+    "old": "核對",
+    "new": "核對合併紀錄"
+  },
+  {
+    "image": "context-25-desktop.png",
+    "old": "共用資料",
+    "new": "開啟共用資料"
+  },
+  {
+    "image": "context-25-mobile.png",
+    "old": "貼上",
+    "new": "貼上交接資料"
+  },
+  {
+    "image": "context-25-mobile.png",
+    "old": "複製",
+    "new": "複製今日交接"
+  },
+  {
+    "image": "context-26-desktop.png",
+    "old": "匯出Excel",
+    "new": "下載 Excel 報表"
+  },
+  {
+    "image": "context-09-desktop.png",
+    "old": "完整備份",
+    "new": "下載完整備份"
+  },
+  {
+    "image": "context-09-mobile.png",
+    "old": "備份",
+    "new": "下載完整備份"
+  },
+  {
+    "image": "context-10-desktop.png",
+    "old": "匯入備份",
+    "new": "選擇要還原的備份"
+  },
+  {
+    "image": "context-10-mobile.png",
+    "old": "匯入",
+    "new": "選擇要還原的備份"
+  },
+  {
+    "image": "context-27-desktop.png",
+    "old": "確認文字",
+    "new": "核對提示文字"
+  },
+  {
+    "image": "context-27-mobile.png",
+    "old": "確認",
+    "new": "核對提示文字"
+  },
+  {
+    "image": "context-37-mobile.png",
+    "old": "照片",
+    "new": "查看照片"
+  },
+  {
+    "image": "context-37-mobile.png",
+    "old": "編輯",
+    "new": "改本筆紀錄"
+  },
+  {
+    "image": "context-37-mobile.png",
+    "old": "刪除",
+    "new": "刪除本筆"
+  },
+  {
+    "image": "context-26-mobile.png",
+    "old": "匯出",
+    "new": "下載報表"
+  },
+  {
+    "image": "context-37-desktop.png",
+    "old": "看照片",
+    "new": "查看附加照片"
+  },
+  {
+    "image": "context-37-desktop.png",
+    "old": "點編輯",
+    "new": "更正這筆紀錄"
+  },
+  {
+    "image": "context-37-desktop.png",
+    "old": "點刪除",
+    "new": "移除此筆紀錄"
+  }
+]

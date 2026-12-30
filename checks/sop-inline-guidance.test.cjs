@@ -10,7 +10,7 @@ test('每張完整實圖後面立即逐項說明，編號與原標記相連',()=
   const name=fig.match(/src="context-(\d+)-(desktop|mobile)\.png"/);
   assert.ok(name);
   assert.match(fig,new RegExp('</div>\\s*<ol class="figure-steps" data-context="'+name[1]+'-'+name[2]+'">'));
-  const labels=[...fig.matchAll(/<span class="adjacent-action" data-number="(\d+)"[^>]*>([^<]+)<\/span>/g)];
+  const labels=[...fig.matchAll(/<span class="adjacent-action" data-number="(\d+)"[^>]*>((?:<span>[^<]+<br>[^<]+<\/span>)|[^<]+)<\/span>/g)].map(x=>[x[0],x[1],x[2].replace(/<[^>]+>/g,"")]);
   assert.ok(labels.length,'每個操作短詞必須直接與同一個源圖紅框相鄰 '+name[0]);assert.doesNotMatch(fig,/class="image-action-strip"/);
   const steps=[...fig.matchAll(/<li><span class="step-number">(\d+)<\/span>\s*([^<]+)<\/li>/g)];
   assert.ok(steps.length>=1,name[0]);assert.equal(labels.length,steps.length,name[0]);assert.ok(labels.every(x=>x[2].length>=2));
