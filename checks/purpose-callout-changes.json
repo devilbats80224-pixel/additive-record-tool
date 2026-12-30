@@ -498,5 +498,20 @@
     "image": "context-26-mobile.png",
     "old": "匯出",
     "new": "下載報表"
+  },
+  {
+    "image": "context-37-desktop.png",
+    "old": "看照片",
+    "new": "查看附加照片"
+  },
+  {
+    "image": "context-37-desktop.png",
+    "old": "點編輯",
+    "new": "更正這筆紀錄"
+  },
+  {
+    "image": "context-37-desktop.png",
+    "old": "點刪除",
+    "new": "移除此筆紀錄"
   }
 ]
