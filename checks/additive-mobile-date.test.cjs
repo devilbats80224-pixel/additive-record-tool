@@ -68,3 +68,13 @@ test('first-use guide teaches actual six-machine and six-additive configuration 
 });
 
 test('current custom-model and recycle screenshots prove their exact capture source',()=>{const r=JSON.parse(fs.readFileSync(path.join(__dirname,'custom-model-guide-receipt.json'),'utf8'));assert.equal(r.sourceSHA,H(require('node:child_process').execFileSync('git',['show','3eee701c4d7346462b8ab47f469e65cecf9bb82c:index.html'],{maxBuffer:5000000})));assert.equal(r.captures.length,8);assert.match(r.artifactDigest,/^sha256:[a-f0-9]{64}$/u);assert.ok(Number.isInteger(r.captureRun));assert.deepEqual(r.receipts.map(x=>x.device),['desktop','mobile']);for(const x of r.receipts){assert.equal(x.roleIsolation,true);assert.equal(x.staleImportNoResurrection,true);assert.equal(x.zeroRecords,true);assert.equal(x.outward,0);}for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.equal(b.length,c.bytes);}});
+
+test('older handoff real fixture uses local work date not UTC creation timestamp after Taipei midnight',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'custom-models-browser.cjs'),'utf8');
+ const instant=new Date('2026-12-30T16:58:07Z');
+ const workDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(instant);
+ assert.equal(instant.toISOString().slice(0,10),'2026-12-30');
+ assert.equal(workDate,'2026-12-31');
+ assert.match(source,/inspection_date:workDate,remaining_percent:30/);
+ assert.match(source,/created_at:timestamp,updated_at:timestamp,inspection_date:workDate/);
+});
