@@ -5,7 +5,7 @@ const A=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{p
   try{
    b=await engine.launch({headless:true});const p=await b.newPage({viewport,isMobile:name!=='desktop',hasTouch:name!=='desktop'});
    await p.goto(pathToFileURL(path.join(__dirname,'../sop/index.html')).href);
-   const proof=await p.locator('figure').evaluateAll(async figs=>{
+   const proof=await p.locator('figure.desktop,figure.mobile').evaluateAll(async figs=>{
     const rows=[];for(const f of figs){
      const img=f.querySelector('img');img.loading='eager';await img.decode();
      const r=img.getBoundingClientRect(),frame=f.querySelector('.figure-image').getBoundingClientRect(),strip=f.querySelector('.image-action-strip'),st=strip.getBoundingClientRect(),ol=f.querySelector('.figure-steps'),o=ol.getBoundingClientRect(),badge=f.querySelector('.single-image-number'),bb=badge?.getBoundingClientRect();
@@ -13,6 +13,7 @@ const A=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{p
     }return rows;
    });
    A.equal(proof.length,84);A.ok(proof.every(x=>x.full&&x.adjacent&&x.within&&x.caption&&x.number),JSON.stringify(proof.filter(x=>!(x.full&&x.adjacent&&x.within&&x.caption&&x.number))));
+   const n=await p.locator('figure.native-picker').evaluateAll(async figs=>{for(const f of figs){const img=f.querySelector('img');img.loading='eager';await img.decode();const r=img.getBoundingClientRect(),st=f.querySelector('.image-action-strip').getBoundingClientRect();if(img.naturalWidth!==1440||img.naturalHeight!==1000||st.top<r.bottom||st.right>innerWidth+1)return false;for(const e of f.querySelectorAll('.native-red-box')){const b=e.getBoundingClientRect();if(b.left<r.left||b.right>r.right||b.top<r.top||b.bottom>r.bottom)return false;}}return figs.length===4;});A.ok(n,'actual native capture and caption geometry');
    console.log(name+' full-source, immediately numbered captions: '+proof.length);
   }finally{await b?.close();}
  }

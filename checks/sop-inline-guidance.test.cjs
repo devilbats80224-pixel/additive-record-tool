@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../sop/index.html'),'utf8');
 test('每張完整實圖後面立即逐項說明，編號與原標記相連',()=>{
- const figs=[...html.matchAll(/<figure\b[^>]*>([\s\S]*?)<\/figure>/g)];
+ const figs=[...html.matchAll(/<figure class="(?:desktop|mobile)">([\s\S]*?)<\/figure>/g)];
  assert.equal(figs.length,84);
  for(const [,fig] of figs){
   const name=fig.match(/src="context-(\d+)-(desktop|mobile)\.png"/);
@@ -21,4 +21,14 @@ test('每張完整實圖後面立即逐項說明，編號與原標記相連',()=
   if(name[1]==='37')assert.equal(steps.length,3,name[0]);
  }
  assert.ok(html.indexOf('context-12-desktop.png')<html.indexOf('context-01-desktop.png'));
+});
+
+test('actual native backup chooser, selected valid file, confirmation and restored six masters have matching raw evidence',()=>{
+ const r=JSON.parse(fs.readFileSync(path.join(__dirname,'native-picker-receipt.json'),'utf8'));
+ const H=b=>require('node:crypto').createHash('sha256').update(b).digest('hex');assert.equal(r.appSHA,H(fs.readFileSync(path.join(__dirname,'../index.html'))));
+ assert.equal(r.publicPresetOnly,true);assert.equal(r.noPrivateFiles,true);assert.equal(r.actualSelected,true);assert.equal(r.actualRestored,true);assert.equal(r.machines,6);assert.equal(r.additives,6);assert.equal(r.records,0);
+ assert.deepEqual(r.captures.map(x=>x.kind),['native-open','native-file-path-entered','actual-import-confirmation','actual-restored-result']);
+ for(const c of r.captures){const b=fs.readFileSync(path.join(__dirname,'../sop',c.name));assert.equal(H(b),c.sha256);assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[1440,1000]);assert.ok(html.includes('src="'+c.name+'"')); }
+ const native=[...html.matchAll(/<figure class="native-picker">([\s\S]*?)<\/figure>/g)];assert.equal(native.length,4);
+ for(const [,f] of native){assert.ok(f.includes('class="image-action-strip"'));assert.equal((f.match(/class="native-red-box"/g)||[]).length,(f.match(/<span><b>\d+<\/b>/g)||[]).length)}
 });
