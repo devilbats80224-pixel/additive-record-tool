@@ -32,6 +32,8 @@ jobs:
         run: npm test
       - name: Verify exact pinned WebKit and Chromium executables
         run: node -e "const a=require('node:assert/strict'),fs=require('node:fs'),p=require('playwright');a.equal(require('playwright/package.json').version,'1.58.2');fs.accessSync(p.webkit.executablePath());fs.accessSync(p.chromium.executablePath())"
+      - name: Actual numbered guide, desktop Android and iPhone
+        run: node checks/sop-inline-guidance-browser.cjs
       - name: Actual inspection and dosing table consistency, desktop / WebKit
         env:
           INSPECTION_TABLE_CAPTURE_DIR: ${{ runner.temp }}/inspection-table-capture

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node --test checks/additive-mobile-date.test.cjs checks/dashboard-single-page.test.cjs checks/custom-models.test.cjs checks/inspection-table-consistency.test.cjs checks/dosing-shift-consistency.test.cjs",
+    "test": "node --test checks/additive-mobile-date.test.cjs checks/dashboard-single-page.test.cjs checks/custom-models.test.cjs checks/inspection-table-consistency.test.cjs checks/dosing-shift-consistency.test.cjs checks/sop-inline-guidance.test.cjs",
     "test:webkit": "node checks/additive-mobile-date-browser.cjs"
   },
   "devDependencies": {
