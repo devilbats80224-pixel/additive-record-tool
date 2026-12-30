@@ -8,8 +8,8 @@ const A=require('node:assert/strict'),{chromium,webkit}=require('playwright'),{p
    const proof=await p.locator('figure').evaluateAll(async figs=>{
     const rows=[];for(const f of figs){
      const img=f.querySelector('img');img.loading='eager';await img.decode();
-     const r=img.getBoundingClientRect(),ol=f.querySelector('.figure-steps'),o=ol.getBoundingClientRect(),badge=f.querySelector('.single-image-number'),bb=badge?.getBoundingClientRect();
-     rows.push({full:img.naturalWidth>=390&&img.naturalHeight>=664,adjacent:o.top>=r.bottom&&o.top-r.bottom<=15,within:o.left>=0&&o.right<=innerWidth+1,caption:ol.children.length,number:!bb||(bb.left>=r.left&&bb.right<=r.right&&bb.top>=r.top&&bb.bottom<=r.bottom)});
+     const r=img.getBoundingClientRect(),frame=f.querySelector('.figure-image').getBoundingClientRect(),strip=f.querySelector('.image-action-strip'),st=strip.getBoundingClientRect(),ol=f.querySelector('.figure-steps'),o=ol.getBoundingClientRect(),badge=f.querySelector('.single-image-number'),bb=badge?.getBoundingClientRect();
+     rows.push({full:img.naturalWidth>=390&&img.naturalHeight>=664,adjacent:o.top>=frame.bottom&&o.top-frame.bottom<=15&&st.top>=r.bottom&&st.bottom<=frame.bottom&&strip.children.length===ol.children.length&&getComputedStyle(strip).color==='rgb(181, 0, 24)',within:o.left>=0&&o.right<=innerWidth+1,caption:ol.children.length,number:!bb||(bb.left>=r.left&&bb.right<=r.right&&bb.top>=r.top&&bb.bottom<=r.bottom)});
     }return rows;
    });
    A.equal(proof.length,84);A.ok(proof.every(x=>x.full&&x.adjacent&&x.within&&x.caption&&x.number),JSON.stringify(proof.filter(x=>!(x.full&&x.adjacent&&x.within&&x.caption&&x.number))));
