@@ -9,15 +9,15 @@ fallback=[]; total=0
 def markup(path,rects,words,avoid=()):
  global total
  W,H=Image.open(path).size;out=''
- large=len(rects)<=2
+ large=True
  results=place(path,rects,words,avoid,large=large)
- if large and any(b is None for b,_,_ in results):large=False;results=place(path,rects,words,avoid)
+ if False:pass
  for i,(r,(b,line,word)) in enumerate(zip(rects,results),1):
   total+=1
   if not b:
    fallback.append((path.name,i,word));continue
   x,y,w,h=b
-  out+=f'<span class="adjacent-action" data-number="{i}" style="left:{x/W*100:.5f}%;top:{y/H*100:.5f}%;width:{w/W*100:.5f}%;height:{h/H*100:.5f}%;font-size:{(13 if large else (9 if W<500 else 11))/W*100:.5f}cqw">{word}</span>'
+  out+=f'<span class="adjacent-action" data-number="{i}" style="left:{x/W*100:.5f}%;top:{y/H*100:.5f}%;width:{w/W*100:.5f}%;height:{h/H*100:.5f}%;font-size:{(15 if large else (9 if W<500 else 11))/W*100:.5f}cqw">{word}</span>'
   if line:
    x,y,w,h=line;out+=f'<i class="action-leader" data-number="{i}" style="left:{x/W*100:.5f}%;top:{y/H*100:.5f}%;width:{w/W*100:.5f}%;height:{h/H*100:.5f}%"></i>'
  return out
@@ -50,5 +50,5 @@ def fig(m):
 s=re.sub(r'<figure class="(?:desktop|mobile)">.*?</figure>',fig,s,flags=re.S)
 for i,n in enumerate(('open','selected','confirm','restored')):
  pattern=rf'<figure class="native-picker">(?:(?!</figure>).)*?native-backup-{n}.png.*?</figure>';m=re.search(pattern,s,re.S);frag=m[0];out=markup(Path(f'sop/native-backup-{n}.png'),*native[i]);new=re.sub(r'</div><div class="image-action-strip">.*?</div></div><ol',out+'</div></div><ol',frag,flags=re.S);s=s.replace(frag,new)
-s=s.replace('</style>','.adjacent-action{position:absolute;z-index:3;color:#bc0018;background:#fff3f3;border:1px solid #d50000;border-radius:2px;font-weight:750;line-height:1;display:grid;place-items:center;white-space:nowrap;pointer-events:none;box-sizing:border-box}.action-leader{position:absolute;z-index:2;background:#d50000;pointer-events:none}</style>')
+s=s.replace('</style>','.adjacent-action{position:absolute;z-index:3;color:#bc0018;background:#fffafa;border:0;border-radius:2px;font-weight:800;line-height:1;display:grid;place-items:center;white-space:nowrap;pointer-events:none;box-sizing:border-box}.action-leader{position:absolute;z-index:2;background:#d50000;pointer-events:none}</style>')
 Path('sop/index.html').write_text(s);print('total',total,'fallback',fallback)
