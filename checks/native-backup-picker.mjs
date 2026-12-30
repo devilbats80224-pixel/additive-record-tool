@@ -44,6 +44,6 @@ let browser,context;try{
  const restored=await waitState(s=>s.machines.length===6&&s.additives.length===6);
  const names=x=>x.map(a=>a.name).sort();assert.deepEqual(names(restored.machines),names(data.state.machines));assert.deepEqual(names(restored.additives),names(data.state.additives));
  assert.equal(restored.inspections.length,0);assert.equal(restored.dosingRecords.length,0);record.actualRestored=true;record.actualSelected=true;record.machines=6;record.additives=6;record.records=0;
- await page.locator('#history-inspection-report-sections').scrollIntoViewIfNeeded();await capture('native-backup-restored.png',active(),'actual-restored-result');
+ await page.locator('#history-inspection-report-sections').scrollIntoViewIfNeeded();await wait(850);await capture('native-backup-restored.png',active(),'actual-restored-result');
  console.log('Actual native file dialog opened, isolated real backup chosen, app readback confirmed');
 }finally{await context?.close();await browser?.close();await new Promise(r=>server.close(r));await writeFile(join(out,'receipt.json'),JSON.stringify(record,null,2)+'\n');}
